@@ -1,71 +1,105 @@
-# PC model training workspace
+# Dữ liệu âm thanh KWS và công cụ xử lý trên PC
 
-Thư mục này dành cho quy trình phát triển Keyword Spotting trên PC bằng
-TensorFlow/Keras. Project firmware Silicon Labs nằm ngang cấp trong `firmware/`.
+## Bộ dữ liệu hiện hành
+Người training dùng [kws_train70_normalized_20261130](data/processed/kws_train70_normalized_20261130/README.md).
+Cửa sổ **2 giây**, feature **float32 đã chuẩn hóa**, mỗi mẫu [199,68].
+Không dùng X_int8 cũ; không chuẩn hóa thêm hoặc chia 128/255.
+Tên 20261130 là ngày xuất feature (30/11/2026), không phải ngày thu âm.
 
-## Cấu trúc
+## Bảng định nghĩa thư mục
 
-```text
-training_pc/
-├── config/classes.yaml       # Danh sách nhãn và cấu hình audio/model
-├── data/
-│   ├── raw/                  # WAV nhận từ board, sắp xếp theo nhãn
-│   └── processed/            # Audio/feature đã qua xử lý
-├── models/
-│   ├── checkpoints/          # Checkpoint TensorFlow/Keras
-│   └── tflite/               # Model .tflite sau khi convert/quantize
-├── src/                      # Mã tiền xử lý, dataset, train, evaluate, convert
-├── tools/                    # Công cụ nhận audio qua serial và tạo WAV
-└── tests/                    # Kiểm thử pipeline
-```
+| Đường dẫn | Nội dung / vai trò |
+|---|---|
+| data/dataset/<LABEL>/*.wav | 551 WAV gốc, giữ nguyên để tái xuất và truy vết |
+| data/processed/kws_all_normalized_20261130/ | Feature của toàn bộ 551 WAV, trước khi chia/copy; đầu vào cho script đóng gói |
+| data/processed/kws_train70_normalized_20261130/ | Bộ bàn giao: 596 mẫu train, 15 mẫu evaluation |
+| config/classes.yaml | Danh sách nhãn và định dạng audio |
+| config/training_input_contract.json | Hợp đồng normalization, shape và yêu cầu inference |
+| tools/audio_capture/ | GUI/CLI nhận PCM từ Recorder và lưu WAV; xem README trong thư mục |
+| tools/feature_extraction/ | Extractor C/C++, CMake, script xuất/đóng gói/kiểm tra |
+| EXAMPLE_INPUT_AUDIT.md | Bằng chứng cấu hình model example cũ, chỉ để tham khảo lịch sử |
+| tests/ | Kiểm thử công cụ PC |
 
-Đây mới là khung thư mục; các script nhận audio, train và convert sẽ được triển
-khai sau. Không có bước huấn luyện nào chạy trong Silicon Labs AI/ML SDK.
+Trong `data/processed/` hiện chỉ còn hai thư mục normalized trên; các bộ feature
+cũ đã được xóa. Dùng `kws_train70_normalized_20261130` để bàn giao training;
+giữ `kws_all_normalized_20261130` làm nguồn đóng gói lại. WAV gốc vẫn nằm trong
+`data/dataset/` và cần được giữ để tái trích xuất.
 
-## Môi trường PC
+Giá trị `seed=20261129` trong báo cáo chia dữ liệu là hạt giống để tái lập cách
+chia mẫu, không phải tham chiếu đến thư mục cũ và không cần đổi sau khi xóa.
 
-Khuyến nghị Python 3.10 hoặc 3.11. Tạo virtual environment trong thư mục này:
+## Bảng định nghĩa file trong bộ bàn giao
+
+| File / thư mục | Ý nghĩa và cách dùng |
+|---|---|
+| train/ | Dữ liệu huấn luyện, gồm các bản copy để đủ số mẫu |
+| evaluation/ | Các bản dư được tách riêng trước khi copy |
+| <split>/X_normalized_float32.npy | Tensor [N,199,68] đã chuẩn hóa; đầu vào training chính |
+| <split>/y.npy | ID nhãn int32 [N], cùng thứ tự hàng với X |
+| <split>/features_normalized/<LABEL>/*.npy | Một file float32 [199,68] cho mỗi mẫu |
+| <split>/wav/<LABEL>/*.wav | WAV tương ứng để nghe/kiểm tra nguồn; không thay thế WAV gốc |
+| <split>/manifest.jsonl | Một bản ghi mỗi mẫu: nhãn, nguồn, hash, copy, cảnh báo; đường dẫn tính từ gốc package |
+| <split>/manifest.csv | Cùng thông tin dưới dạng bảng CSV |
+| label_map.json | Ánh xạ tên nhãn sang ID; nguồn chuẩn để đọc y |
+| classes.yaml | Danh sách lớp dùng khi xuất |
+| frontend_config.json | Thông số DSP thực tế và bước normalization bổ sung |
+| training_input_contract.json | Quy ước đầu vào training và yêu cầu tích hợp model mới |
+| split_report.json | Số lượng, seed, cách chia nhóm PCM và copy |
+| all_recordings_report.json | Kiểm kê toàn bộ WAV nguồn, trùng lặp và cảnh báo |
+| normalization_validation.json | Kết quả kiểm tra normalization; có đối chiếu baseline tại thời điểm tạo |
+| checksums.json | SHA256 của các file package, không chứa chính nó |
+| sources.sha256 | Hash mã nguồn DSP/adapter dùng để build native |
+| README.md | Hướng dẫn bàn giao bằng tiếng Việt |
+| README_DATASET_TEMPLATE.md | Mẫu dùng tạo README khi xuất lại |
+| prepare_training_dataset.py | Script chia/copy/đóng gói, không train model |
+| validate_normalized_dataset.py | Kiểm tra checksum, tensor, nhãn, normalization và trùng PCM |
+| EXAMPLE_INPUT_AUDIT.md | Phân tích example cũ; không phải cấu hình training hiện hành |
+
+Ở bộ all_normalized, feature riêng nằm trong `features/*.f32.npy`, X/y/manifest
+nằm ngay gốc; `dataset_report.json` là báo cáo nguồn và `tool/` chứa executable,
+source và script để tái tạo. Đây không phải một tập train thứ hai để cộng thêm.
+
+## Luồng xử lý đã dùng
+
+1. **Thu âm** bằng firmware Recorder và GUI: PCM 16 kHz, mono, signed int16
+   little-endian; lưu WAV 2 giây theo nhãn đã chọn.
+2. **Kiểm tra WAV** bằng C/C++: định dạng/header/độ dài; ghi RMS, clipping,
+   mean PCM và cảnh báo. Giữ nhãn nguồn; không tự relabel hoặc loại mẫu.
+3. **Frontend SDK Silicon Labs**: DC notch → frame 20 ms, hop 10 ms →
+   Hann Q12 → FFT512 → power → Mel filterbank/sqrt (68 kênh, 125–8000 Hz) →
+   noise reduction → log fixed-point uint16.
+4. **Normalization SDK C**: gọi sli_fe_audio_mean_std_normalize_f32 trên toàn
+   spectrogram của từng WAV, trước dynamic int8 quantization.
+   Z=(R-mean(R))/std(R), population variance; std < 1e-6 thì trả zero.
+   Output float32 [199,68], không giới hạn [-1,1]. Không fit thống kê toàn dataset.
+5. **Xuất toàn bộ nguồn**: 551 feature float32; Python chỉ điều phối/đóng gói,
+   không tính FFT/Mel/normalization production. Raw uint16 và int8 chẩn đoán
+   của CLI được bỏ sau khi xuất, không giữ trong feature dataset.
+6. **Chia dữ liệu theo nhóm PCM** (SHA256), seed 20261129, rồi mới thêm copy
+   từ train cho đủ 70 mỗi nhãn thường. UNKNOWN giữ toàn bộ 106 mẫu.
+   Tổng train 596, evaluation 15; không có PCM trùng giữa hai tập.
+7. **Bàn giao** X/y, feature từng file, WAV, manifest, metadata và checksum.
+   Khi train chỉ thêm trục kênh: X_train = X[..., None], thành [N,199,68,1].
+
+Không crop/pad audio/resample/peak normalization/augmentation. Reset DSP mỗi WAV.
+Audio Gain=1, PCAN tắt; noise reduction bật. Mean/std dùng Welford float32 của SDK,
+khác nhẹ NumPy MLTK chia std+1e-6; không tuyên bố bit-exact giữa hai cách.
+Giới hạn: một người nói, nhiều bản copy; evaluation chỉ có hai nhãn dư,
+không đại diện đủ 8 lớp hoặc người nói mới. Normalization chưa được đánh giá accuracy.
+
+## Tái xuất và kiểm tra
+Chạy từ gốc project; output xuất/đóng gói phải là thư mục mới, không ghi đè.
+Xem [hướng dẫn build/extract](tools/feature_extraction/README.md).
+Kiểm tra bộ hiện hành (không cần các thư mục cũ):
 
 ```powershell
-cd training_pc
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/validate_normalized_dataset.py --package training_pc/data/processed/kws_train70_normalized_20261130
 ```
 
-## Dữ liệu
-
-Board BRD2608A sẽ thu PCM; công cụ PC sẽ nhận gói dữ liệu qua serial và lưu WAV
-vào `data/raw/<label>/`. Mỗi file nên được ghi lại metadata người nói, phòng,
-khoảng cách và lượt thu, ví dụ:
-
-```text
-data/raw/on/spk01_room1_1m_take001.wav
-```
-
-Chốt danh sách lệnh trước khi thu dataset và cập nhật `config/classes.yaml`.
-Tách train/validation/test theo người nói để tránh cùng một người xuất hiện
-trong cả train và test.
-
-## Đường đi model tới firmware
-
-```text
-data/raw WAV
-  -> tiền xử lý giống Audio Feature Generator trên MCU
-  -> train/evaluate TensorFlow/Keras
-  -> convert và lượng tử hóa INT8 TFLite
-  -> kiểm tra shape, quantization và operator
-  -> chép model đạt yêu cầu vào ../firmware/config/tflite/
-  -> SLC Generate, build và kiểm thử trên board
-```
-
-Đặc trưng khi train phải tương thích với Audio Feature Generator của firmware.
-Không thay model trong firmware trước khi xác nhận preprocessing, tensor shape,
-thứ tự nhãn và quantization khớp nhau.
-
-## Chia sẻ với nhóm
-
-Không commit WAV có giọng nói cá nhân, checkpoint lớn hoặc model thử nghiệm nếu
-chưa thống nhất với nhóm. Quy tắc loại trừ dữ liệu và artifact nằm trong
-`.gitignore`.
+## Yêu cầu khi tích hợp về EFR32MG26
+Firmware example cũ dùng int8 99 frame và chưa được sửa. Model mới cần 199 frame/
+2000 ms, 8 nhãn, cùng normalization và chính sách trạng thái DSP. EFR fill_tensor
+cũ không tự áp dụng mean/std; cần adapter lấy raw và gọi cùng helper C.
+Tensor float32 nhận Z; nếu dùng tensor int8 phải lượng tử hóa Z theo scale/zero-point
+của model mới, không mặc định scale=1/zero=0 hoặc dùng dynamic quantizer 40 dB cũ.
+Chưa train, convert/quantize model, tích hợp inference hay xác nhận bit-exact PC/MCU.

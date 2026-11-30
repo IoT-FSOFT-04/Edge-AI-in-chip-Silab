@@ -1,20 +1,17 @@
-# Update this list when the team finalizes the voice commands.
+# Project dataset labels. Keep names and order stable for model training.
 classes:
-  - on
-  - off
-  - unknown
-  - background
+  - BAT_DEN
+  - TAT_DEN
+  - TANG_DO_SANG
+  - GIAM_DO_SANG
+  - MO_REM
+  - DONG_REM
+  - UNKNOWN
+  - SILENCE
 
 audio:
   sample_rate_hz: 16000
   sample_format: pcm_s16le
   channels: 1
-  clip_duration_ms: 1000
-
-# These are the current keyword model's frontend values, not yet a guarantee
-# that a future custom model will use the same settings.
-frontend_reference:
-  window_size_ms: 20
-  window_step_ms: 10
-  fft_length: 512
-  filterbank_channels: 68
+  bits_per_sample: 16
+  max_clip_duration_ms: 5000

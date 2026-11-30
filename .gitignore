@@ -8,7 +8,14 @@ firmware/cmake_gcc/build/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+tmp/
+firmware/recorder/cmake_gcc/build/
+firmware/recorder/cmake_iar/build/
+firmware/recorder/cmake_llvm/build/
+firmware/recorder/.slc-explorer/
+firmware/recorder/.uceditor/
 training_pc/data/raw/**/*.wav
+training_pc/data/dataset/**/*.wav
 training_pc/data/processed/*
 training_pc/models/checkpoints/*
 training_pc/models/tflite/*

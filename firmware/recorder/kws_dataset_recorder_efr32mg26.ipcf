@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<iarProjectConnection name="Simplicity Configurator" version="1.8">
+  <files>
+    <group name="config">
+      <path>config\sl_clock_manager_oscillator_config.h</path>
+      <path>config\sl_clock_manager_tree_config.h</path>
+      <path>config\sl_iostream_eusart_vcom_config.h</path>
+      <path>config\sl_mic_i2s_config.h</path>
+      <path>config\os_cfg.h</path>
+      <path>config\sl_main_start_task_config.h</path>
+      <path>config\sl_sleeptimer_config.h</path>
+      <path>config\sl_board_control_config.h</path>
+      <path>config\sl_debug_swo_config.h</path>
+      <path>config\sl_device_init_dcdc_config.h</path>
+      <path>config\sl_device_init_emu_config.h</path>
+      <path>config\sl_memory_manager_config.h</path>
+      <path>config\sl_memory_manager_region_config.h</path>
+      <path>config\common_cfg.h</path>
+      <path>config\rtos_cfg.h</path>
+      <path>config\rtos_err_cfg.h</path>
+      <path>config\cpu_cfg.h</path>
+      <path>config\sl_mx25_flash_shutdown_eusart_config.h</path>
+      <path>config\sl_core_config.h</path>
+    </group>
+    <group name="autogen">
+      <group name=".slc_state">
+        <path>autogen\.slc_state\.crc_config.crc</path>
+      </group>
+      <path>autogen\AGENTS-SLAB.md</path>
+      <path>autogen\sl_board_default_init.c</path>
+      <path>autogen\RTE_Components.h</path>
+      <path>autogen\sl_component_catalog.h</path>
+      <path>autogen\sl_dma_manager_instances.c</path>
+      <path>autogen\sl_dma_manager_instances.h</path>
+      <path>autogen\sl_event_handler.h</path>
+      <path>autogen\sl_event_handler.c</path>
+      <path>autogen\sl_iostream_handles.h</path>
+      <path>autogen\sl_iostream_handles.c</path>
+      <path>autogen\sl_iostream_init_instances.h</path>
+      <path>autogen\sl_iostream_init_eusart_instances.c</path>
+      <path>autogen\sl_iostream_init_eusart_instances.h</path>
+      <path>autogen\rtos_description.h</path>
+      <path>autogen\linkerfile.icf</path>
+      <path>autogen\gen.properties</path>
+    </group>
+    <group name="simplicity_sdk_2026.6.2">
+      <group name="platform_core">
+        <group name="platform">
+          <group name="Device">
+            <group name="SiliconLabs">
+              <group name="EFR32MG26">
+                <group name="Source">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Source\startup_efr32mg26.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Source\system_efr32mg26.c</path>
+                </group>
+                <group name="Include">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26b510f3200im68.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_acmp.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_aes.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_buram.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_burtc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_cmu.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_dcdc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_devinfo.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_dma_descriptor.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_dpll.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_emu.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_eusart.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_fsrco.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_gpcrc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_gpio.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_gpio_port.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_hfrco.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_hfxo.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_i2c.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_iadc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_icache.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_keyscan.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_lcd.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_lcdrf.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_ldma.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_ldmaxbar.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_ldmaxbar_defines.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_letimer.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_lfrco.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_lfxo.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_mailbox.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_mpahbram.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_msc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_mvp.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_pcnt.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_prs.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_prs_signals.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_semailbox.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_smu.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_syscfg.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_sysrtc.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_timer.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_ulfrco.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_usart.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_vdac.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\efr32mg26_wdog.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\em_device.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\Device\SiliconLabs\EFR32MG26\Include\system_efr32mg26.h</path>
+                </group>
+              </group>
+            </group>
+          </group>
+          <group name="common">
+            <group name="inc">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_atomic.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_bit.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_cmsis_os2_common.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sli_cmsis_os2_ext_task_register.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_code_classification.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sli_code_classification.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_enum.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_assert.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_common.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_compiler.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_core.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_string.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_slist.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\inc\sl_status.h</path>
+            </group>
+            <group name="src">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sl_cmsis_os2_common.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sli_cmsis_os2_ext_task_register.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sl_assert.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sl_core_cortexm.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sl_string.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\src\sl_slist.c</path>
+            </group>
+            <group name="errno_error_codes">
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\common\errno_error_codes\inc\errno_error_codes.h</path>
+              </group>
+            </group>
+          </group>
+          <group name="service">
+            <group name="clock_manager">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sl_clock_manager_init.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sli_clock_manager_init_hal.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sl_clock_manager_init_hal_s2.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sl_clock_manager.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sli_clock_manager_hal.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\src\sl_clock_manager_hal_s2.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\inc\sl_clock_manager_init.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\inc\sl_clock_manager.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\clock_manager\inc\sli_clock_manager.h</path>
+              </group>
+            </group>
+            <group name="device_manager">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\src\sl_device_clock.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\src\sl_device_dma.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\src\sl_device_gpio.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\src\sl_device_peripheral.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_clock.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_dma.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_gpio.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_i2c.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_peripheral.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\inc\sl_device_peripheral_types.h</path>
+              </group>
+              <group name="clocks">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\clocks\sl_device_clock_efr32xg26.c</path>
+              </group>
+              <group name="dma">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\dma\sl_device_dma_s2.c</path>
+              </group>
+              <group name="devices">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_manager\devices\sl_device_peripheral_hal_efr32xg26.c</path>
+              </group>
+            </group>
+            <group name="device_init">
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_init\inc\sl_device_init_dcdc.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_init\inc\sl_device_init_emu.h</path>
+              </group>
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_init\src\sl_device_init_dcdc_s2.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\device_init\src\sl_device_init_emu_s2.c</path>
+              </group>
+            </group>
+            <group name="dma_manager">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\dma_manager\src\sl_dma_manager.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\dma_manager\src\sli_dma_manager_internal.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\dma_manager\src\sl_dma_manager_hal_ldma.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\dma_manager\inc\sl_dma_manager.h</path>
+              </group>
+            </group>
+            <group name="interrupt_manager">
+              <group name="inc">
+                <group name="arm">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\interrupt_manager\inc\arm\cmsis_nvic_virtual.h</path>
+                </group>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\interrupt_manager\inc\sl_interrupt_manager.h</path>
+              </group>
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\interrupt_manager\src\sli_interrupt_manager.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\interrupt_manager\src\sl_interrupt_manager_cortexm.c</path>
+              </group>
+            </group>
+            <group name="iostream">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\src\sl_iostream.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\src\sl_iostream_eusart.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\src\sl_iostream_uart.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\src\sl_iostream_dmadrv.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sl_iostream.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sli_iostream.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sl_iostream_eusart.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sl_iostream_uart.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sli_iostream_uart.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\iostream\inc\sli_iostream_dmadrv.h</path>
+              </group>
+            </group>
+            <group name="memory_manager">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_dynamic_reservation.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sli_memory_manager_common.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_retarget.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sli_memory_manager.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_cpp.cpp</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_pool.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_pool_common.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\src\sl_memory_manager_region.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\inc\sl_memory_manager.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\inc\sl_memory_manager_region.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\memory_manager\inc\sli_memory_manager_retention_control.h</path>
+              </group>
+            </group>
+            <group name="sl_main">
+              <group name="src">
+                <group name="rtos">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\rtos\main_retarget.c</path>
+                </group>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\sl_main_init.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\sl_main_kernel.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\sli_main_kernel.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\sl_main_init_memory.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\src\sli_main_init_memory.h</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\inc\sl_main_init.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\inc\sl_main_kernel.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sl_main\inc\sl_main_init_memory.h</path>
+              </group>
+            </group>
+            <group name="sleeptimer">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\src\sl_sleeptimer.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\src\sli_sleeptimer_hal.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\src\sl_sleeptimer_hal_sysrtc.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\src\sl_sleeptimer_hal_burtc.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\src\sl_sleeptimer_hal_timer.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\inc\sl_sleeptimer.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\sleeptimer\inc\sli_sleeptimer.h</path>
+              </group>
+            </group>
+            <group name="udelay">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\udelay\src\sl_udelay.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\udelay\src\sl_udelay_armv6m_iar.s</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\service\udelay\inc\sl_udelay.h</path>
+              </group>
+            </group>
+          </group>
+          <group name="driver">
+            <group name="debug">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\debug\src\sl_debug_swo.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\debug\inc\sl_debug_swo.h</path>
+              </group>
+            </group>
+            <group name="dma_channel">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\src\sl_dma_channel.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\src\sl_dma_descriptor_allocator.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\inc\sl_dma_channel.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\inc\sl_dma_channel_device.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\inc\sli_dma_channel.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\dma_channel\inc\sl_dma_descriptor_allocator.h</path>
+              </group>
+            </group>
+            <group name="gpio">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\gpio\src\sl_gpio.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\driver\gpio\inc\sl_gpio.h</path>
+              </group>
+            </group>
+          </group>
+          <group name="emlib">
+            <group name="src">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_burtc.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_cmu.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_emu.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_eusart.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_gpio.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_msc.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_prs.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_system.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\src\em_timer.c</path>
+            </group>
+            <group name="inc">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_burtc.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_cmu.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_cmu_compat.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\sli_em_cmu.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_assert.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_bus.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_common.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_ramfunc.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_version.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_core.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_core_generic.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_emu.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_eusart.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_eusart_compat.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_gpio.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_msc.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_msc_compat.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_prs.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_syscfg.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_system.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_system_generic.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\emlib\inc\em_timer.h</path>
+            </group>
+          </group>
+          <group name="peripheral">
+            <group name="inc">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_bus.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_eusart.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_gpio.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_ldma.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_prs_enums.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_prs.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_syscfg.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_sysrtc_compat.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_sysrtc_subsystem.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_sysrtc.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\peripheral_sysrtc.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\peripheral_sysrtc_compat.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_system.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_system_generic.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\inc\sl_hal_usart.h</path>
+            </group>
+            <group name="src">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_eusart.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_gpio.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_ldma.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_prs.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_syscfg.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_sysrtc_subsystem.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_sysrtc.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_system.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\platform\peripheral\src\sl_hal_usart.c</path>
+            </group>
+          </group>
+        </group>
+        <group name="hardware">
+          <group name="driver">
+            <group name="configuration_over_swo">
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\hardware\driver\configuration_over_swo\src\sl_cos.c</path>
+              </group>
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\platform_core\hardware\driver\configuration_over_swo\inc\sl_cos.h</path>
+              </group>
+            </group>
+          </group>
+        </group>
+      </group>
+      <group name="boards">
+        <group name="hardware">
+          <group name="board">
+            <group name="src">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\board\src\sl_board_init.c</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\board\src\sl_board_control_gpio.c</path>
+            </group>
+            <group name="inc">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\board\inc\sl_board_control.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\board\inc\sl_board_init.h</path>
+            </group>
+          </group>
+          <group name="driver">
+            <group name="mic">
+              <group name="inc">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\driver\mic\inc\sl_mic.h</path>
+              </group>
+              <group name="src">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\driver\mic\src\sl_mic_i2s.c</path>
+              </group>
+            </group>
+            <group name="mx25_flash_shutdown">
+              <group name="src">
+                <group name="sl_mx25_flash_shutdown_eusart">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\driver\mx25_flash_shutdown\src\sl_mx25_flash_shutdown_eusart\sl_mx25_flash_shutdown.c</path>
+                </group>
+              </group>
+              <group name="inc">
+                <group name="sl_mx25_flash_shutdown_eusart">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\boards\hardware\driver\mx25_flash_shutdown\inc\sl_mx25_flash_shutdown_eusart\sl_mx25_flash_shutdown.h</path>
+                </group>
+              </group>
+            </group>
+          </group>
+        </group>
+      </group>
+      <group name="cmsis">
+        <group name="Core">
+          <group name="Include">
+            <group name="m-profile">
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\m-profile\cmsis_iccarm_m.h</path>
+              <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\m-profile\armv8m_mpu.h</path>
+            </group>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\sli_cmsis_deprecated_aliases.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\cmsis_compiler.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\cmsis_version.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\tz_context.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\cmsis_iccarm.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\Core\Include\core_cm33.h</path>
+          </group>
+        </group>
+        <group name="RTOS2">
+          <group name="Include">
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\RTOS2\Include\cmsis_os2.h</path>
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\RTOS2\Include\os_tick.h</path>
+          </group>
+          <group name="Source">
+            <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\cmsis\RTOS2\Source\os_systick.c</path>
+          </group>
+        </group>
+      </group>
+      <group name="micriumos">
+        <group name="platform">
+          <group name="micrium_os">
+            <group name="common">
+              <group name="source">
+                <group name="collections">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\bitmap.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\map.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\slist.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\bitmap_priv.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\map_priv.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\collections\slist_priv.h</path>
+                </group>
+                <group name="kal">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\kal\kal_kernel.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\kal\kal_priv.h</path>
+                </group>
+                <group name="lib">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\lib\lib_ascii.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\lib\lib_str.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\lib\lib_mem.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\lib\lib_str_priv.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\lib\lib_math.c</path>
+                </group>
+                <group name="logging">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\logging\logging.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\logging\logging_chk_priv.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\logging\logging_priv.h</path>
+                </group>
+                <group name="ring_buf">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\ring_buf\ring_buf.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\ring_buf\ring_buf_priv.h</path>
+                </group>
+                <group name="rtos">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\rtos\rtos_err_str.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\rtos\rtos_utils.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\rtos\rtos_utils_priv.h</path>
+                </group>
+                <group name="common">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\common\common_priv.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\common\common.c</path>
+                </group>
+                <group name="preprocessor">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\preprocessor\preprocessor_priv.h</path>
+                </group>
+                <group name="platform_mgr">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\platform_mgr\platform_mgr.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\source\platform_mgr\platform_mgr_priv.h</path>
+                </group>
+              </group>
+              <group name="include">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\common.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\kal.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_ascii.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_def.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_math.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_mem.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_str.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\lib_utils.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\logging.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_err.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_opt_def.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_path.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_prio.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_types.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_utils.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\rtos_version.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\toolchains.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\common\include\platform_mgr.h</path>
+              </group>
+            </group>
+            <group name="cpu">
+              <group name="source">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\cpu\source\cpu_core.c</path>
+              </group>
+              <group name="include">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\cpu\include\cpu.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\cpu\include\cpu_cache.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\cpu\include\cpu_def.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\cpu\include\cpu_port_sel.h</path>
+              </group>
+            </group>
+            <group name="ports">
+              <group name="source">
+                <group name="iar">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv8m_cpu_a.asm</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv7m_cpu_c.c</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv7m_cpu_port.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv8m_os_cpu.h</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv8m_os_cpu_a.asm</path>
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\iar\armv8m_os_cpu_c.c</path>
+                </group>
+                <group name="generic">
+                  <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\ports\source\generic\arm_cpu_dwt_ts.c</path>
+                </group>
+              </group>
+            </group>
+            <group name="kernel">
+              <group name="source">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_core.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_cfg_app.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_dbg.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_flag.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_mon.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_msg.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_mutex.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_prio.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_q.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_sem.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_stat.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_task.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_time.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_tmr.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_var.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\cmsis_os2.c</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\source\os_priv.h</path>
+              </group>
+              <group name="include">
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\include\os.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\include\os_port_sel.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\include\os_trace.h</path>
+                <path>..\..\..\..\..\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\kernel\include\os_type.h</path>
+              </group>
+            </group>
+          </group>
+        </group>
+      </group>
+    </group>
+    <path>app_recorder.c</path>
+    <path>..\audio_capture_service.cc</path>
+    <path>..\app.h</path>
+    <path>..\audio_capture_service.h</path>
+    <path>README.md</path>
+    <path>AGENTS.md</path>
+    <path>main.c</path>
+  </files>
+  <SimplicityStudioMetadata>
+    <metadata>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</metadata>
+  </SimplicityStudioMetadata>
+</iarProjectConnection>

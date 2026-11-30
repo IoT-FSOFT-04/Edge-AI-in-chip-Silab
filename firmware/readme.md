@@ -1,40 +1,50 @@
 # Silicon Labs firmware
 
-Project firmware cho **EFR32MG26 / BRD2608A**, dùng Simplicity SDK,
-MicriumOS, microphone I2S, Audio Feature Generator và TensorFlow Lite Micro.
+Firmware recorder cho **EFR32MG26 / BRD2608A**, dùng Simplicity SDK, MicriumOS,
+microphone I2S và VCOM.
 
-## Project mẫu hiện tại
+## Mục tiêu runtime
 
-- Nhận diện `on` và `off` bằng `keyword_spotting_on_off_v2.tflite`.
-- Khi nhận `on`, chạy model `blink.tflite` để điều khiển LED0 bằng PWM.
-- Khi nhận `off`, tắt LED0.
-- Cấu hình project/component nằm trong
+- Firmware khởi động trong `IDLE_MODE`, không tự động thu âm.
+- PC chọn class và thời lượng, rồi gửi `RECORD_START` qua VCOM.
+- MicriumOS task chuyển sang `RECORDING_MODE`, thu PCM qua API `sl_mic_*` của
+  SDK, rồi chuyển sang `RECORDING_TRANSFER_MODE`.
+- PCM được truyền theo packet có sequence number, CRC-32 và ACK/NACK.
+- Kết thúc truyền, firmware trở lại `IDLE_MODE`; example model `on`/`off`,
+  inference và điều khiển LED không được khởi chạy.
+
+Project giữ nguyên component `mic_driver`, `mic_i2s_driver`, DMA, board và VCOM.
+Không tự triển khai driver I2S/DMA hoặc thay đổi pin/clock microphone. Audio
+Feature Generator không được khởi tạo trong recorder; do đó không tranh quyền
+microphone hoặc DMA với Recording Mode. Source component vẫn có trong project
+cho khả năng phát triển KWS về sau.
+
+Component và cấu hình project nằm trong
   [aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp](aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp).
+
+## Cấu hình thu âm
+
+- 16 kHz, mono, signed PCM 16-bit little-endian; lấy sample rate từ metadata
+  hiện đang cấu hình cho frontend.
+- Thời lượng 100–5000 ms, tối đa 160,000 byte PCM trong buffer.
+- VCOM EUSART0, 115200 baud.
+- Buffer capture tĩnh được cấp trước; callback DMA chỉ copy chunk, không ghi
+  VCOM. Truyền dữ liệu có ACK/NACK và CRC sau khi microphone đã dừng.
+- Chi tiết GUI, protocol và cách dùng ở
+  [audio capture guide](../training_pc/tools/audio_capture/README.md).
 
 ## Các file chính
 
-- [voice_control_light.cc](voice_control_light.cc): task MicriumOS, audio
-  feature generation, inference và hành động LED mẫu.
-- [recognize_commands.cc](recognize_commands.cc): xử lý nhãn, detection
-  threshold và suppression.
-- [config/](config/): cấu hình microphone, PWM, RTOS và model.
-- [config/tflite/](config/tflite/): các model TFLite hiện tích hợp.
+- [audio_capture_service.cc](audio_capture_service.cc): task recorder, state
+  machine, callback sao chép PCM và giao thức VCOM.
+- [recorder/](recorder/): project SLC tối giản (`dataset_recorder.slcp`) và
+  `app_recorder.c` tách biệt hoàn toàn khỏi pipeline inference.
+- [voice_control_light.cc](voice_control_light.cc): source inference demo gốc
+  được giữ nguyên (không liên kết vào build Recorder mặc định).
+- [config/](config/): cấu hình microphone, VCOM và giới hạn capture.
 - [autogen/](autogen/): mã được SLC/Simplicity Studio sinh tự động; không sửa
   trực tiếp.
-- [cmake_gcc/](cmake_gcc/): cấu hình build GCC/CMake.
-- [tailieu/machine-learning.pdf](tailieu/machine-learning.pdf): tài liệu
-  Silicon Labs AI/ML SDK trong workspace.
-
-## Tích hợp model TensorFlow/Keras mới
-
-Model được huấn luyện và đánh giá trên PC theo hướng dẫn tại
-[../training_pc/README.md](../training_pc/README.md). Sau khi export `.tflite`:
-
-1. Xác nhận input/output tensor, thứ tự nhãn, kiểu quantization và operators.
-2. Xác nhận frontend dùng khi train khớp Audio Feature Generator trong project.
-3. Đưa đúng model vào `config/tflite/` và cập nhật model instance nếu cần.
-4. Chạy SLC Generate và build lại firmware.
-5. Kiểm tra RAM/Flash, độ trễ và độ chính xác trên board.
-
-Không giả định AI/ML Extension dùng để huấn luyện model và không sửa trực tiếp
-`autogen/`.
+- [audio_capture_config.h](config/audio_capture_config.h): cấu hình chế độ thu
+  và định dạng PCM.
+- [cmake_gcc/](cmake_gcc/): cấu hình build GCC/CMake (mặc định build Recorder
+  với `BUILD_RECORDER_ONLY=ON`).

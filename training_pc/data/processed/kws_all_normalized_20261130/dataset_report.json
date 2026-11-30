@@ -1,0 +1,562 @@
+{
+  "schema_version": 1,
+  "discovered_wavs": 551,
+  "exported": 551,
+  "rejected": 0,
+  "counts": {
+    "BAT_DEN": 77,
+    "TAT_DEN": 66,
+    "TANG_DO_SANG": 78,
+    "GIAM_DO_SANG": 55,
+    "MO_REM": 60,
+    "DONG_REM": 50,
+    "UNKNOWN": 106,
+    "SILENCE": 59
+  },
+  "missing_labels": [],
+  "unique_pcm_count": 382,
+  "unique_pcm_per_label": {
+    "BAT_DEN": 55,
+    "TAT_DEN": 41,
+    "TANG_DO_SANG": 47,
+    "GIAM_DO_SANG": 40,
+    "MO_REM": 40,
+    "DONG_REM": 25,
+    "UNKNOWN": 106,
+    "SILENCE": 28
+  },
+  "shapes": [
+    [
+      199,
+      68
+    ]
+  ],
+  "stacked_arrays": true,
+  "duplicate_groups": [
+    [
+      "BAT_DEN/BAT_DEN_0040 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0040 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0040.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0041 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0041 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0041.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0042 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0042 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0042.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0043 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0043 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0043.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0044 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0044 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0044.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0045 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0045 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0045.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0046 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0046 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0046.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0047 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0047 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0047.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0048 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0048 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0048.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0049 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0049 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0049.wav"
+    ],
+    [
+      "BAT_DEN/BAT_DEN_0050 - Sao chép (2).wav",
+      "BAT_DEN/BAT_DEN_0050 - Sao chép.wav",
+      "BAT_DEN/BAT_DEN_0050.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0001 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0001.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0002 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0002.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0003 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0003.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0004 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0004.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0005 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0005.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0006 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0006.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0007 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0007.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0008 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0008.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0009 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0009.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0010 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0010.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0011 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0011.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0012 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0012.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0013 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0013.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0014 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0014.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0015 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0015.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0016 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0016.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0017 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0017.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0018 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0018.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0019 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0019.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0020 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0020.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0021 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0021.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0022 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0022.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0023 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0023.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0024 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0024.wav"
+    ],
+    [
+      "DONG_REM/DONG_REM_0025 - Sao chép.wav",
+      "DONG_REM/DONG_REM_0025.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0001 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0001.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0002 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0002.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0003 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0003.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0004 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0004.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0005 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0005.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0006 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0006.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0007 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0007.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0008 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0008.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0009 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0009.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0010 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0010.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0011 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0011.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0012 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0012.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0013 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0013.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0014 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0014.wav"
+    ],
+    [
+      "GIAM_DO_SANG/GIAM_DO_SANG_0015 - Sao chép.wav",
+      "GIAM_DO_SANG/GIAM_DO_SANG_0015.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0001 - Sao chép.wav",
+      "MO_REM/MO_REM_0001.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0002 - Sao chép.wav",
+      "MO_REM/MO_REM_0002.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0003 - Sao chép.wav",
+      "MO_REM/MO_REM_0003.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0004 - Sao chép.wav",
+      "MO_REM/MO_REM_0004.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0005 - Sao chép.wav",
+      "MO_REM/MO_REM_0005.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0006 - Sao chép.wav",
+      "MO_REM/MO_REM_0006.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0007 - Sao chép.wav",
+      "MO_REM/MO_REM_0007.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0008 - Sao chép.wav",
+      "MO_REM/MO_REM_0008.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0009 - Sao chép.wav",
+      "MO_REM/MO_REM_0009.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0010 - Sao chép.wav",
+      "MO_REM/MO_REM_0010.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0011 - Sao chép.wav",
+      "MO_REM/MO_REM_0011.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0012 - Sao chép.wav",
+      "MO_REM/MO_REM_0012.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0013 - Sao chép.wav",
+      "MO_REM/MO_REM_0013.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0014 - Sao chép.wav",
+      "MO_REM/MO_REM_0014.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0015 - Sao chép.wav",
+      "MO_REM/MO_REM_0015.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0016 - Sao chép.wav",
+      "MO_REM/MO_REM_0016.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0017 - Sao chép.wav",
+      "MO_REM/MO_REM_0017.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0018 - Sao chép.wav",
+      "MO_REM/MO_REM_0018.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0019 - Sao chép.wav",
+      "MO_REM/MO_REM_0019.wav"
+    ],
+    [
+      "MO_REM/MO_REM_0020 - Sao chép.wav",
+      "MO_REM/MO_REM_0020.wav"
+    ],
+    [
+      "SILENCE/SILENCE_0020 - Sao chép (10).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (11).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (12).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (2).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (3).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (4).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (5).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (6).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (7).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (8).wav",
+      "SILENCE/SILENCE_0020 - Sao chép (9).wav",
+      "SILENCE/SILENCE_0020 - Sao chép.wav",
+      "SILENCE/SILENCE_0020.wav"
+    ],
+    [
+      "SILENCE/SILENCE_0021 - Sao chép (10).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (11).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (12).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (2).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (3).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (4).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (5).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (6).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (7).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (8).wav",
+      "SILENCE/SILENCE_0021 - Sao chép (9).wav",
+      "SILENCE/SILENCE_0021 - Sao chép.wav",
+      "SILENCE/SILENCE_0021.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0001 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0001.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0002 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0002.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0003 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0003.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0004 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0004.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0005 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0005.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0006 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0006.wav"
+    ],
+    [
+      "SILENCE/UNKNOWN_0007 - Sao chép.wav",
+      "SILENCE/UNKNOWN_0007.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0001 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0001 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0001.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0002 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0002 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0002.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0003 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0003 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0003.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0004 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0004 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0004.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0005 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0005 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0005.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0006 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0006 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0006.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0007 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0007 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0007.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0008 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0008 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0008.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0009 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0009 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0009.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0010 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0010 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0010.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0011 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0011 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0011.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0026 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0026 - Sao chép (3).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0026 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0026.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0027 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0027 - Sao chép (3).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0027 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0027.wav"
+    ],
+    [
+      "TANG_DO_SANG/TANG_DO_SANG_0028 - Sao chép (2).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0028 - Sao chép (3).wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0028 - Sao chép.wav",
+      "TANG_DO_SANG/TANG_DO_SANG_0028.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0001 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0001.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0002 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0002.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0003 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0003.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0004 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0004.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0005 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0005.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0006 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0006.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0007 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0007.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0008 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0008.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0009 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0009.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0010 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0010.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0023 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0023.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0024 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0024.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0025 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0025.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0037 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0037 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0037.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0038 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0038 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0038.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0039 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0039 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0039.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0040 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0040 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0040.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0041 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0041 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0041.wav"
+    ],
+    [
+      "TAT_DEN/TAT_DEN_0042 - Sao chép (2).wav",
+      "TAT_DEN/TAT_DEN_0042 - Sao chép.wav",
+      "TAT_DEN/TAT_DEN_0042.wav"
+    ]
+  ],
+  "conflicting_label_groups": [],
+  "warning_counts": {
+    "duplicate_pcm": 282,
+    "low_rms_below_minus_60_dbfs": 48
+  },
+  "complete_label_coverage": true,
+  "label_verification": "Existing directory labels retained; no listening/semantic relabeling",
+  "split": "Not assigned; no speaker/session metadata available. Group duplicates and speakers before splitting.",
+  "hardware_parity": "Not verified against board output; CMSIS scalar host vs Cortex-M DSP may differ in rounding.",
+  "executable_sha256": "d68faeacceb2722abcc6d402f439401207c97d6138ede616a9034bcbdd3fc8b5",
+  "sources_manifest_sha256": "abac988c5774dd143f8f0dff1cced066bc67261d539446808c32428ea2bb5932",
+  "config_sha256": "6fba83f7224febaa2bc5c77477c16e7384669a16b8b0fc361f89592349cb83f9",
+  "preprocessing": "PCM validation; full clip; no resample/crop/pad/augmentation; SDK DC notch + noise reduction + raw spectrogram per-clip mean/std normalization",
+  "stored_feature_dtype": "float32",
+  "quantization": "No int8 quantization on canonical normalized feature path",
+  "profile_status": "Starting example configuration; not a finalized KWS training configuration",
+  "firmware_window_note": "Example instance sample_length_ms=1000; exported features retain full clips, not the firmware rolling buffer."
+}

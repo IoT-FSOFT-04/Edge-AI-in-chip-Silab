@@ -1,0 +1,2 @@
+# Dataset manifests and checksums must retain exact bytes on every platform.
+training_pc/data/** -text

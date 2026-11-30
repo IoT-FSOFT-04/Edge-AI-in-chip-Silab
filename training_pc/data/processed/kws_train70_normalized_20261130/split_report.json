@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "target_per_label": 70,
+  "seed": 20261129,
+  "labels": {
+    "BAT_DEN": {
+      "source_files": 77,
+      "source_unique_pcm": 55,
+      "train_original_files": 70,
+      "train_added_copies": 0,
+      "train_files": 70,
+      "train_unique_pcm": 50,
+      "evaluation_files": 7,
+      "evaluation_unique_pcm": 5
+    },
+    "TAT_DEN": {
+      "source_files": 66,
+      "source_unique_pcm": 41,
+      "train_original_files": 66,
+      "train_added_copies": 4,
+      "train_files": 70,
+      "train_unique_pcm": 41,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    },
+    "TANG_DO_SANG": {
+      "source_files": 78,
+      "source_unique_pcm": 47,
+      "train_original_files": 70,
+      "train_added_copies": 0,
+      "train_files": 70,
+      "train_unique_pcm": 42,
+      "evaluation_files": 8,
+      "evaluation_unique_pcm": 5
+    },
+    "GIAM_DO_SANG": {
+      "source_files": 55,
+      "source_unique_pcm": 40,
+      "train_original_files": 55,
+      "train_added_copies": 15,
+      "train_files": 70,
+      "train_unique_pcm": 40,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    },
+    "MO_REM": {
+      "source_files": 60,
+      "source_unique_pcm": 40,
+      "train_original_files": 60,
+      "train_added_copies": 10,
+      "train_files": 70,
+      "train_unique_pcm": 40,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    },
+    "DONG_REM": {
+      "source_files": 50,
+      "source_unique_pcm": 25,
+      "train_original_files": 50,
+      "train_added_copies": 20,
+      "train_files": 70,
+      "train_unique_pcm": 25,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    },
+    "UNKNOWN": {
+      "source_files": 106,
+      "source_unique_pcm": 106,
+      "train_original_files": 106,
+      "train_added_copies": 0,
+      "train_files": 106,
+      "train_unique_pcm": 106,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    },
+    "SILENCE": {
+      "source_files": 59,
+      "source_unique_pcm": 28,
+      "train_original_files": 59,
+      "train_added_copies": 11,
+      "train_files": 70,
+      "train_unique_pcm": 28,
+      "evaluation_files": 0,
+      "evaluation_unique_pcm": 0
+    }
+  },
+  "splits": {
+    "train": {
+      "files": 596,
+      "shapes": [
+        [
+          199,
+          68
+        ]
+      ],
+      "stacked": true
+    },
+    "evaluation": {
+      "files": 15,
+      "shapes": [
+        [
+          199,
+          68
+        ]
+      ],
+      "stacked": true
+    }
+  },
+  "pcm_overlap_count": 0,
+  "source_features": "C:\\Users\\Phong\\SimplicityStudio\\v6_workspace\\aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos\\training_pc\\data\\processed\\kws_all_normalized_20261130",
+  "source_manifest_sha256": "079d5e17ec818fc7de218ea8e558be06f1a9debf8e647af628676e013b43c341",
+  "source_dataset": "C:\\Users\\Phong\\SimplicityStudio\\v6_workspace\\aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos\\training_pc\\data\\dataset",
+  "unknown_policy": "All original files in train, no copies added",
+  "copy_policy": "Split PCM groups first; fill train with exact copies of train originals",
+  "selection": "Seeded SHA256 group ordering + subset sum closest <= target; no feature ranking",
+  "speaker_scope": "One speaker. Evaluation is same-speaker, not unseen-speaker validation.",
+  "evaluation_scope": "Only excess files; missing classes have no evaluation coverage; no accuracy computed.",
+  "feature_weights": "None assigned; keep full time x Mel matrix for training",
+  "training_performed": false
+}

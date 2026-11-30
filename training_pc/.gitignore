@@ -2,8 +2,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-data/raw/**/*.wav
-data/processed/*
 models/checkpoints/*
 models/tflite/*
 !data/raw/**/.gitkeep

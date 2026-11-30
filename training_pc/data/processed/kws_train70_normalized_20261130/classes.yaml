@@ -1,0 +1,17 @@
+# Project dataset labels. Keep names and order stable for model training.
+classes:
+  - BAT_DEN
+  - TAT_DEN
+  - TANG_DO_SANG
+  - GIAM_DO_SANG
+  - MO_REM
+  - DONG_REM
+  - UNKNOWN
+  - SILENCE
+
+audio:
+  sample_rate_hz: 16000
+  sample_format: pcm_s16le
+  channels: 1
+  bits_per_sample: 16
+  max_clip_duration_ms: 5000

@@ -1,0 +1,38 @@
+{
+  "splits": {
+    "train": {
+      "shape": [
+        596,
+        199,
+        68
+      ],
+      "dtype": "float32",
+      "max_abs_mean": 9.672015737725667e-06,
+      "max_std_error": 3.1803239164407415e-06,
+      "constant_samples": 0,
+      "minimum": -2.6862921714782715,
+      "maximum": 5.825185775756836
+    },
+    "evaluation": {
+      "shape": [
+        15,
+        199,
+        68
+      ],
+      "dtype": "float32",
+      "max_abs_mean": 2.0842360535775843e-06,
+      "max_std_error": 1.0290479210972592e-06,
+      "constant_samples": 0,
+      "minimum": -0.8116977214813232,
+      "maximum": 3.837125778198242
+    }
+  },
+  "unchanged_baseline_selection": true,
+  "pcm_overlap": 0,
+  "checked_files": 1241,
+  "mltk_reference_samples": 8,
+  "mltk_max_absolute_error": 7.62939453125e-06,
+  "reference_atol": 0.0005,
+  "reference_rtol": 0.0005,
+  "hardware_parity_verified": false
+}

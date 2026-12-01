@@ -4,7 +4,6 @@ __pycache__/
 .pytest_cache/
 models/checkpoints/*
 models/tflite/*
-!data/raw/**/.gitkeep
 !data/processed/.gitkeep
 !models/checkpoints/.gitkeep
 !models/tflite/.gitkeep

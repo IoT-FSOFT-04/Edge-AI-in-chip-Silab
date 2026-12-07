@@ -26,12 +26,12 @@ và không điều khiển LED. TensorFlow/Keras được dùng để train trê
 
 ## Bắt đầu
 
-- Xem [docs/architecture.md](docs/architecture.md) để hiểu các phần và luồng
+- Xem [firmware/tailieu/architecture.md](firmware/tailieu/architecture.md) để hiểu các phần và luồng
   tổng thể của project.
-- Xem [docs/agent-tooling.md](docs/agent-tooling.md) để cấu hình Copilot skills,
+- Xem [firmware/tailieu/agent-tooling.md](firmware/tailieu/agent-tooling.md) để cấu hình Copilot skills,
   coding instructions và Silicon Labs Knowledge Base MCP.
-- Xem [docs/references/](docs/references/) để tra cứu tài liệu Embedded C và
-  RTOS dùng làm hướng dẫn cho agent.
+- Xem [firmware/tailieu/README.md](firmware/tailieu/README.md) để tra cứu tài liệu
+  Embedded C, RTOS và các tài liệu dự án.
 - Xem [firmware/readme.md](firmware/readme.md) để biết firmware recorder và các
   component Silicon Labs được giữ lại.
 - Xem [training_pc/README.md](training_pc/README.md) để biết cấu trúc dữ liệu và

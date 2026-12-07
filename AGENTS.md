@@ -32,13 +32,13 @@ For `silabs-knowledge-base` tools, pass only parameters listed in each tool's MC
 
 ## Project-specific guidance
 
-- Read [docs/architecture.md](docs/architecture.md) before making changes that
+- Read [firmware/tailieu/architecture.md](firmware/tailieu/architecture.md) before making changes that
   cross firmware, feature extraction, model artifacts, or deployment.
-- See [docs/agent-tooling.md](docs/agent-tooling.md) for workspace MCP and
+- See [firmware/tailieu/agent-tooling.md](firmware/tailieu/agent-tooling.md) for workspace MCP and
   agent-tool setup notes.
 - Follow the scoped conventions in `.github/instructions/`.
 - For embedded C/ISR/memory changes, read
-  `docs/references/embedded-c-for-mcu-iot.md`. The FreeRTOS notes apply only to
+  `firmware/tailieu/embedded-c-for-mcu-iot.md`. The FreeRTOS notes apply only to
   FreeRTOS targets; the current firmware uses MicriumOS.
 - The default GCC CMake build selects the recorder (`BUILD_RECORDER_ONLY=ON`);
   verify the selected target before changing or describing inference behavior.

@@ -97,9 +97,35 @@ training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/valida
 ```
 
 ## Yêu cầu khi tích hợp về EFR32MG26
+
+### Trạng thái model thử nghiệm
+
+Đã có artifact model thử nghiệm DS-CNN: [checkpoint Keras](models/checkpoints/ds_cnn_minh/best.keras),
+[model TFLite INT8](models/checkpoints/ds_cnn_minh/kws_int8.tflite) và
+[metadata triển khai](models/checkpoints/ds_cnn_minh/deployment.json). Model đã
+được chạy thử trên PC; xem [báo cáo 15 mẫu evaluation](reports/ds_cnn_minh_evaluation_20261201/README.md).
+Kết quả này chỉ là thử nghiệm ban đầu trên hai nhãn có mẫu dư, không đại diện
+cho độ chính xác đầy đủ của 8 lớp hoặc kết quả chạy trên MCU.
+
+Đã bổ sung công cụ chạy thử model có sẵn trên các mẫu dư, không huấn luyện model:
+
+```powershell
+training_pc/.venv/Scripts/python.exe training_pc/tools/evaluate_kws.py --output training_pc/reports/ds_cnn_minh_evaluation_20261201
+```
+
+Output phải là thư mục mới. Script kiểm tra hash/nhãn, tái trích xuất từng WAV bằng
+native CLI, lượng tử hóa theo tensor model rồi chạy TFLite trên PC. Xem
+[báo cáo thử 15 mẫu evaluation](reports/ds_cnn_minh_evaluation_20261201/README.md).
+Đây chỉ là kiểm tra hai nhãn có mẫu dư, không phải đánh giá đầy đủ 8 lớp.
+Chưa biết lịch sử training của model để xác nhận tập này chưa từng được dùng
+khi huấn luyện/chọn model. Các giới hạn về accuracy ở trên nói đến đánh giá toàn hệ thống.
+
 Firmware example cũ dùng int8 99 frame và chưa được sửa. Model mới cần 199 frame/
 2000 ms, 8 nhãn, cùng normalization và chính sách trạng thái DSP. EFR fill_tensor
 cũ không tự áp dụng mean/std; cần adapter lấy raw và gọi cùng helper C.
 Tensor float32 nhận Z; nếu dùng tensor int8 phải lượng tử hóa Z theo scale/zero-point
 của model mới, không mặc định scale=1/zero=0 hoặc dùng dynamic quantizer 40 dB cũ.
-Chưa train, convert/quantize model, tích hợp inference hay xác nhận bit-exact PC/MCU.
+Artifact model và chuyển đổi sang TFLite INT8 đã có. Tuy nhiên, mã/lịch sử
+training chưa có trong project để tái lập hoặc xác nhận các mẫu evaluation chưa
+từng được dùng khi train/chọn model. Model mới chưa được tích hợp vào inference
+firmware, chưa xác nhận bit-exact PC/MCU và chưa chạy trên MCU.

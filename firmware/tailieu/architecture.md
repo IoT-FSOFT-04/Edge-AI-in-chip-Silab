@@ -79,7 +79,7 @@ validation nếu chưa chạy phép so sánh tương ứng.
 
 - Đọc `AGENTS.md` và các file trong `.github/instructions/` trước khi sửa.
 - Khi sửa firmware cấp thấp, đọc thêm tài liệu tham khảo trong
-  `docs/references/`; hướng dẫn FreeRTOS chỉ áp dụng nếu target thực sự dùng
+  `firmware/tailieu/`; hướng dẫn FreeRTOS chỉ áp dụng nếu target thực sự dùng
   FreeRTOS.
 - Giữ nguyên WAV nguồn và dataset đã phát hành; exporter hiện yêu cầu output mới.
 - Không tự gán ngày, chủ sở hữu task, accuracy hoặc trạng thái xác minh khi thiếu

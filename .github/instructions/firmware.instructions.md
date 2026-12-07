@@ -15,10 +15,10 @@ applyTo: "firmware/**/*.{c,h,cc,cpp,hpp}"
 - Keep C/C++ interfaces explicit, check SDK return statuses, and follow the
   surrounding file's naming and formatting style.
 - Before changing low-level C, ISR, buffer, or memory code, consult
-  `docs/references/embedded-c-for-mcu-iot.md`. Treat it as project guidance,
+  `firmware/tailieu/embedded-c-for-mcu-iot.md`. Treat it as project guidance,
   not a substitute for the target compiler, MCU reference manual, or SDK API.
 - This repository's current firmware uses MicriumOS. Consult
-  `docs/references/freertos-on-efr32.md` only when working on a FreeRTOS target
+  `firmware/tailieu/freertos-on-efr32.md` only when working on a FreeRTOS target
   or comparing RTOS concepts; never insert FreeRTOS APIs into the MicriumOS
   application or assume the two kernels have interchangeable behavior.
 - For model inference changes, verify input/output shape and dtype, tensor

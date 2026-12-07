@@ -36,7 +36,7 @@ published datasets or fabricate metrics, dates, owners, or validation results.
 
 ## Development workflow
 
-- Read `docs/architecture.md` and the applicable `.github/instructions/` before
+- Read `firmware/tailieu/architecture.md` and the applicable `.github/instructions/` before
   cross-directory or target-specific changes.
 - Keep model integration changes aligned with `deployment.json` and
   `training_input_contract.json`; reconcile conflicting metadata explicitly.

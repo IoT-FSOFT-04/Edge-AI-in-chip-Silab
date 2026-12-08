@@ -5,7 +5,7 @@ Firmware trong thư mục này dành cho **EFR32MG26 / BRD2608A**, sử dụng S
 ## Các project
 
 - [Recorder](recorder/README.md): project SLC độc lập để thu PCM qua microphone và gửi dữ liệu về PC bằng VCOM. Cấu hình runtime, định dạng PCM và cách build được mô tả trong README của Recorder.
-- [Project suy luận](aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp): project gốc nhận diện lệnh mẫu `on`/`off` và điều khiển LED.
+- [Project suy luận](aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp): project gốc là của example nhận diện lệnh mẫu `on`/`off` và điều khiển LED.
 
 ## Cấu hình firmware
 

@@ -6,21 +6,21 @@
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Mô tả của người dùng: "$ARGUMENTS"
 
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+  IMPORTANT: Các câu chuyện người dùng cần được XẾP ƯU TIÊN thành những hành trình người dùng theo thứ tự quan trọng.
+  Mỗi câu chuyện/hành trình người dùng phải CÓ THỂ KIỂM THỬ ĐỘC LẬP - nghĩa là nếu chỉ triển khai MỘT câu chuyện,
+  bạn vẫn có được một MVP (sản phẩm khả dụng tối thiểu) mang lại giá trị.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
+  Gán mức ưu tiên (P1, P2, P3, v.v.) cho mỗi câu chuyện, trong đó P1 là mức quan trọng nhất.
+  Hãy xem mỗi câu chuyện như một lát cắt chức năng độc lập có thể:
+  - Được phát triển độc lập
+  - Được kiểm thử độc lập
+  - Được triển khai độc lập
+  - Được trình diễn riêng cho người dùng
 -->
 
 ### User Story 1 - [Brief Title] (Priority: P1)
@@ -71,32 +71,32 @@
 ### Edge Cases
 
 <!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
+  ACTION REQUIRED: Nội dung trong phần này là các giá trị giữ chỗ.
+  Hãy điền các trường hợp biên phù hợp.
 -->
 
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Điều gì xảy ra khi gặp [boundary condition]?
+- Hệ thống xử lý [error scenario] như thế nào?
 
 ## Requirements *(mandatory)*
 
 <!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
+  ACTION REQUIRED: Nội dung trong phần này là các giá trị giữ chỗ.
+  Hãy điền các yêu cầu chức năng phù hợp.
 -->
 
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Hệ thống PHẢI [specific capability, e.g., "allow users to create accounts"]
+- **FR-002**: Hệ thống PHẢI [specific capability, e.g., "validate email addresses"]
+- **FR-003**: Người dùng PHẢI có thể [key interaction, e.g., "reset their password"]
+- **FR-004**: Hệ thống PHẢI [data requirement, e.g., "persist user preferences"]
+- **FR-005**: Hệ thống PHẢI [behavior, e.g., "log all security events"]
 
-*Example of marking unclear requirements:*
+*Ví dụ về cách đánh dấu các yêu cầu chưa rõ:*
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+- **FR-006**: Hệ thống PHẢI xác thực người dùng bằng [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
+- **FR-007**: Hệ thống PHẢI lưu giữ dữ liệu người dùng trong [NEEDS CLARIFICATION: retention period not specified]
 
 ### Key Entities *(include if feature involves data)*
 
@@ -106,8 +106,8 @@
 ## Success Criteria *(mandatory)*
 
 <!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
+  ACTION REQUIRED: Xác định các tiêu chí thành công có thể đo lường.
+  Các tiêu chí này phải độc lập với công nghệ và có thể đo lường được.
 -->
 
 ### Measurable Outcomes
@@ -120,9 +120,9 @@
 ## Assumptions
 
 <!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
+  ACTION REQUIRED: Nội dung trong phần này là các giá trị giữ chỗ.
+  Hãy điền các giả định phù hợp dựa trên những giá trị mặc định hợp lý
+  được chọn khi mô tả tính năng chưa nêu rõ một số chi tiết.
 -->
 
 - [Assumption about target users, e.g., "Users have stable internet connectivity"]

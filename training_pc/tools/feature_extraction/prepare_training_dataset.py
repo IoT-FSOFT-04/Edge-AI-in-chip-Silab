@@ -127,14 +127,43 @@ def main():
         if digest(source / name) != expected:
             parser.error(f"Feature package checksum mismatch: {name}")
     rows = [json.loads(line) for line in (source / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
+    source_x_path = source / "X_normalized_float32.npy"
+    source_x = np.load(source_x_path, allow_pickle=False) if source_x_path.is_file() else None
+    if source_x is not None and not all(
+        row.get("feature_index") == index for index, row in enumerate(rows)
+    ):
+        if all("normalized_feature" in row for row in rows):
+            source_x = None
+        else:
+            parser.error("Stacked feature tensor has no valid row indices in the source manifest")
+    if source_x is not None and (
+        source_x.dtype != np.float32 or len(source_x) != len(rows) or not np.isfinite(source_x).all()
+    ):
+        parser.error("Stacked feature tensor does not match the source manifest")
     labels = json.loads((source / "label_map.json").read_text(encoding="utf-8"))
     if set(labels) != {r["label"] for r in rows}:
         parser.error("At least one label has no recording; cannot create copies from nothing")
-    for row in rows:
+    for row_index, row in enumerate(rows):
         if digest(dataset / row["source"]) != row["source_sha256"]:
             parser.error(f"Original WAV changed since extraction: {row['source']}")
-        if "normalized_feature" not in row or (row["frames"], row["channels"], row["samples"]) != (199, 68, 32000):
+        if source_x is not None:
+            if row.get("feature_index") != row_index:
+                parser.error(f"Invalid feature index for source WAV: {row['source']}")
+        elif "normalized_feature" not in row:
+            parser.error(f"Missing normalized feature for source WAV: {row['source']}")
+        if (row["frames"], row["channels"], row["samples"]) != (199, 68, 32000):
             parser.error("Expected normalized 2-second 199x68 features; re-export source WAVs")
+    if source_x is not None and source_x.shape != (len(rows), 199, 68):
+        parser.error("Expected stacked source tensor shape [N,199,68]")
+
+    def source_feature(row):
+        if source_x is not None:
+            return source_x[row["feature_index"]]
+        feature_path = source / row["normalized_feature"]
+        if digest(feature_path) != row["normalized_feature_sha256"]:
+            parser.error(f"Feature checksum mismatch: {row['normalized_feature']}")
+        return np.load(feature_path, allow_pickle=False)
+
     plans = {"train": [], "evaluation": []}
     summary = {}
     for label in labels:
@@ -166,6 +195,8 @@ def main():
     shutil.copy2(Path(__file__), output / Path(__file__).name)
     shutil.copy2(Path(__file__).with_name("README_DATASET_TEMPLATE.md"),
                  output / "README_DATASET_TEMPLATE.md")
+    shutil.copy2(Path(__file__).with_name("validate_normalized_dataset.py"),
+                 output / "validate_normalized_dataset.py")
     pc_root = Path(__file__).resolve().parents[2]
     for relative, filename in [
         ("EXAMPLE_INPUT_AUDIT.md", "EXAMPLE_INPUT_AUDIT.md"),
@@ -178,29 +209,42 @@ def main():
             raise FileNotFoundError(f"Missing training handoff document: {relative}")
         shutil.copy2(origin, output / filename)
     split_reports = {}
+    wav_by_source = {}
     for split, planned in plans.items():
-        records = []
+        records, features = [], []
         serials = Counter()
         for row, added_copy in planned:
             label = row["label"]
             serials[label] += 1
             stem = f"{label}_{serials[label]:04d}"
-            wav = Path(split) / "wav" / label / f"{stem}.wav"
-            encoded = Path(split) / "features_normalized" / label / f"{stem}.npy"
-            for path in [wav, encoded]:
-                (output / path).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(dataset / row["source"], output / wav)
-            shutil.copy2(source / row["normalized_feature"], output / encoded)
+            if row["source"] in wav_by_source:
+                wav = Path(wav_by_source[row["source"]])
+            else:
+                if added_copy:
+                    raise ValueError(f"Training copy has no stored source WAV: {row['source']}")
+                wav = Path(split) / "wav" / label / f"{stem}.wav"
+                (output / wav).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dataset / row["source"], output / wav)
+                wav_by_source[row["source"]] = wav.as_posix()
+            feature = source_feature(row)
+            if feature.dtype != np.float32 or feature.shape != (199, 68):
+                parser.error(f"Invalid feature shape or dtype for {row['source']}")
+            feature_index = len(records)
             record = dict(row, split=split, sample_id=f"{split}/{stem}",
                           source_sample_id=row["sample_id"], added_train_copy=added_copy,
                           copied_from_source=row["source"] if added_copy else None,
-                          wav=wav.as_posix(), normalized_feature=encoded.as_posix(),
+                          source_feature_index=row.get("feature_index"),
+                          wav=wav.as_posix(), feature_index=feature_index,
                           speaker_id=None if label == "SILENCE" else "user_001",
                           speaker_provenance="User reports one speaker; not inferred from audio",
                           session_id=None)
+            if "normalized_feature" in record:
+                record["source_feature_sha256"] = record.pop("normalized_feature_sha256", None)
+                record.pop("normalized_feature")
             record.pop("raw_feature", None)
             record.pop("raw_feature_sha256", None)
             records.append(record)
+            features.append(feature)
         split_dir = output / split
         split_dir.mkdir(exist_ok=True)
         (split_dir / "manifest.jsonl").write_text(
@@ -213,10 +257,10 @@ def main():
         np.save(split_dir / "y.npy", np.array([r["label_id"] for r in records], dtype=np.int32))
         shapes = sorted({(r["frames"], r["channels"]) for r in records})
         if len(shapes) == 1:
-            for key, filename in [("normalized_feature", "X_normalized_float32.npy")]:
-                np.save(split_dir / filename,
-                        np.stack([np.load(output / r[key], allow_pickle=False) for r in records]))
-        split_reports[split] = dict(files=len(records), shapes=shapes, stacked=len(shapes)==1)
+            np.save(split_dir / "X_normalized_float32.npy", np.stack(features))
+        split_reports[split] = dict(files=len(records), wav_files=len({
+            r["source"] for r in records if not r["added_train_copy"]
+        }), shapes=shapes, stacked=len(shapes)==1)
     result = dict(schema_version=1, target_per_label=args.target, seed=args.seed, labels=summary,
                   splits=split_reports, pcm_overlap_count=0,
                   source_features=str(source), source_manifest_sha256=digest(source/"manifest.jsonl"),

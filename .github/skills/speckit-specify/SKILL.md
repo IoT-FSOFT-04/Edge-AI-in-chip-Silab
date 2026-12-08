@@ -1,7 +1,7 @@
 ---
 name: "speckit-specify"
-description: "Create or update the feature specification from a natural language feature description."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Tạo mới hoặc cập nhật đặc tả tính năng từ mô tả tính năng bằng ngôn ngữ tự nhiên."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/specify.md"
@@ -9,338 +9,338 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before specification)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_specify` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các extension hook (trước khi tạo đặc tả)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp và tìm các mục trong khóa `hooks.before_specify`
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục như bình thường
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Chờ kết quả của lệnh hook trước khi chuyển sang phần Đề cương.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua
 
-## Outline
+## Đề cương
 
-The text the user typed after `/speckit-specify` in the triggering message **is** the feature description. Assume you always have it available in this conversation even if `$ARGUMENTS` appears literally below. Do not ask the user to repeat it unless they provided an empty command.
+Văn bản người dùng nhập sau `/speckit-specify` trong tin nhắn kích hoạt **chính là** mô tả tính năng. Hãy giả định rằng bạn luôn có nội dung đó trong cuộc trò chuyện này, ngay cả khi bên dưới xuất hiện nguyên văn `$ARGUMENTS`. Không yêu cầu người dùng lặp lại mô tả, trừ khi họ gửi lệnh không có nội dung.
 
-Given that feature description, do this:
+Dựa trên mô tả tính năng đó, hãy thực hiện các bước sau:
 
-1. **Generate a concise short name** (2-4 words) for the feature:
-   - Analyze the feature description and extract the most meaningful keywords
-   - Create a 2-4 word short name that captures the essence of the feature
-   - Use action-noun format when possible (e.g., "add-user-auth", "fix-payment-bug")
-   - Preserve technical terms and acronyms (OAuth2, API, JWT, etc.)
-   - Keep it concise but descriptive enough to understand the feature at a glance
-   - Examples:
-     - "I want to add user authentication" → "user-auth"
-     - "Implement OAuth2 integration for the API" → "oauth2-api-integration"
-     - "Create a dashboard for analytics" → "analytics-dashboard"
-     - "Fix payment processing timeout bug" → "fix-payment-timeout"
+1. **Tạo tên ngắn gọn** (2-4 từ) cho tính năng:
+   - Phân tích mô tả tính năng và rút ra các từ khóa có ý nghĩa nhất
+   - Tạo tên ngắn 2-4 từ thể hiện bản chất của tính năng
+   - Khi có thể, dùng cấu trúc hành động-danh từ (ví dụ: "add-user-auth", "fix-payment-bug")
+   - Giữ nguyên thuật ngữ kỹ thuật và từ viết tắt (OAuth2, API, JWT, v.v.)
+   - Giữ tên súc tích nhưng đủ mô tả để có thể hiểu ngay tính năng
+   - Ví dụ:
+     - "Tôi muốn thêm xác thực người dùng" → "user-auth"
+     - "Triển khai tích hợp OAuth2 cho API" → "oauth2-api-integration"
+     - "Tạo bảng điều khiển phân tích dữ liệu" → "analytics-dashboard"
+     - "Sửa lỗi hết thời gian chờ khi xử lý thanh toán" → "fix-payment-timeout"
 
-2. **Branch creation** (optional, via hook):
+2. **Tạo branch** (tùy chọn, thông qua hook):
 
-   If a `before_specify` hook ran successfully in the Pre-Execution Checks above, it will have created/switched to a git branch and output JSON containing `BRANCH_NAME` and `FEATURE_NUM`. Note these values for reference, but the branch name does **not** dictate the spec directory name.
+   Nếu hook `before_specify` chạy thành công trong phần Kiểm tra trước khi thực thi ở trên, hook đó đã tạo/chuyển sang một git branch và xuất JSON có `BRANCH_NAME` cùng `FEATURE_NUM`. Hãy ghi nhận các giá trị này để tham khảo, nhưng tên branch **không** quyết định tên thư mục spec.
 
-   If the user explicitly provided `GIT_BRANCH_NAME`, pass it through to the hook so the branch script uses the exact value as the branch name (bypassing all prefix/suffix generation).
+   Nếu người dùng cung cấp rõ `GIT_BRANCH_NAME`, hãy chuyển giá trị đó cho hook để script branch dùng chính xác giá trị ấy làm tên branch (bỏ qua mọi bước tạo tiền tố/hậu tố).
 
-3. **Create the spec feature directory**:
+3. **Tạo thư mục tính năng cho spec**:
 
-   Specs live under the default `specs/` directory unless the user explicitly provides `SPECIFY_FEATURE_DIRECTORY`.
+Specs được lưu trong thư mục mặc định `specs/`, trừ khi người dùng cung cấp rõ `SPECIFY_FEATURE_DIRECTORY`.
 
-   **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
-   1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
-   2. Otherwise, auto-generate it under `specs/`:
-      - Check `.specify/init-options.json` for `feature_numbering` (preferred) or `branch_numbering` (deprecated, migration only — will be removed in a future release)
-      - If `"timestamp"`: prefix is `YYYYMMDD-HHMMSS` (current timestamp)
-      - If `"sequential"` or absent: prefix is `NNN` (next available 3-digit number after scanning existing directories in `specs/`)
-      - Construct the directory name: `<prefix>-<short-name>` (e.g., `003-user-auth` or `20260319-143022-user-auth`)
-      - Set `SPECIFY_FEATURE_DIRECTORY` to `specs/<directory-name>`
-      - If `branch_numbering` was used (and `feature_numbering` was absent), emit a one-line warning: "⚠️ `branch_numbering` in init-options.json is deprecated. Rename to `feature_numbering`."
+   **Thứ tự xác định `SPECIFY_FEATURE_DIRECTORY`**:
+   1. Nếu người dùng cung cấp rõ `SPECIFY_FEATURE_DIRECTORY` (ví dụ: qua biến môi trường, đối số hoặc cấu hình), hãy dùng nguyên giá trị đó
+   2. Nếu không, tự động tạo thư mục bên dưới `specs/`:
+      - Kiểm tra `.specify/init-options.json` để tìm `feature_numbering` (ưu tiên) hoặc `branch_numbering` (đã lỗi thời, chỉ dùng cho di trú — sẽ bị loại bỏ trong bản phát hành tương lai)
+      - Nếu là `"timestamp"`: tiền tố là `YYYYMMDD-HHMMSS` (dấu thời gian hiện tại)
+      - Nếu là `"sequential"` hoặc không được đặt: tiền tố là `NNN` (số 3 chữ số tiếp theo còn khả dụng sau khi quét các thư mục hiện có trong `specs/`)
+      - Tạo tên thư mục: `<prefix>-<short-name>` (ví dụ: `003-user-auth` hoặc `20260319-143022-user-auth`)
+      - Đặt `SPECIFY_FEATURE_DIRECTORY` thành `specs/<directory-name>`
+      - Nếu đã dùng `branch_numbering` (và không có `feature_numbering`), xuất cảnh báo một dòng: "⚠️ `branch_numbering` trong init-options.json đã lỗi thời. Đổi tên thành `feature_numbering`."
 
-   **Create the directory and spec file**:
-   - Run `.specify/scripts/powershell/resolve-template.ps1 spec-template -Json` from the repository root and parse `TEMPLATE_CONTENT` as the active `spec-template`. The shared resolver composes project overrides, preset layers, and extension layers over the core template, including `append`, `prepend`, and `wrap` strategies. If it fails, stop and report the resolution error; do not continue with only one contributing template layer.
+   **Tạo thư mục và tệp spec**:
+   - Chạy `.specify/scripts/powershell/resolve-template.ps1 spec-template -Json` từ thư mục gốc của repository và phân tích `TEMPLATE_CONTENT` làm `spec-template` đang hoạt động. Bộ phân giải dùng chung kết hợp các ghi đè của dự án, các lớp preset và extension lên mẫu lõi, bao gồm các chiến lược `append`, `prepend` và `wrap`. Nếu thất bại, hãy dừng và báo lỗi phân giải; không tiếp tục chỉ với một lớp mẫu thành phần.
    - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
-   - Write `TEMPLATE_CONTENT` to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point. Do not copy a template file from disk instead: when a preset composes `spec-template`, no single file holds the full template.
-   - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
-   - Persist the resolved path to `.specify/feature.json`:
+   - Ghi `TEMPLATE_CONTENT` vào `SPECIFY_FEATURE_DIRECTORY/spec.md` làm nội dung khởi đầu. Không sao chép một tệp mẫu từ ổ đĩa thay thế: khi preset kết hợp `spec-template`, không có tệp đơn lẻ nào chứa toàn bộ mẫu.
+   - Đặt `SPEC_FILE` thành `SPECIFY_FEATURE_DIRECTORY/spec.md`
+   - Lưu đường dẫn đã phân giải vào `.specify/feature.json`:
      ```json
      {
        "feature_directory": "<resolved feature dir>"
      }
      ```
-     Write the actual resolved directory path value (for example, `specs/003-user-auth`), not the literal string `SPECIFY_FEATURE_DIRECTORY`.
-     This allows downstream commands (`/speckit-plan`, `/speckit-tasks`, etc.) to locate the feature directory without relying on git branch name conventions.
+     Ghi giá trị đường dẫn thư mục đã phân giải thực tế (ví dụ: `specs/003-user-auth`), không ghi nguyên văn chuỗi `SPECIFY_FEATURE_DIRECTORY`.
+     Việc này cho phép các lệnh tiếp theo (`/speckit-plan`, `/speckit-tasks`, v.v.) tìm thư mục tính năng mà không phụ thuộc vào quy ước đặt tên git branch.
 
-   **IMPORTANT**:
-   - You must only create one feature per `/speckit-specify` invocation
-   - The spec directory name and the git branch name are independent — they may be the same but that is the user's choice
-   - The spec directory and file are always created by this command, never by the hook
+   **QUAN TRỌNG**:
+   - Mỗi lần gọi `/speckit-specify` chỉ được tạo một tính năng
+   - Tên thư mục spec và tên git branch độc lập với nhau — chúng có thể giống nhau, nhưng đó là lựa chọn của người dùng
+   - Thư mục và tệp spec luôn được tạo bởi lệnh này, không bao giờ bởi hook
 
-4. Use `TEMPLATE_CONTENT` to understand required sections.
+4. Dùng `TEMPLATE_CONTENT` để hiểu các mục bắt buộc.
 
-5. **IF EXISTS**: Load `.specify/memory/constitution.md` for project principles and governance constraints.
+5. **NẾU TỒN TẠI**: Nạp `.specify/memory/constitution.md` để biết các nguyên tắc và ràng buộc quản trị của dự án.
 
-6. Follow this execution flow:
-    1. Parse user description from arguments
-       If empty: ERROR "No feature description provided"
-    2. Extract key concepts from description
-       Identify: actors, actions, data, constraints
-    3. For unclear aspects:
-       - Make informed guesses based on context and industry standards
-       - Only mark with [NEEDS CLARIFICATION: specific question] if:
-         - The choice significantly impacts feature scope or user experience
-         - Multiple reasonable interpretations exist with different implications
-         - No reasonable default exists
-       - **LIMIT: Maximum 3 [NEEDS CLARIFICATION] markers total**
-       - Prioritize clarifications by impact: scope > security/privacy > user experience > technical details
-    4. Fill User Scenarios & Testing section
-       If no clear user flow: ERROR "Cannot determine user scenarios"
-    5. Generate Functional Requirements
-       Each requirement must be testable
-       Use reasonable defaults for unspecified details (document assumptions in Assumptions section)
-    6. Define Success Criteria
-       Create measurable, technology-agnostic outcomes
-       Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
-       Each criterion must be verifiable without implementation details
-    7. Identify Key Entities (if data involved)
-    8. Return: SUCCESS (spec ready for planning)
+6. Tuân theo quy trình thực thi sau:
+    1. Phân tích mô tả của người dùng từ các đối số
+       Nếu trống: ERROR "Không cung cấp mô tả tính năng"
+    2. Trích xuất các khái niệm chính từ mô tả
+       Xác định: tác nhân, hành động, dữ liệu, ràng buộc
+    3. Với các khía cạnh chưa rõ:
+       - Đưa ra phỏng đoán có căn cứ dựa trên ngữ cảnh và tiêu chuẩn ngành
+       - Chỉ đánh dấu [NEEDS CLARIFICATION: specific question] nếu:
+         - Lựa chọn đó ảnh hưởng đáng kể đến phạm vi tính năng hoặc trải nghiệm người dùng
+         - Có nhiều cách diễn giải hợp lý với các hệ quả khác nhau
+         - Không có phương án mặc định hợp lý
+       - **GIỚI HẠN: Tổng cộng tối đa 3 dấu [NEEDS CLARIFICATION]**
+       - Ưu tiên các điểm cần làm rõ theo mức độ ảnh hưởng: phạm vi > bảo mật/quyền riêng tư > trải nghiệm người dùng > chi tiết kỹ thuật
+    4. Điền mục User Scenarios & Testing
+       Nếu không xác định được luồng người dùng rõ ràng: ERROR "Không thể xác định các kịch bản người dùng"
+    5. Tạo Functional Requirements
+       Mỗi yêu cầu phải có thể kiểm thử
+       Dùng các giá trị mặc định hợp lý cho chi tiết chưa được nêu (ghi lại giả định trong mục Assumptions)
+    6. Xác định Success Criteria
+       Tạo các kết quả có thể đo lường và không phụ thuộc công nghệ
+       Bao gồm cả chỉ số định lượng (thời gian, hiệu năng, khối lượng) và thước đo định tính (mức độ hài lòng của người dùng, khả năng hoàn thành tác vụ)
+       Mỗi tiêu chí phải có thể xác minh mà không cần chi tiết triển khai
+    7. Xác định các thực thể chính (nếu có dữ liệu liên quan)
+    8. Trả về: SUCCESS (spec sẵn sàng để lập kế hoạch)
 
-7. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+7. Ghi đặc tả vào SPEC_FILE theo cấu trúc mẫu, thay placeholder bằng thông tin cụ thể rút ra từ mô tả tính năng (các đối số), đồng thời giữ nguyên thứ tự mục và tiêu đề.
 
-8. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
+8. **Xác thực chất lượng đặc tả**: Sau khi ghi bản spec ban đầu, hãy xác thực theo các tiêu chí chất lượng sau:
 
-   a. **Create Spec Quality Checklist**: Generate a checklist file at `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md` using the checklist template structure with these validation items:
+   a. **Tạo checklist chất lượng spec**: Tạo tệp checklist tại `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md` theo cấu trúc mẫu checklist, gồm các mục xác thực sau:
 
       ```markdown
-      # Specification Quality Checklist: [FEATURE NAME]
+      # Checklist chất lượng đặc tả: [FEATURE NAME]
 
-      **Purpose**: Validate specification completeness and quality before proceeding to planning
-      **Created**: [DATE]
-      **Feature**: [Link to spec.md]
+      **Mục đích**: Xác thực tính đầy đủ và chất lượng của đặc tả trước khi chuyển sang lập kế hoạch
+      **Ngày tạo**: [DATE]
+      **Tính năng**: [Link to spec.md]
 
-      ## Content Quality
+      ## Chất lượng nội dung
 
-      - [ ] No implementation details (languages, frameworks, APIs)
-      - [ ] Focused on user value and business needs
-      - [ ] Written for non-technical stakeholders
-      - [ ] All mandatory sections completed
+      - [ ] Không có chi tiết triển khai (ngôn ngữ, framework, API)
+      - [ ] Tập trung vào giá trị người dùng và nhu cầu kinh doanh
+      - [ ] Được viết cho các bên liên quan không chuyên về kỹ thuật
+      - [ ] Đã hoàn thành tất cả các mục bắt buộc
 
-      ## Requirement Completeness
+      ## Tính đầy đủ của yêu cầu
 
-      - [ ] No [NEEDS CLARIFICATION] markers remain
-      - [ ] Requirements are testable and unambiguous
-      - [ ] Success criteria are measurable
-      - [ ] Success criteria are technology-agnostic (no implementation details)
-      - [ ] All acceptance scenarios are defined
-      - [ ] Edge cases are identified
-      - [ ] Scope is clearly bounded
-      - [ ] Dependencies and assumptions identified
+      - [ ] Không còn dấu [NEEDS CLARIFICATION]
+      - [ ] Các yêu cầu có thể kiểm thử và không mơ hồ
+      - [ ] Success criteria có thể đo lường
+      - [ ] Success criteria không phụ thuộc công nghệ (không có chi tiết triển khai)
+      - [ ] Đã xác định mọi kịch bản nghiệm thu
+      - [ ] Đã xác định các trường hợp biên
+      - [ ] Phạm vi được giới hạn rõ ràng
+      - [ ] Đã xác định các dependency và giả định
 
-      ## Feature Readiness
+      ## Mức độ sẵn sàng của tính năng
 
-      - [ ] All functional requirements have clear acceptance criteria
-      - [ ] User scenarios cover primary flows
-      - [ ] Feature meets measurable outcomes defined in Success Criteria
-      - [ ] No implementation details leak into specification
+      - [ ] Mọi yêu cầu chức năng đều có tiêu chí nghiệm thu rõ ràng
+      - [ ] Các kịch bản người dùng bao quát những luồng chính
+      - [ ] Tính năng đáp ứng các kết quả có thể đo lường được xác định trong Success Criteria
+      - [ ] Không để lộ chi tiết triển khai trong đặc tả
 
-      ## Notes
+      ## Ghi chú
 
-      - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
+      - Các mục chưa hoàn thành cần được cập nhật trong spec trước khi chạy `/speckit-clarify` hoặc `/speckit-plan`
       ```
 
-   b. **Run Validation Check**: Review the spec against each checklist item:
-      - For each item, determine if it passes or fails
-      - Document specific issues found (quote relevant spec sections)
+   b. **Thực hiện kiểm tra xác thực**: Đối chiếu spec với từng mục trong checklist:
+      - Với mỗi mục, xác định đạt hay không đạt
+      - Ghi lại các vấn đề cụ thể tìm thấy (trích dẫn các phần liên quan trong spec)
 
-   c. **Handle Validation Results**:
+   c. **Xử lý kết quả xác thực**:
 
-      - **If all items pass**: Mark checklist complete and proceed to the Mandatory Post-Execution Hooks section
+      - **Nếu tất cả các mục đều đạt**: Đánh dấu checklist đã hoàn tất và chuyển đến mục Hook bắt buộc sau khi thực thi
 
-      - **If items fail (excluding [NEEDS CLARIFICATION])**:
-        1. List the failing items and specific issues
-        2. Update the spec to address each issue
-        3. Re-run validation until all items pass (max 3 iterations)
-        4. If still failing after 3 iterations, document remaining issues in checklist notes and warn user
+      - **Nếu có mục không đạt (ngoại trừ [NEEDS CLARIFICATION])**:
+        1. Liệt kê các mục không đạt và vấn đề cụ thể
+        2. Cập nhật spec để xử lý từng vấn đề
+        3. Chạy lại bước xác thực đến khi tất cả mục đều đạt (tối đa 3 lần)
+        4. Nếu sau 3 lần vẫn còn mục không đạt, ghi lại các vấn đề còn tồn tại trong phần ghi chú của checklist và cảnh báo người dùng
 
-      - **If [NEEDS CLARIFICATION] markers remain**:
-        1. Extract all [NEEDS CLARIFICATION: ...] markers from the spec
-        2. **LIMIT CHECK**: If more than 3 markers exist, keep only the 3 most critical (by scope/security/UX impact) and make informed guesses for the rest
-        3. For each clarification needed (max 3), present options to user in this format:
+      - **Nếu vẫn còn dấu [NEEDS CLARIFICATION]**:
+        1. Trích xuất tất cả dấu [NEEDS CLARIFICATION: ...] từ spec
+        2. **KIỂM TRA GIỚI HẠN**: Nếu có hơn 3 dấu, chỉ giữ lại 3 dấu quan trọng nhất (theo mức ảnh hưởng đến phạm vi/bảo mật/UX) và đưa ra phỏng đoán có căn cứ cho phần còn lại
+        3. Với mỗi điểm cần làm rõ (tối đa 3), trình bày các lựa chọn cho người dùng theo định dạng sau:
 
            ```markdown
-           ## Question [N]: [Topic]
+           ## Câu hỏi [N]: [Topic]
 
-           **Context**: [Quote relevant spec section]
+           **Ngữ cảnh**: [Quote relevant spec section]
 
-           **What we need to know**: [Specific question from NEEDS CLARIFICATION marker]
+           **Điều cần biết**: [Specific question from NEEDS CLARIFICATION marker]
 
-           **Suggested Answers**:
+           **Câu trả lời đề xuất**:
 
-           | Option | Answer | Implications |
+           | Lựa chọn | Câu trả lời | Hệ quả |
            |--------|--------|--------------|
            | A      | [First suggested answer] | [What this means for the feature] |
            | B      | [Second suggested answer] | [What this means for the feature] |
            | C      | [Third suggested answer] | [What this means for the feature] |
-           | Custom | Provide your own answer | [Explain how to provide custom input] |
+           | Tùy chỉnh | Provide your own answer | [Explain how to provide custom input] |
 
-           **Your choice**: _[Wait for user response]_
+           **Lựa chọn của bạn**: _[Wait for user response]_
            ```
 
-        4. **CRITICAL - Table Formatting**: Ensure markdown tables are properly formatted:
-           - Use consistent spacing with pipes aligned
-           - Each cell should have spaces around content: `| Content |` not `|Content|`
-           - Header separator must have at least 3 dashes: `|--------|`
-           - Test that the table renders correctly in markdown preview
-        5. Number questions sequentially (Q1, Q2, Q3 - max 3 total)
-        6. Present all questions together before waiting for responses
-        7. Wait for user to respond with their choices for all questions (e.g., "Q1: A, Q2: Custom - [details], Q3: B")
-        8. Update the spec by replacing each [NEEDS CLARIFICATION] marker with the user's selected or provided answer
-        9. Re-run validation after all clarifications are resolved
+        4. **QUAN TRỌNG — Định dạng bảng**: Đảm bảo bảng Markdown được định dạng đúng:
+           - Dùng khoảng cách nhất quán và căn chỉnh dấu gạch đứng
+           - Mỗi ô cần có khoảng trắng bao quanh nội dung: `| Nội dung |`, không phải `|Nội dung|`
+           - Dòng phân cách tiêu đề phải có ít nhất 3 dấu gạch ngang: `|--------|`
+           - Kiểm tra bảng hiển thị đúng trong phần xem trước Markdown
+        5. Đánh số câu hỏi tuần tự (Q1, Q2, Q3 — tối đa 3 câu)
+        6. Trình bày tất cả câu hỏi cùng lúc trước khi chờ người dùng trả lời
+        7. Chờ người dùng trả lời lựa chọn cho tất cả câu hỏi (ví dụ: "Q1: A, Q2: Tùy chỉnh - [chi tiết], Q3: B")
+        8. Cập nhật spec bằng cách thay mỗi dấu [NEEDS CLARIFICATION] bằng câu trả lời người dùng chọn hoặc cung cấp
+        9. Chạy lại bước xác thực sau khi đã giải quyết mọi điểm cần làm rõ
 
-   d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status
+   d. **Cập nhật checklist**: Sau mỗi lần xác thực, cập nhật tệp checklist với trạng thái đạt/không đạt hiện tại
 
-## Mandatory Post-Execution Hooks
+## Hook bắt buộc sau khi thực thi
 
-**You MUST complete this section before reporting completion to the user.**
+**Bạn PHẢI hoàn tất mục này trước khi báo cáo hoàn thành với người dùng.**
 
-Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_specify`, skip to the Completion Report.
-- If it exists, read it and look for entries under the `hooks.after_specify` key.
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu tệp không tồn tại, hoặc không có hook nào được đăng ký trong `hooks.after_specify`, hãy chuyển đến Báo cáo hoàn thành.
+- Nếu tệp tồn tại, hãy đọc và tìm các mục trong khóa `hooks.after_specify`.
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục đến Báo cáo hoàn thành.
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook bắt buộc** (`optional: false`) — **Bạn PHẢI xuất `EXECUTE_COMMAND:` cho từng hook bắt buộc**:
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-  - **Optional hook** (`optional: true`):
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-## Completion Report
+## Báo cáo hoàn thành
 
-Report completion to the user with:
-- `SPECIFY_FEATURE_DIRECTORY` — the feature directory path
-- `SPEC_FILE` — the spec file path
-- Checklist results summary
-- Readiness for the next phase (`/speckit-clarify` or `/speckit-plan`)
+Báo cáo hoàn thành với người dùng, gồm:
+- `SPECIFY_FEATURE_DIRECTORY` — đường dẫn thư mục tính năng
+- `SPEC_FILE` — đường dẫn tệp spec
+- Tóm tắt kết quả checklist
+- Mức độ sẵn sàng cho giai đoạn tiếp theo (`/speckit-clarify` hoặc `/speckit-plan`)
 
-**NOTE:** Branch creation is handled by the `before_specify` hook (git extension). Spec directory and file creation are always handled by this core command.
+**LƯU Ý:** Việc tạo branch do hook `before_specify` (git extension) xử lý. Việc tạo thư mục và tệp spec luôn do lệnh lõi này xử lý.
 
-## Quick Guidelines
+## Hướng dẫn nhanh
 
-- Focus on **WHAT** users need and **WHY**.
-- Avoid HOW to implement (no tech stack, APIs, code structure).
-- Written for business stakeholders, not developers.
-- DO NOT create any checklists that are embedded in the spec. That will be a separate command.
+- Tập trung vào **NGƯỜI DÙNG cần gì** và **TẠI SAO**.
+- Tránh mô tả CÁCH triển khai (không nêu tech stack, API, cấu trúc mã).
+- Viết cho các bên liên quan về nghiệp vụ, không phải cho nhà phát triển.
+- KHÔNG tạo checklist nhúng trong spec. Việc đó sẽ do một lệnh riêng thực hiện.
 
-### Section Requirements
+### Yêu cầu đối với các mục
 
-- **Mandatory sections**: Must be completed for every feature
-- **Optional sections**: Include only when relevant to the feature
-- When a section doesn't apply, remove it entirely (don't leave as "N/A")
+- **Các mục bắt buộc**: Phải được hoàn thành cho mọi tính năng
+- **Các mục tùy chọn**: Chỉ đưa vào khi phù hợp với tính năng
+- Nếu một mục không áp dụng, hãy xóa hoàn toàn (không để lại "N/A")
 
-### For AI Generation
+### Khi tạo nội dung bằng AI
 
-When creating this spec from a user prompt:
+Khi tạo spec này từ lời nhắc của người dùng:
 
-1. **Make informed guesses**: Use context, industry standards, and common patterns to fill gaps
-2. **Document assumptions**: Record reasonable defaults in the Assumptions section
-3. **Limit clarifications**: Maximum 3 [NEEDS CLARIFICATION] markers - use only for critical decisions that:
-   - Significantly impact feature scope or user experience
-   - Have multiple reasonable interpretations with different implications
-   - Lack any reasonable default
-4. **Prioritize clarifications**: scope > security/privacy > user experience > technical details
-5. **Think like a tester**: Every vague requirement should fail the "testable and unambiguous" checklist item
-6. **Common areas needing clarification** (only if no reasonable default exists):
-   - Feature scope and boundaries (include/exclude specific use cases)
-   - User types and permissions (if multiple conflicting interpretations possible)
-   - Security/compliance requirements (when legally/financially significant)
+1. **Đưa ra phỏng đoán có căn cứ**: Dùng ngữ cảnh, tiêu chuẩn ngành và các mẫu phổ biến để lấp các khoảng trống
+2. **Ghi lại giả định**: Ghi các giá trị mặc định hợp lý trong mục Assumptions
+3. **Giới hạn các điểm cần làm rõ**: Tối đa 3 dấu [NEEDS CLARIFICATION] — chỉ dùng cho các quyết định quan trọng:
+   - Ảnh hưởng đáng kể đến phạm vi tính năng hoặc trải nghiệm người dùng
+   - Có nhiều cách diễn giải hợp lý với các hệ quả khác nhau
+   - Không có phương án mặc định hợp lý
+4. **Ưu tiên các điểm cần làm rõ**: phạm vi > bảo mật/quyền riêng tư > trải nghiệm người dùng > chi tiết kỹ thuật
+5. **Suy nghĩ như người kiểm thử**: Mọi yêu cầu mơ hồ phải không đạt mục checklist "có thể kiểm thử và không mơ hồ"
+6. **Các chủ đề thường cần làm rõ** (chỉ khi không có phương án mặc định hợp lý):
+   - Phạm vi và ranh giới tính năng (bao gồm/loại trừ các trường hợp sử dụng cụ thể)
+   - Loại người dùng và quyền hạn (nếu có thể có nhiều cách diễn giải mâu thuẫn)
+   - Yêu cầu về bảo mật/tuân thủ (khi có ý nghĩa pháp lý/tài chính)
 
-**Examples of reasonable defaults** (don't ask about these):
+**Ví dụ về các giá trị mặc định hợp lý** (không cần hỏi về các nội dung này):
 
-- Data retention: Industry-standard practices for the domain
-- Performance targets: Standard web/mobile app expectations unless specified
-- Error handling: User-friendly messages with appropriate fallbacks
-- Authentication method: Standard session-based or OAuth2 for web apps
-- Integration patterns: Use project-appropriate patterns (REST/GraphQL for web services, function calls for libraries, CLI args for tools, etc.)
+- Lưu giữ dữ liệu: Các thông lệ tiêu chuẩn ngành trong lĩnh vực tương ứng
+- Mục tiêu hiệu năng: Kỳ vọng thông thường đối với ứng dụng web/di động nếu không có yêu cầu khác
+- Xử lý lỗi: Thông báo thân thiện với người dùng và phương án dự phòng phù hợp
+- Phương thức xác thực: Dựa trên session tiêu chuẩn hoặc OAuth2 cho ứng dụng web
+- Mẫu tích hợp: Dùng mẫu phù hợp với dự án (REST/GraphQL cho dịch vụ web, lời gọi hàm cho thư viện, đối số CLI cho công cụ, v.v.)
 
-### Success Criteria Guidelines
+### Hướng dẫn về Success Criteria
 
-Success criteria must be:
+Success criteria phải:
 
-1. **Measurable**: Include specific metrics (time, percentage, count, rate)
-2. **Technology-agnostic**: No mention of frameworks, languages, databases, or tools
-3. **User-focused**: Describe outcomes from user/business perspective, not system internals
-4. **Verifiable**: Can be tested/validated without knowing implementation details
+1. **Có thể đo lường**: Bao gồm các chỉ số cụ thể (thời gian, tỷ lệ phần trăm, số lượng, tần suất)
+2. **Không phụ thuộc công nghệ**: Không đề cập framework, ngôn ngữ, cơ sở dữ liệu hoặc công cụ
+3. **Tập trung vào người dùng**: Mô tả kết quả từ góc nhìn người dùng/nghiệp vụ, không phải nội bộ hệ thống
+4. **Có thể xác minh**: Có thể kiểm thử/xác thực mà không cần biết chi tiết triển khai
 
-**Good examples**:
+**Ví dụ tốt**:
 
-- "Users can complete checkout in under 3 minutes"
-- "System supports 10,000 concurrent users"
-- "95% of searches return results in under 1 second"
-- "Task completion rate improves by 40%"
+- "Người dùng có thể hoàn tất thanh toán trong chưa đến 3 phút"
+- "Hệ thống hỗ trợ 10.000 người dùng đồng thời"
+- "95% lượt tìm kiếm trả về kết quả trong chưa đến 1 giây"
+- "Tỷ lệ hoàn thành tác vụ tăng 40%"
 
-**Bad examples** (implementation-focused):
+**Ví dụ chưa tốt** (tập trung vào triển khai):
 
-- "API response time is under 200ms" (too technical, use "Users see results instantly")
-- "Database can handle 1000 TPS" (implementation detail, use user-facing metric)
-- "React components render efficiently" (framework-specific)
-- "Redis cache hit rate above 80%" (technology-specific)
+- "Thời gian phản hồi API dưới 200ms" (quá kỹ thuật, hãy dùng "Người dùng thấy kết quả ngay lập tức")
+- "Cơ sở dữ liệu xử lý được 1000 TPS" (chi tiết triển khai, hãy dùng chỉ số hướng đến người dùng)
+- "Các component React render hiệu quả" (phụ thuộc framework)
+- "Tỷ lệ cache hit của Redis trên 80%" (phụ thuộc công nghệ)
 
-## Done When
+## Tiêu chí hoàn tất
 
-- [ ] Specification written to `SPEC_FILE` and validated against quality checklist
-- [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
-- [ ] Completion reported to user with feature directory, spec file path, and checklist results
+- [ ] Đã ghi đặc tả vào `SPEC_FILE` và xác thực theo checklist chất lượng
+- [ ] Đã điều phối hoặc bỏ qua extension hook theo đúng các quy tắc trong phần Hook bắt buộc sau khi thực thi ở trên
+- [ ] Đã báo cáo hoàn thành với người dùng, gồm thư mục tính năng, đường dẫn tệp spec và kết quả checklist

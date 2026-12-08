@@ -1,53 +1,59 @@
-# Edge AI in-chip Project Constitution
+# Hiến chương project Edge AI in-chip
 
-## Core Principles
+## Nguyên tắc cốt lõi
 
-### I. Keep firmware targets separate
-Keep the dataset recorder and KWS inference demo as distinct build/runtime
-targets unless a reviewed requirement explicitly combines them. Verify the
-selected `.slcp` and CMake option before claiming what firmware runs.
+### I. Tách biệt các target firmware
+Giữ bộ ghi dữ liệu và bản demo suy luận KWS là các mục tiêu build/runtime riêng
+biệt, trừ khi có yêu cầu đã được rà soát và nêu rõ việc kết hợp chúng. Hãy xác
+minh `.slcp` và tùy chọn CMake được chọn trước khi khẳng định firmware nào đang
+chạy.
 
-### II. Preserve the audio and model contract
-Treat sample format, frontend settings, feature shape, normalization, tensor
-dtype/quantization, and label order as one deployment contract. Do not silently
-change one side or claim PC-to-MCU parity without comparison evidence.
+### II. Giữ nguyên hợp đồng âm thanh và model
+Hãy xem định dạng mẫu, cấu hình frontend, hình dạng đặc trưng, chuẩn hóa,
+dtype/lượng tử hóa tensor và thứ tự nhãn là một hợp đồng triển khai thống nhất.
+Không âm thầm thay đổi một phía hoặc khẳng định tính tương đương giữa PC và MCU
+nếu chưa có bằng chứng so sánh.
 
-### III. Keep generated SDK code generated
-Change source project/component configuration and regenerate rather than editing
-`firmware/**/autogen/**` directly. Reuse the board and SDK drivers selected by
-the project.
+### III. Không sửa trực tiếp mã SDK được sinh tự động
+Hãy thay đổi cấu hình project/component nguồn rồi tạo lại, thay vì chỉnh sửa
+trực tiếp `firmware/**/autogen/**`. Tái sử dụng board và driver SDK mà project
+đã chọn.
 
-### IV. Validate claims with evidence
-Run the narrowest relevant tests/build for a change. Distinguish host tests,
-firmware compilation, device flashing, and hardware behavior; report only the
-levels actually verified.
+### IV. Xác minh nhận định bằng bằng chứng
+Chạy bộ kiểm thử/build phù hợp hẹp nhất cho thay đổi. Phân biệt kiểm thử trên
+host, biên dịch firmware, nạp firmware vào thiết bị và hành vi trên phần cứng;
+chỉ báo cáo những mức đã thực sự được xác minh.
 
-### V. Preserve data provenance
-Keep source labels, sample lineage, and checksums intact. Do not overwrite
-published datasets or fabricate metrics, dates, owners, or validation results.
+### V. Bảo toàn nguồn gốc dữ liệu
+Bảo toàn nhãn nguồn, nguồn gốc của mẫu và checksum. Không ghi đè các bộ dữ liệu
+đã công bố hoặc bịa đặt số liệu, ngày tháng, người phụ trách hay kết quả xác
+minh.
 
-## Project constraints
+## Ràng buộc project
 
-- The target firmware uses Silicon Labs Simplicity SDK on EFR32MG26 / BRD2608A.
-- The production host feature extractor uses the Silicon Labs audio frontend;
-  replacing it requires an intentional contract change and validation.
-- Prefer existing SDK components and repository dependencies over new drivers
-  or dependencies.
+- Firmware đích sử dụng Silicon Labs Simplicity SDK trên EFR32MG26 / BRD2608A.
+- Bộ trích xuất đặc trưng trên host dùng cho môi trường production sử dụng
+  audio frontend của Silicon Labs; việc thay thế cần có thay đổi hợp đồng được
+  chủ động thực hiện và được xác minh.
+- Ưu tiên các component SDK và dependency hiện có trong repository thay vì
+  driver hoặc dependency mới.
 
-## Development workflow
+## Quy trình phát triển
 
-- Read `firmware/tailieu/architecture.md` and the applicable `.github/instructions/` before
-  cross-directory or target-specific changes.
-- Keep model integration changes aligned with `deployment.json` and
-  `training_input_contract.json`; reconcile conflicting metadata explicitly.
-- Update directly affected documentation and tests with behavior changes.
-- Never treat a successful build as proof of hardware validation.
+- Đọc root `AGENTS.md`, `README.md`, AGENT gần nhất trong module bị ảnh hưởng,
+  rule `rules/coding-convention.md` và các hướng dẫn `.github/instructions/`
+  áp dụng trước khi thực hiện thay đổi liên quan đến nhiều thư mục hoặc riêng
+  cho một target.
+- Đảm bảo các thay đổi tích hợp model phù hợp với `deployment.json` và
+  `training_input_contract.json`; xử lý rõ ràng mọi metadata mâu thuẫn.
+- Cập nhật tài liệu và kiểm thử bị ảnh hưởng trực tiếp khi có thay đổi hành vi.
+- Không bao giờ xem build thành công là bằng chứng xác minh trên phần cứng.
 
-## Governance
+## Quản trị
 
-This constitution is a draft derived from current repository guidance and
-architecture. It is not represented as team-ratified. Amend it only after
-reviewing the change with project stakeholders; update related instructions
-when an agreed principle changes.
+Bản hiến chương này là bản nháp được xây dựng dựa trên hướng dẫn và kiến trúc
+repository hiện tại. Không được xem đây là tài liệu đã được nhóm phê chuẩn. Chỉ
+sửa đổi sau khi rà soát thay đổi với các bên liên quan của project; cập nhật
+các hướng dẫn liên quan khi một nguyên tắc đã thống nhất thay đổi.
 
-**Version**: 0.1.0 | **Status**: Draft, ratification pending
+**Phiên bản**: 0.1.0 | **Trạng thái**: Bản nháp, chờ phê duyệt

@@ -1,7 +1,7 @@
 ---
 name: "speckit-tasks"
-description: "Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Tạo tasks.md có thể thực thi và được sắp xếp theo thứ tự phụ thuộc cho tính năng dựa trên các tài liệu thiết kế hiện có."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/tasks.md"
@@ -9,212 +9,212 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before tasks generation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_tasks` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các extension hook (trước khi tạo tasks)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp và tìm các mục trong khóa `hooks.before_tasks`
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục như bình thường
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Chờ kết quả của lệnh hook trước khi chuyển sang phần Đề cương.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua
 
-## Outline
+## Đề cương
 
-1. **Setup**: Run `.specify/scripts/powershell/setup-tasks.ps1 -Json` from repo root and parse FEATURE_DIR, TASKS_TEMPLATE_CONTENT, TASKS_TEMPLATE, and AVAILABLE_DOCS list. `FEATURE_DIR` and `TASKS_TEMPLATE` must be absolute paths when provided. `AVAILABLE_DOCS` is a list of document names/relative paths available under `FEATURE_DIR` (for example `research.md` or `contracts/`). For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Thiết lập**: Chạy `.specify/scripts/powershell/setup-tasks.ps1 -Json` từ thư mục gốc của repo và phân tích FEATURE_DIR, TASKS_TEMPLATE_CONTENT, TASKS_TEMPLATE cùng danh sách AVAILABLE_DOCS. `FEATURE_DIR` và `TASKS_TEMPLATE` phải là đường dẫn tuyệt đối nếu được cung cấp. `AVAILABLE_DOCS` là danh sách tên tài liệu/đường dẫn tương đối khả dụng trong `FEATURE_DIR` (ví dụ `research.md` hoặc `contracts/`). Với dấu nháy đơn trong đối số như "I'm Groot", hãy dùng cú pháp escape: ví dụ 'I'\''m Groot' (hoặc dùng dấu nháy kép nếu có thể: "I'm Groot").
 
-2. **Load design documents**: Read from FEATURE_DIR:
-   - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
-   - **Optional**: data-model.md (entities), contracts/ (interface contracts), research.md (decisions), quickstart.md (test scenarios)
-   - **IF EXISTS**: Load `.specify/memory/constitution.md` for project principles and governance constraints
-   - Note: Not all projects have all documents. Generate tasks based on what's available.
+2. **Nạp tài liệu thiết kế**: Đọc từ FEATURE_DIR:
+   - **Bắt buộc**: plan.md (tech stack, thư viện, cấu trúc), spec.md (user story kèm mức độ ưu tiên)
+   - **Tùy chọn**: data-model.md (thực thể), contracts/ (hợp đồng giao diện), research.md (quyết định), quickstart.md (kịch bản kiểm thử)
+   - **NẾU TỒN TẠI**: Nạp `.specify/memory/constitution.md` để biết các nguyên tắc và ràng buộc quản trị của dự án
+   - Lưu ý: Không phải dự án nào cũng có đầy đủ mọi tài liệu. Hãy tạo tasks dựa trên những tài liệu hiện có.
 
-3. **Execute task generation workflow**:
-   - Load plan.md and extract tech stack, libraries, project structure
-   - Load spec.md and extract user stories with their priorities (P1, P2, P3, etc.)
-   - If data-model.md exists: Extract entities and constrained fields, including constraints encoded in field types, and map to user stories
-   - If contracts/ exists: Map interface contracts to user stories
-   - If research.md exists: Extract decisions for setup tasks
-   - Generate tasks organized by user story (see Task Generation Rules below)
-   - Generate dependency graph showing user story completion order
-   - Create parallel execution examples per user story
-   - Validate task completeness (each user story has all needed tasks, independently testable)
-   - If data-model.md has constrained fields: Verify every constrained field has an explicit, resolving citation to `data-model.md` and its `Entity.field` in at least one implementing task; correct missing or unresolved citations before returning tasks.md
+3. **Thực hiện quy trình tạo tasks**:
+   - Nạp plan.md và trích xuất tech stack, thư viện, cấu trúc dự án
+   - Nạp spec.md và trích xuất user story cùng mức độ ưu tiên (P1, P2, P3, v.v.)
+   - Nếu có data-model.md: Trích xuất thực thể và các trường có ràng buộc, bao gồm cả ràng buộc được mã hóa trong kiểu trường, rồi ánh xạ chúng vào user story
+   - Nếu có contracts/: Ánh xạ hợp đồng giao diện vào user story
+   - Nếu có research.md: Trích xuất các quyết định để tạo tác vụ thiết lập
+   - Tạo tasks được sắp xếp theo user story (xem Quy tắc tạo tasks bên dưới)
+   - Tạo đồ thị phụ thuộc thể hiện thứ tự hoàn thành user story
+   - Tạo ví dụ thực thi song song cho từng user story
+   - Xác thực tính đầy đủ của tasks (mỗi user story có đủ tác vụ cần thiết và có thể kiểm thử độc lập)
+   - Nếu data-model.md có các trường bị ràng buộc: Xác minh mỗi trường bị ràng buộc đều có trích dẫn rõ ràng, có thể đối chiếu đến `data-model.md` và `Entity.field` tương ứng trong ít nhất một tác vụ triển khai; sửa các trích dẫn còn thiếu hoặc chưa thể đối chiếu trước khi trả về tasks.md
 
-4. **Generate tasks.md**: Use TASKS_TEMPLATE_CONTENT (from the JSON output above) as the structure. For compatibility with older setup scripts that omit TASKS_TEMPLATE_CONTENT, read TASKS_TEMPLATE instead. Fill with:
-   - Correct feature name from plan.md
-   - Phase 1: Setup tasks (project initialization)
-   - Phase 2: Foundational tasks (blocking prerequisites for all user stories)
-   - Phase 3+: One phase per user story (in priority order from spec.md)
-   - Each phase includes: story goal, independent test criteria, tests (if requested), implementation tasks
-   - Final Phase: Polish & cross-cutting concerns
-   - All tasks must follow the strict checklist format (see Task Generation Rules below)
-   - Clear file paths for each task
-   - Dependencies section showing story completion order
-   - Parallel execution examples per story
-   - Implementation strategy section (MVP first, incremental delivery)
+4. **Tạo tasks.md**: Dùng TASKS_TEMPLATE_CONTENT (từ đầu ra JSON ở trên) làm cấu trúc. Để tương thích với các script thiết lập cũ không cung cấp TASKS_TEMPLATE_CONTENT, hãy đọc TASKS_TEMPLATE. Điền các nội dung sau:
+   - Tên tính năng chính xác lấy từ plan.md
+   - Giai đoạn 1: Các tác vụ thiết lập (khởi tạo dự án)
+   - Giai đoạn 2: Các tác vụ nền tảng (điều kiện tiên quyết chặn mọi user story)
+   - Giai đoạn 3 trở đi: Mỗi user story một giai đoạn (theo thứ tự ưu tiên trong spec.md)
+   - Mỗi giai đoạn gồm: mục tiêu story, tiêu chí kiểm thử độc lập, các bài kiểm thử (nếu được yêu cầu), tác vụ triển khai
+   - Giai đoạn cuối: Hoàn thiện và các mối quan tâm xuyên suốt
+   - Mọi tác vụ phải tuân theo định dạng checklist nghiêm ngặt (xem Quy tắc tạo tasks bên dưới)
+   - Đường dẫn tệp rõ ràng cho từng tác vụ
+   - Mục Dependencies thể hiện thứ tự hoàn thành các story
+   - Ví dụ thực thi song song cho từng story
+   - Mục chiến lược triển khai (MVP trước, bàn giao tăng dần)
 
-## Mandatory Post-Execution Hooks
+## Hook bắt buộc sau khi thực thi
 
-**You MUST complete this section before reporting completion to the user.**
+**Bạn PHẢI hoàn tất mục này trước khi báo cáo hoàn thành với người dùng.**
 
-Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_tasks`, skip to the Completion Report.
-- If it exists, read it and look for entries under the `hooks.after_tasks` key.
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu tệp không tồn tại, hoặc không có hook nào được đăng ký trong `hooks.after_tasks`, hãy chuyển đến Báo cáo hoàn thành.
+- Nếu tệp tồn tại, hãy đọc và tìm các mục trong khóa `hooks.after_tasks`.
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục đến Báo cáo hoàn thành.
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook bắt buộc** (`optional: false`) — **Bạn PHẢI xuất `EXECUTE_COMMAND:` cho từng hook bắt buộc**:
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-  - **Optional hook** (`optional: true`):
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-## Completion Report
+## Báo cáo hoàn thành
 
-Output path to generated tasks.md and summary:
-- Total task count
-- Task count per user story
-- Parallel opportunities identified
-- Independent test criteria for each story
-- Suggested MVP scope (typically just User Story 1)
-- Format validation: Confirm ALL tasks follow the checklist format (checkbox, ID, labels, file paths)
+Xuất đường dẫn đến tasks.md đã tạo và bản tóm tắt gồm:
+- Tổng số tác vụ
+- Số tác vụ cho mỗi user story
+- Các cơ hội thực thi song song đã xác định
+- Tiêu chí kiểm thử độc lập cho từng story
+- Phạm vi MVP đề xuất (thường chỉ gồm User Story 1)
+- Xác thực định dạng: Xác nhận TẤT CẢ tác vụ tuân theo định dạng checklist (checkbox, ID, nhãn, đường dẫn tệp)
 
-Context for task generation: $ARGUMENTS
+Ngữ cảnh để tạo tasks: $ARGUMENTS
 
-The tasks.md should be immediately executable - each task must be specific enough that an LLM can complete it without context beyond the feature's design documents. This does not require copying those documents into task descriptions.
+tasks.md phải có thể được thực thi ngay — mỗi tác vụ phải đủ cụ thể để LLM hoàn thành mà không cần ngữ cảnh nào ngoài các tài liệu thiết kế của tính năng. Không cần sao chép các tài liệu đó vào mô tả tác vụ.
 
-## Task Generation Rules
+## Quy tắc tạo tasks
 
-**CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
+**QUAN TRỌNG**: Tasks PHẢI được sắp xếp theo user story để cho phép triển khai và kiểm thử độc lập.
 
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+**Kiểm thử là TÙY CHỌN**: Chỉ tạo tác vụ kiểm thử nếu đặc tả tính năng yêu cầu rõ ràng hoặc người dùng yêu cầu cách tiếp cận TDD.
 
-### Checklist Format (REQUIRED)
+### Định dạng checklist (BẮT BUỘC)
 
-Every task MUST strictly follow this format:
+Mọi tác vụ PHẢI tuân thủ nghiêm ngặt định dạng sau:
 
 ```text
-- [ ] [TaskID] [P?] [Story?] Description with file path
+- [ ] [TaskID] [P?] [Story?] Mô tả kèm đường dẫn tệp
 ```
 
-**Format Components**:
+**Các thành phần định dạng**:
 
-1. **Checkbox**: ALWAYS start with `- [ ]` (markdown checkbox)
-2. **Task ID**: Sequential number (T001, T002, T003...) in execution order
-3. **[P] marker**: Include ONLY if task is parallelizable (different files, no dependencies on incomplete tasks)
-4. **[Story] label**: REQUIRED for user story phase tasks only
-   - Format: [US1], [US2], [US3], etc. (maps to user stories from spec.md)
-   - Setup phase: NO story label
-   - Foundational phase: NO story label
-   - User Story phases: MUST have story label
-   - Polish phase: NO story label
-5. **Description**: Clear action with exact file path
+1. **Checkbox**: LUÔN bắt đầu bằng `- [ ]` (checkbox Markdown)
+2. **Task ID**: Số thứ tự (T001, T002, T003...) theo thứ tự thực thi
+3. **Nhãn [P]**: CHỈ thêm nếu tác vụ có thể chạy song song (sửa các tệp khác nhau, không phụ thuộc vào tác vụ chưa hoàn tất)
+4. **Nhãn [Story]**: BẮT BUỘC chỉ với tác vụ thuộc giai đoạn user story
+   - Định dạng: [US1], [US2], [US3], v.v. (ánh xạ đến user story trong spec.md)
+   - Giai đoạn thiết lập: KHÔNG có nhãn story
+   - Giai đoạn nền tảng: KHÔNG có nhãn story
+   - Các giai đoạn User Story: PHẢI có nhãn story
+   - Giai đoạn hoàn thiện: KHÔNG có nhãn story
+5. **Mô tả**: Hành động rõ ràng kèm đường dẫn tệp chính xác
 
-**Examples**:
+**Ví dụ**:
 
-- ✅ CORRECT: `- [ ] T001 Create project structure per implementation plan`
-- ✅ CORRECT: `- [ ] T005 [P] Implement authentication middleware in src/middleware/auth.py`
-- ✅ CORRECT: `- [ ] T012 [P] [US1] Create User model in src/models/user.py`
-- ✅ CORRECT: `- [ ] T014 [US1] Implement UserService in src/services/user_service.py`
-- ❌ WRONG: `- [ ] Create User model` (missing ID and Story label)
-- ❌ WRONG: `T001 [US1] Create model` (missing checkbox)
-- ❌ WRONG: `- [ ] [US1] Create User model` (missing Task ID)
-- ❌ WRONG: `- [ ] T001 [US1] Create model` (missing file path)
+- ✅ ĐÚNG: `- [ ] T001 Tạo cấu trúc dự án theo implementation plan`
+- ✅ ĐÚNG: `- [ ] T005 [P] Triển khai middleware xác thực trong src/middleware/auth.py`
+- ✅ ĐÚNG: `- [ ] T012 [P] [US1] Tạo model User trong src/models/user.py`
+- ✅ ĐÚNG: `- [ ] T014 [US1] Triển khai UserService trong src/services/user_service.py`
+- ❌ SAI: `- [ ] Tạo model User` (thiếu ID và nhãn Story)
+- ❌ SAI: `T001 [US1] Tạo model` (thiếu checkbox)
+- ❌ SAI: `- [ ] [US1] Tạo model User` (thiếu Task ID)
+- ❌ SAI: `- [ ] T001 [US1] Tạo model` (thiếu đường dẫn tệp)
 
-### Task Organization
+### Tổ chức tasks
 
-1. **From User Stories (spec.md)** - PRIMARY ORGANIZATION:
-   - Each user story (P1, P2, P3...) gets its own phase
-   - Map all related components to their story:
-     - Models needed for that story
-     - Services needed for that story
-     - Interfaces/UI needed for that story
-     - If tests requested: Tests specific to that story
-   - Mark story dependencies (most stories should be independent)
+1. **Theo User Stories (spec.md)** — CÁCH TỔ CHỨC CHÍNH:
+   - Mỗi user story (P1, P2, P3...) có một giai đoạn riêng
+   - Ánh xạ mọi thành phần liên quan vào story tương ứng:
+     - Các model cần cho story đó
+     - Các service cần cho story đó
+     - Các giao diện/UI cần cho story đó
+     - Nếu được yêu cầu kiểm thử: các bài kiểm thử riêng cho story đó
+   - Đánh dấu các phụ thuộc giữa story (hầu hết story nên độc lập)
 
-2. **From Contracts**:
-   - Map each interface contract → to the user story it serves
-   - If tests requested: Each interface contract → contract test task [P] before implementation in that story's phase
+2. **Theo Contracts**:
+   - Ánh xạ từng hợp đồng giao diện → user story mà hợp đồng phục vụ
+   - Nếu được yêu cầu kiểm thử: Với mỗi hợp đồng giao diện, tạo một tác vụ kiểm thử hợp đồng [P] trước khi triển khai trong giai đoạn của story đó
 
-3. **From Data Model**:
-   - Map each entity to the user story(ies) that need it
-   - If entity serves multiple stories: Put in earliest story or Setup phase
-   - Relationships → service layer tasks in appropriate story phase
-   - data-model.md is the canonical source for field constraints (max/min length, nullable/required, enum values, validation rules), including constraints encoded in field types
-   - Cite each constrained field explicitly using `data-model.md` and its exact `Entity.field` in the implementing task description; plain text or links are acceptable when both are unambiguous. A shared implementing task may cite multiple fields
-   - Associate each cited field explicitly with its canonical definition. A field mention elsewhere in the task is not a citation merely because other fields in that task cite data-model.md
-   - Use citations instead of duplicated constraint prose. Do not require verbatim copies of constraints in tasks.md. Do not restate unchanged constraints; state a constraint only when the task adds to or narrows the canonical rule, and identify that task-specific addition or narrowing. Task-specific constraints MUST NOT contradict the canonical field definition
+3. **Theo Data Model**:
+   - Ánh xạ từng thực thể vào (các) user story cần thực thể đó
+   - Nếu một thực thể phục vụ nhiều story: Đặt thực thể trong story xuất hiện sớm nhất hoặc giai đoạn Setup
+   - Quan hệ → tác vụ ở lớp service trong giai đoạn story phù hợp
+   - data-model.md là nguồn chuẩn cho các ràng buộc trường (độ dài tối đa/tối thiểu, nullable/bắt buộc, giá trị enum, quy tắc xác thực), bao gồm cả ràng buộc được mã hóa trong kiểu trường
+   - Trích dẫn tường minh từng trường bị ràng buộc trong mô tả tác vụ triển khai bằng `data-model.md` và `Entity.field` chính xác của trường đó; có thể dùng văn bản thuần hoặc liên kết miễn là không gây nhầm lẫn. Một tác vụ triển khai dùng chung có thể trích dẫn nhiều trường
+   - Liên kết tường minh mỗi trường được trích dẫn với định nghĩa chuẩn của trường đó. Việc nhắc đến một trường ở nơi khác trong tác vụ không được xem là trích dẫn chỉ vì các trường khác trong tác vụ có trích dẫn data-model.md
+   - Dùng trích dẫn thay vì lặp lại nội dung ràng buộc. Không yêu cầu sao chép nguyên văn các ràng buộc vào tasks.md. Không nhắc lại các ràng buộc không thay đổi; chỉ nêu ràng buộc khi tác vụ bổ sung hoặc thu hẹp quy tắc chuẩn, đồng thời xác định rõ nội dung bổ sung hoặc thu hẹp dành riêng cho tác vụ đó. Các ràng buộc riêng của tác vụ KHÔNG ĐƯỢC mâu thuẫn với định nghĩa trường chuẩn
 
-4. **From Setup/Infrastructure**:
-   - Shared infrastructure → Setup phase (Phase 1)
-   - Foundational/blocking tasks → Foundational phase (Phase 2)
-   - Story-specific setup → within that story's phase
+4. **Theo Setup/Infrastructure**:
+   - Hạ tầng dùng chung → giai đoạn Setup (Phase 1)
+   - Tác vụ nền tảng/chặn → giai đoạn Foundational (Phase 2)
+   - Thiết lập riêng cho story → đặt trong giai đoạn của story đó
 
-### Phase Structure
+### Cấu trúc giai đoạn
 
-- **Phase 1**: Setup (project initialization)
-- **Phase 2**: Foundational (blocking prerequisites - MUST complete before user stories)
-- **Phase 3+**: User Stories in priority order (P1, P2, P3...)
-  - Within each story: Tests (if requested) → Models → Services → Endpoints → Integration
-  - Each phase should be a complete, independently testable increment
-- **Final Phase**: Polish & Cross-Cutting Concerns
+- **Phase 1**: Setup (khởi tạo dự án)
+- **Phase 2**: Foundational (các điều kiện tiên quyết chặn — PHẢI hoàn tất trước các user story)
+- **Phase 3 trở đi**: User Story theo thứ tự ưu tiên (P1, P2, P3...)
+  - Trong mỗi story: Tests (nếu được yêu cầu) → Models → Services → Endpoints → Integration
+  - Mỗi giai đoạn nên là một phần tăng dần hoàn chỉnh, có thể kiểm thử độc lập
+- **Giai đoạn cuối**: Hoàn thiện & Các mối quan tâm xuyên suốt
 
-## Done When
+## Tiêu chí hoàn tất
 
-- [ ] tasks.md generated with all phases, task IDs, and file paths
-- [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
-- [ ] Completion reported to user with task count, story breakdown, and MVP scope
+- [ ] Đã tạo tasks.md với đầy đủ giai đoạn, task ID và đường dẫn tệp
+- [ ] Đã điều phối hoặc bỏ qua extension hook theo đúng các quy tắc trong phần Hook bắt buộc sau khi thực thi ở trên
+- [ ] Đã báo cáo hoàn thành với người dùng, gồm số lượng tác vụ, phân bổ theo story và phạm vi MVP

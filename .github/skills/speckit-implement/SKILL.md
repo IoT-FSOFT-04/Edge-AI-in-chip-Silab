@@ -1,7 +1,7 @@
 ---
 name: "speckit-implement"
-description: "Execute the implementation plan by processing and executing all tasks defined in tasks.md"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Thực hiện kế hoạch triển khai bằng cách xử lý và thực thi tất cả tác vụ được liệt kê trong tasks.md."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/."
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/implement.md"
@@ -9,119 +9,138 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before implementation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_implement` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các hook mở rộng (trước khi triển khai)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp đó và tìm các mục trong khóa `hooks.before_implement`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Chờ kết quả của lệnh hook trước khi tiếp tục đến phần Quy trình.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.
 
-## Outline
+## Quy trình
 
-1. Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. Chạy `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` từ
+   thư mục gốc của repository và phân tích danh sách FEATURE_DIR cùng AVAILABLE_DOCS. Mọi đường dẫn
+   phải là đường dẫn tuyệt đối. Với dấu nháy đơn trong đối số, chẳng hạn "I'm Groot", hãy dùng cú
+   pháp escape, ví dụ: 'I'\''m Groot' (hoặc dùng dấu nháy kép nếu có thể: "I'm Groot").
 
-2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
-   - Treat checklist markers as a read-only gate: scan checkbox state, report status, and ask before proceeding when needed; do NOT modify checklist files or markers
-   - `checklists/requirements.md` is the built-in spec-quality checklist maintained by `/speckit-specify` and `/speckit-clarify`; custom checklists generated by `/speckit-checklist` are reviewer-owned requirements-quality review artifacts
-   - For custom checklists, `[x]` means the reviewer determined the requirements-quality criterion is satisfied; it does NOT mean implementation work is complete
-   - Scan all checklist files in the checklists/ directory
-   - For each checklist, count:
-     - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
-     - Checked items: Lines matching `- [X]` or `- [x]`
-     - Unchecked items: Lines matching `- [ ]`
-   - Create a status table:
+2. **Kiểm tra trạng thái các checklist** (nếu FEATURE_DIR/checklists/ tồn tại):
+   - Xem các dấu đánh dấu trong checklist là cổng kiểm tra chỉ đọc: quét trạng thái ô, báo cáo trạng
+     thái và hỏi trước khi tiếp tục khi cần; KHÔNG sửa đổi các tệp checklist hoặc dấu đánh dấu.
+   - `checklists/requirements.md` là checklist tích hợp để đánh giá chất lượng đặc tả, được duy trì
+     bởi `/speckit-specify` và `/speckit-clarify`; các checklist tùy chỉnh do `/speckit-checklist`
+     tạo ra là hiện vật rà soát chất lượng yêu cầu do người rà soát quản lý.
+   - Với checklist tùy chỉnh, `[x]` nghĩa là người rà soát xác định tiêu chí chất lượng yêu cầu đã
+     đạt; điều đó KHÔNG có nghĩa là công việc triển khai đã hoàn tất.
+   - Quét tất cả tệp checklist trong thư mục checklists/.
+   - Với mỗi checklist, đếm:
+     - Tổng số mục: mọi dòng khớp với `- [ ]`, `- [X]` hoặc `- [x]`
+     - Mục đã đánh dấu: các dòng khớp với `- [X]` hoặc `- [x]`
+     - Mục chưa đánh dấu: các dòng khớp với `- [ ]`
+   - Tạo bảng trạng thái:
 
      ```text
-     | Checklist | Total | Checked | Unchecked | Status |
+     | Checklist | Tổng số | Đã đánh dấu | Chưa đánh dấu | Trạng thái |
      |-----------|-------|---------|-----------|--------|
      | ux.md     | 12    | 12      | 0         | ✓ PASS |
      | test.md   | 8     | 5       | 3         | ✗ FAIL |
      | security.md | 6   | 6       | 0         | ✓ PASS |
      ```
 
-   - Calculate overall status:
-     - **PASS**: All checklists have 0 unchecked items
-     - **FAIL**: One or more checklists have unchecked items
+   - Tính trạng thái tổng thể:
+     - **PASS**: Tất cả checklist đều không có mục nào chưa đánh dấu
+     - **FAIL**: Có ít nhất một checklist còn mục chưa đánh dấu
 
-   - **If any checklist has unchecked items**:
-     - Display the table with unchecked item counts
-     - **STOP** and ask: "Some checklists have unchecked items. Do you want to proceed with implementation anyway? (yes/no)"
-     - Wait for user response before continuing
-     - If user says "no" or "wait" or "stop", halt execution
-     - If user says "yes" or "proceed" or "continue", proceed to step 3
+   - **Nếu có checklist còn mục chưa đánh dấu**:
+     - Hiển thị bảng kèm số lượng mục chưa đánh dấu.
+     - **DỪNG** và hỏi: "Một số checklist còn mục chưa được đánh dấu. Bạn vẫn muốn tiếp tục triển khai chứ? (yes/no)"
+     - Chờ người dùng trả lời trước khi tiếp tục.
+     - Nếu người dùng trả lời "no", "wait" hoặc "stop", hãy dừng thực thi.
+     - Nếu người dùng trả lời "yes", "proceed" hoặc "continue", hãy tiếp tục sang bước 3.
 
-   - **If all checklists are checked**:
-     - Display the table showing all checklists passed
-     - Automatically proceed to step 3
+   - **Nếu tất cả checklist đều đã được đánh dấu**:
+     - Hiển thị bảng thể hiện tất cả checklist đều đạt.
+     - Tự động tiếp tục sang bước 3.
 
-3. Load and analyze the implementation context:
-   - **REQUIRED**: Read tasks.md for the complete task list and execution plan
-   - **REQUIRED**: Read plan.md for tech stack, architecture, and file structure
-   - **IF EXISTS**: Read data-model.md for entities and relationships
-   - **IF EXISTS**: Read contracts/ for API specifications and test requirements
-   - **IF EXISTS**: Read research.md for technical decisions and constraints
-   - **IF EXISTS**: Read .specify/memory/constitution.md for governance constraints
-   - **IF EXISTS**: Read quickstart.md for integration scenarios
+3. Tải và phân tích ngữ cảnh triển khai:
+   - **BẮT BUỘC**: Đọc tasks.md để nắm toàn bộ danh sách tác vụ và kế hoạch thực thi.
+   - **BẮT BUỘC**: Đọc plan.md để nắm ngăn xếp công nghệ, kiến trúc và cấu trúc tệp.
+   - **NẾU TỒN TẠI**: Đọc data-model.md để nắm các thực thể và mối quan hệ.
+   - **NẾU TỒN TẠI**: Đọc contracts/ để nắm đặc tả API và yêu cầu kiểm thử.
+   - **NẾU TỒN TẠI**: Đọc research.md để nắm các quyết định và ràng buộc kỹ thuật.
+   - **NẾU TỒN TẠI**: Đọc .specify/memory/constitution.md để nắm các ràng buộc quản trị.
+   - **NẾU TỒN TẠI**: Đọc quickstart.md để nắm các kịch bản tích hợp.
 
-4. **Project Setup Verification**:
-   - **REQUIRED**: Create/verify ignore files based on actual project setup:
+4. **Xác minh thiết lập dự án**:
+   - **BẮT BUỘC**: Tạo hoặc xác minh các tệp ignore dựa trên thiết lập thực tế của dự án:
 
-   **Detection & Creation Logic**:
-   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):
+   **Logic phát hiện và tạo tệp**:
+   - Kiểm tra lệnh sau có chạy thành công hay không để xác định repository có phải là git repo không
+     (nếu đúng, hãy tạo/xác minh .gitignore):
 
      ```sh
      git rev-parse --git-dir 2>/dev/null
      ```
 
-   - Check if Dockerfile* exists or Docker in plan.md → create/verify .dockerignore
-   - Check if .eslintrc* exists → create/verify .eslintignore
-   - Check if eslint.config.* exists → ensure the config's `ignores` entries cover required patterns
-   - Check if .prettierrc* exists → create/verify .prettierignore
-   - Check if .npmrc or package.json exists → create/verify .npmignore (if publishing)
-   - Check if terraform files (*.tf) exist → create/verify .terraformignore
-   - Check if .helmignore needed (helm charts present) → create/verify .helmignore
+   - Kiểm tra có Dockerfile* hoặc Docker trong plan.md hay không → tạo/xác minh .dockerignore.
+   - Kiểm tra có .eslintrc* hay không → tạo/xác minh .eslintignore.
+   - Kiểm tra có eslint.config.* hay không → đảm bảo các mục `ignores` trong cấu hình bao gồm các
+     mẫu cần thiết.
+   - Kiểm tra có .prettierrc* hay không → tạo/xác minh .prettierignore.
+   - Kiểm tra có .npmrc hoặc package.json hay không → tạo/xác minh .npmignore (nếu phát hành gói).
+   - Kiểm tra có tệp Terraform (*.tf) hay không → tạo/xác minh .terraformignore.
+   - Kiểm tra có cần .helmignore không (khi có biểu đồ Helm) → tạo/xác minh .helmignore.
 
-   **If ignore file already exists**: Verify it contains essential patterns, append missing critical patterns only
-   **If ignore file missing**: Create with full pattern set for detected technology
+   **Nếu tệp ignore đã tồn tại**: Xác minh tệp có các mẫu thiết yếu; chỉ thêm những mẫu quan trọng
+   còn thiếu.
+   **Nếu chưa có tệp ignore**: Tạo tệp với đầy đủ tập mẫu cho công nghệ đã phát hiện.
 
-   **Common Patterns by Technology** (from plan.md tech stack):
+   **Các mẫu phổ biến theo công nghệ** (dựa trên ngăn xếp công nghệ trong plan.md):
    - **Node.js/JavaScript/TypeScript**: `node_modules/`, `dist/`, `build/`, `*.log`, `.env*`
    - **Python**: `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `dist/`, `*.egg-info/`
    - **Java**: `target/`, `*.class`, `*.jar`, `.gradle/`, `build/`
@@ -137,91 +156,105 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **R**: `.Rproj.user/`, `.Rhistory`, `.RData`, `.Ruserdata`, `*.Rproj`, `packrat/`, `renv/`
    - **Universal**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
 
-   **Tool-Specific Patterns**:
+   **Các mẫu riêng cho từng công cụ**:
    - **Docker**: `node_modules/`, `.git/`, `Dockerfile*`, `.dockerignore`, `*.log*`, `.env*`, `coverage/`
    - **ESLint**: `node_modules/`, `dist/`, `build/`, `coverage/`, `*.min.js`
    - **Prettier**: `node_modules/`, `dist/`, `build/`, `coverage/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`
    - **Terraform**: `.terraform/`, `*.tfstate*`, `*.tfvars`, `.terraform.lock.hcl`
    - **Kubernetes/k8s**: `*.secret.yaml`, `secrets/`, `.kube/`, `kubeconfig*`, `*.key`, `*.crt`
 
-5. Parse tasks.md structure and extract:
-   - **Task phases**: Setup, Tests, Core, Integration, Polish
-   - **Task dependencies**: Sequential vs parallel execution rules
-   - **Task details**: ID, description, file paths, parallel markers [P]
-   - **Execution flow**: Order and dependency requirements
+5. Phân tích cấu trúc tasks.md và trích xuất:
+   - **Các giai đoạn tác vụ**: Thiết lập, Kiểm thử, Cốt lõi, Tích hợp, Hoàn thiện.
+   - **Quan hệ phụ thuộc giữa các tác vụ**: Quy tắc thực thi tuần tự so với song song.
+   - **Chi tiết tác vụ**: ID, mô tả, đường dẫn tệp, dấu đánh dấu tác vụ song song [P].
+   - **Luồng thực thi**: Thứ tự và yêu cầu phụ thuộc.
 
-6. Execute implementation following the task plan:
-   - **Phase-by-phase execution**: Complete each phase before moving to the next
-   - **Respect dependencies**: Run sequential tasks in order, parallel tasks [P] can run together
-   - **Follow TDD approach**: Execute test tasks before their corresponding implementation tasks
-   - **File-based coordination**: Tasks affecting the same files must run sequentially
-   - **Validation checkpoints**: Verify each phase completion before proceeding
+6. Thực hiện triển khai theo kế hoạch tác vụ:
+   - **Thực thi lần lượt theo giai đoạn**: Hoàn tất từng giai đoạn trước khi chuyển sang giai đoạn kế tiếp.
+   - **Tôn trọng các quan hệ phụ thuộc**: Chạy các tác vụ tuần tự theo đúng thứ tự; có thể chạy
+     đồng thời các tác vụ song song [P].
+   - **Tuân theo phương pháp TDD**: Thực hiện các tác vụ kiểm thử trước các tác vụ triển khai tương ứng.
+   - **Điều phối theo tệp**: Các tác vụ tác động đến cùng một tệp phải được chạy tuần tự.
+   - **Các điểm kiểm tra xác thực**: Xác minh từng giai đoạn đã hoàn tất trước khi tiếp tục.
 
-7. Implementation execution rules:
-   - **Setup first**: Initialize project structure, dependencies, configuration
-   - **Tests before code**: If you need to write tests for contracts, entities, and integration scenarios
-   - **Core development**: Implement models, services, CLI commands, endpoints
-   - **Integration work**: Database connections, middleware, logging, external services
-   - **Polish and validation**: Unit tests, performance optimization, documentation
+7. Quy tắc thực thi triển khai:
+   - **Thiết lập trước tiên**: Khởi tạo cấu trúc dự án, các phụ thuộc và cấu hình.
+   - **Kiểm thử trước khi viết mã**: Nếu cần, hãy viết kiểm thử cho các hợp đồng, thực thể và kịch
+     bản tích hợp.
+   - **Phát triển phần cốt lõi**: Triển khai mô hình, dịch vụ, lệnh CLI và endpoint.
+   - **Công việc tích hợp**: Kết nối cơ sở dữ liệu, middleware, ghi nhật ký và dịch vụ bên ngoài.
+   - **Hoàn thiện và xác thực**: Kiểm thử đơn vị, tối ưu hiệu năng và tài liệu.
 
-8. Progress tracking and error handling:
-   - Report progress after each completed task
-   - Halt execution if any non-parallel task fails
-   - For parallel tasks [P], continue with successful tasks, report failed ones
-   - Provide clear error messages with context for debugging
-   - Suggest next steps if implementation cannot proceed
-   - **IMPORTANT** For completed tasks, make sure to mark the task off as [X] in the tasks file.
+8. Theo dõi tiến độ và xử lý lỗi:
+   - Báo cáo tiến độ sau mỗi tác vụ hoàn thành.
+   - Dừng thực thi nếu bất kỳ tác vụ không chạy song song nào thất bại.
+   - Với các tác vụ song song [P], tiếp tục các tác vụ thành công và báo cáo những tác vụ thất bại.
+   - Cung cấp thông báo lỗi rõ ràng, kèm ngữ cảnh để gỡ lỗi.
+   - Đề xuất các bước tiếp theo nếu không thể tiếp tục triển khai.
+   - **QUAN TRỌNG**: Với các tác vụ đã hoàn thành, hãy bảo đảm đánh dấu tác vụ đó là [X] trong tệp tasks.
 
-9. Completion validation:
-   - Verify all required tasks are completed
-   - Check that implemented features match the original specification
-   - Validate that tests pass and coverage meets requirements
-   - Confirm the implementation follows the technical plan
+9. Xác thực việc hoàn tất:
+   - Xác minh tất cả tác vụ bắt buộc đã hoàn thành.
+   - Kiểm tra các tính năng được triển khai có khớp với đặc tả ban đầu hay không.
+   - Xác thực các bài kiểm thử đều đạt và độ bao phủ đáp ứng yêu cầu.
+   - Xác nhận việc triển khai tuân theo kế hoạch kỹ thuật.
 
-Note: This command assumes a complete task breakdown exists in tasks.md. If tasks are incomplete or missing, suggest running `/speckit-tasks` first to regenerate the task list.
+Lưu ý: Lệnh này giả định tasks.md đã có danh sách tác vụ đầy đủ. Nếu danh sách tác vụ chưa hoàn
+chỉnh hoặc bị thiếu, hãy đề xuất chạy `/speckit-tasks` trước để tạo lại danh sách.
 
-## Mandatory Post-Execution Hooks
+## Hook bắt buộc sau khi thực thi
 
-**You MUST complete this section before reporting completion to the user.**
+**Bạn PHẢI hoàn tất phần này trước khi báo cáo hoàn thành cho người dùng.**
 
-Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_implement`, skip to the Completion Report.
-- If it exists, read it and look for entries under the `hooks.after_implement` key.
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu tệp không tồn tại hoặc không có hook nào được đăng ký dưới `hooks.after_implement`, hãy bỏ qua
+đến phần Báo cáo hoàn tất.
+- Nếu tệp tồn tại, hãy đọc và tìm các mục trong khóa `hooks.after_implement`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  đến phần Báo cáo hoàn tất.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook bắt buộc** (`optional: false`) — **Bạn PHẢI xuất `EXECUTE_COMMAND:` cho mỗi hook bắt buộc**:
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-  - **Optional hook** (`optional: true`):
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-## Completion Report
+## Báo cáo hoàn tất
 
-Report final status with summary of completed work.
+Báo cáo trạng thái cuối cùng cùng bản tóm tắt công việc đã hoàn thành.
 
-## Done When
+## Tiêu chí hoàn tất
 
-- [ ] All tasks in tasks.md completed and marked `[X]`
-- [ ] Implementation validated against specification, plan, and test coverage
-- [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
-- [ ] Completion reported to user with summary of completed work
+- [ ] Tất cả tác vụ trong tasks.md đã hoàn thành và được đánh dấu `[X]`.
+- [ ] Việc triển khai đã được xác thực theo đặc tả, kế hoạch và độ bao phủ kiểm thử.
+- [ ] Các hook mở rộng đã được gọi hoặc bỏ qua theo đúng quy tắc trong phần Hook bắt buộc sau khi
+      thực thi ở trên.
+- [ ] Đã báo cáo việc hoàn tất cho người dùng kèm bản tóm tắt công việc đã hoàn thành.

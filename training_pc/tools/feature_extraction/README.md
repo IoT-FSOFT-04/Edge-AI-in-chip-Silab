@@ -2,10 +2,11 @@
 
 ## Cập nhật normalization 30/11/2026
 
-Native CLI hiện xuất thêm `.f32.npy` bằng `kws_normalize`, gọi nguyên helper SDK
+Native CLI tạm xuất `.f32.npy` bằng `kws_normalize`, gọi nguyên helper SDK
 `sli_fe_audio_mean_std_normalize_f32` trên raw spectrogram trước quantization.
-Exporter chỉ giữ normalized float32 và `X_normalized_float32.npy`, bỏ raw/int8
-chẩn đoán. Đây là mở rộng pipeline cũ, không thay DSP bằng Python.
+Exporter gộp các mẫu cùng shape vào `X_normalized_float32.npy`; không lưu thêm
+một file feature cho từng mẫu. Raw/int8 chẩn đoán bị bỏ sau xử lý. Đây là mở rộng
+pipeline cũ, không thay DSP bằng Python.
 
 Mean/std population tính trên toàn time × Mel của từng WAV; Welford float32,
 std < 1e-6 trả zero. MLTK dùng NumPy và std+1e-6 nên không tuyên bố bit-exact.
@@ -14,8 +15,9 @@ Kiểm thử tham chiếu nằm trong test_extractor.py. Không đổi PCAN ho�
 Chạy từ gốc project để tạo bộ mới (output phải chưa tồn tại):
 
 ```powershell
-training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/export_dataset.py --output training_pc/data/processed/kws_all_normalized_20261130
-training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/prepare_training_dataset.py --features training_pc/data/processed/kws_all_normalized_20261130 --dataset training_pc/data/dataset --output training_pc/data/processed/kws_train70_normalized_20261130
+# Đổi cả hai tên output thành thư mục mới trước mỗi lần xuất.
+training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/export_dataset.py --output training_pc/data/processed/kws_all_normalized_next
+training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/prepare_training_dataset.py --features training_pc/data/processed/kws_all_normalized_next --dataset training_pc/data/dataset --output training_pc/data/processed/kws_train70_normalized_next
 ```
 
 Handoff dùng README_DATASET_TEMPLATE.md và training_input_contract.json hiện hành.
@@ -170,16 +172,18 @@ không giả vờ đã so sánh board. Khi cần xác nhận deployment, đưa c
 
 ## Bàn giao
 
-Thư mục export chứa:
+Export chuẩn hóa hiện hành chứa:
 
-- `X_int8.npy`: `[N,T,F]` nếu tất cả clip cùng shape. Script xuất dataset chỉ
-  giữ int8; file uint16 chẩn đoán do CLI native tạo được bỏ sau khi xử lý.
-  Nếu khác độ dài, giữ từng file trong `features/`, không ngầm padding/truncating.
+- `X_normalized_float32.npy`: `[N,T,F]`, tensor feature duy nhất khi mọi WAV cùng shape.
 - `y.npy`: int32, thứ tự khớp dòng manifest và trục N của X.
 - `classes.yaml`, `label_map.json`: giữ nguyên thứ tự/nhãn cũ, kể cả nhãn chưa có mẫu.
-- `manifest.jsonl`, `manifest.csv`: source path, label/id, SHA256 WAV/PCM/features,
-  shape, duration, RMS, peak, DC, clipping, duplicate group và flags chất lượng.
+- `manifest.jsonl`, `manifest.csv`: source path, label/id, chỉ số hàng trong X,
+  SHA256 WAV/PCM, shape, duration, RMS, peak, DC, clipping, duplicate group và flags.
+- `checksums.json` chứa SHA256 của tensor X gộp và các file package; không cần
+  thêm SHA/file `.npy` riêng cho từng mẫu.
 - `frontend_config.json`, `sources.sha256`, `dataset_report.json`, `rejected.json`, `checksums.json`.
+- `features/` chỉ được tạo làm fallback khi các mẫu có shape khác nhau; khi đó
+  mỗi mẫu có file riêng thay cho tensor X gộp.
 - `tool/`: executable portable và mã adapter/CLI/orchestrator; build từ source cần SDK/project config gốc.
 
 Giữ nhãn folder; không suy ra nhãn từ model on/off và không tự sửa nhãn dựa trên RMS.

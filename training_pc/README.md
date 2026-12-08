@@ -1,7 +1,7 @@
 # Dữ liệu âm thanh KWS và công cụ xử lý trên PC
 
 ## Bộ dữ liệu hiện hành
-Người training dùng [kws_train70_normalized_20261130](data/processed/kws_train70_normalized_20261130/README.md).
+Người training dùng [kws_train70_normalized_20261130_compact](data/processed/kws_train70_normalized_20261130_compact/README.md).
 Cửa sổ **2 giây**, feature **float32 đã chuẩn hóa**, mỗi mẫu [199,68].
 Không dùng X_int8 cũ; không chuẩn hóa thêm hoặc chia 128/255.
 Tên 20261130 là ngày xuất feature (30/11/2026), không phải ngày thu âm.
@@ -11,8 +11,8 @@ Tên 20261130 là ngày xuất feature (30/11/2026), không phải ngày thu âm
 | Đường dẫn | Nội dung / vai trò |
 |---|---|
 | data/dataset/<LABEL>/*.wav | 551 WAV gốc, giữ nguyên để tái xuất và truy vết |
-| data/processed/kws_all_normalized_20261130/ | Feature của toàn bộ 551 WAV, trước khi chia/copy; đầu vào cho script đóng gói |
-| data/processed/kws_train70_normalized_20261130/ | Bộ bàn giao: 596 mẫu train, 15 mẫu evaluation |
+| data/processed/kws_all_normalized_20261130_compact/ | Feature gộp của 551 WAV, trước khi chia/copy; đầu vào cho script đóng gói |
+| data/processed/kws_train70_normalized_20261130_compact/ | Bộ bàn giao hiện hành: 596 mẫu train, 15 mẫu evaluation |
 | config/classes.yaml | Danh sách nhãn và định dạng audio |
 | config/training_input_contract.json | Hợp đồng normalization, shape và yêu cầu inference |
 | tools/audio_capture/ | GUI/CLI nhận PCM từ Recorder và lưu WAV; xem README trong thư mục |
@@ -20,24 +20,23 @@ Tên 20261130 là ngày xuất feature (30/11/2026), không phải ngày thu âm
 | EXAMPLE_INPUT_AUDIT.md | Bằng chứng cấu hình model example cũ, chỉ để tham khảo lịch sử |
 | tests/ | Kiểm thử công cụ PC |
 
-Trong `data/processed/` hiện chỉ còn hai thư mục normalized trên; các bộ feature
-cũ đã được xóa. Dùng `kws_train70_normalized_20261130` để bàn giao training;
-giữ `kws_all_normalized_20261130` làm nguồn đóng gói lại. WAV gốc vẫn nằm trong
-`data/dataset/` và cần được giữ để tái trích xuất.
+Hai thư mục có hậu tố `_compact` là luồng hiện hành. Chúng không lưu lặp từng
+feature ngoài tensor X và không tạo thêm WAV cho các mẫu được lặp để cân bằng
+train. Các gói normalized cũ đã được xóa; kết quả đánh giá lịch sử vẫn được giữ
+trong báo cáo. WAV gốc vẫn nằm trong `data/dataset/` và cần được giữ để tái trích xuất.
 
 Giá trị `seed=20261129` trong báo cáo chia dữ liệu là hạt giống để tái lập cách
-chia mẫu, không phải tham chiếu đến thư mục cũ và không cần đổi sau khi xóa.
+chia mẫu, không phải tham chiếu đến gói normalized cũ đã xóa.
 
 ## Bảng định nghĩa file trong bộ bàn giao
 
 | File / thư mục | Ý nghĩa và cách dùng |
 |---|---|
-| train/ | Dữ liệu huấn luyện, gồm các bản copy để đủ số mẫu |
-| evaluation/ | Các bản dư được tách riêng trước khi copy |
+| train/ | 596 hàng tensor để huấn luyện; các mẫu oversampling được lặp trong X/y |
+| evaluation/ | 15 hàng tensor dành riêng cho evaluation |
 | <split>/X_normalized_float32.npy | Tensor [N,199,68] đã chuẩn hóa; đầu vào training chính |
 | <split>/y.npy | ID nhãn int32 [N], cùng thứ tự hàng với X |
-| <split>/features_normalized/<LABEL>/*.npy | Một file float32 [199,68] cho mỗi mẫu |
-| <split>/wav/<LABEL>/*.wav | WAV tương ứng để nghe/kiểm tra nguồn; không thay thế WAV gốc |
+| <split>/wav/<LABEL>/*.wav | WAV nguồn lưu mỗi bản ghi một lần; hàng train lặp dùng lại đường dẫn WAV gốc |
 | <split>/manifest.jsonl | Một bản ghi mỗi mẫu: nhãn, nguồn, hash, copy, cảnh báo; đường dẫn tính từ gốc package |
 | <split>/manifest.csv | Cùng thông tin dưới dạng bảng CSV |
 | label_map.json | Ánh xạ tên nhãn sang ID; nguồn chuẩn để đọc y |
@@ -46,7 +45,6 @@ chia mẫu, không phải tham chiếu đến thư mục cũ và không cần đ
 | training_input_contract.json | Quy ước đầu vào training và yêu cầu tích hợp model mới |
 | split_report.json | Số lượng, seed, cách chia nhóm PCM và copy |
 | all_recordings_report.json | Kiểm kê toàn bộ WAV nguồn, trùng lặp và cảnh báo |
-| normalization_validation.json | Kết quả kiểm tra normalization; có đối chiếu baseline tại thời điểm tạo |
 | checksums.json | SHA256 của các file package, không chứa chính nó |
 | sources.sha256 | Hash mã nguồn DSP/adapter dùng để build native |
 | README.md | Hướng dẫn bàn giao bằng tiếng Việt |
@@ -55,9 +53,14 @@ chia mẫu, không phải tham chiếu đến thư mục cũ và không cần đ
 | validate_normalized_dataset.py | Kiểm tra checksum, tensor, nhãn, normalization và trùng PCM |
 | EXAMPLE_INPUT_AUDIT.md | Phân tích example cũ; không phải cấu hình training hiện hành |
 
-Ở bộ all_normalized, feature riêng nằm trong `features/*.f32.npy`, X/y/manifest
-nằm ngay gốc; `dataset_report.json` là báo cáo nguồn và `tool/` chứa executable,
-source và script để tái tạo. Đây không phải một tập train thứ hai để cộng thêm.
+Ở bản compact `kws_all_normalized`, X/y/manifest nằm ngay gốc; khi mọi WAV cùng
+shape, feature của 551 mẫu được lưu thành các hàng trong tensor X
+`X_normalized_float32.npy` (shape [551,199,68]), không có thêm `.npy` cho từng mẫu.
+Manifest ánh xạ từng mẫu đến hàng feature tương ứng.
+`dataset_report.json` là báo cáo nguồn và `tool/` chứa executable, source cùng
+script để tái tạo. Các gói normalized không có hậu tố `_compact` đã được xóa;
+đây không phải một tập train thứ hai để cộng thêm. Kết quả đánh giá lịch sử vẫn
+được giữ trong báo cáo.
 
 ## Luồng xử lý đã dùng
 
@@ -78,7 +81,8 @@ source và script để tái tạo. Đây không phải một tập train thứ 
 6. **Chia dữ liệu theo nhóm PCM** (SHA256), seed 20261129, rồi mới thêm copy
    từ train cho đủ 70 mỗi nhãn thường. UNKNOWN giữ toàn bộ 106 mẫu.
    Tổng train 596, evaluation 15; không có PCM trùng giữa hai tập.
-7. **Bàn giao** X/y, feature từng file, WAV, manifest, metadata và checksum.
+7. **Bàn giao** X/y, WAV nguồn mỗi file một lần, manifest, metadata và checksum.
+   Các feature lặp để cân bằng lớp chỉ được giữ trong hàng tương ứng của X.
    Khi train chỉ thêm trục kênh: X_train = X[..., None], thành [N,199,68,1].
 
 Không crop/pad audio/resample/peak normalization/augmentation. Reset DSP mỗi WAV.
@@ -93,7 +97,7 @@ Xem [hướng dẫn build/extract](tools/feature_extraction/README.md).
 Kiểm tra bộ hiện hành (không cần các thư mục cũ):
 
 ```powershell
-training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/validate_normalized_dataset.py --package training_pc/data/processed/kws_train70_normalized_20261130
+training_pc/.venv/Scripts/python.exe training_pc/tools/feature_extraction/validate_normalized_dataset.py --package training_pc/data/processed/kws_train70_normalized_20261130_compact
 ```
 
 ## Yêu cầu khi tích hợp về EFR32MG26

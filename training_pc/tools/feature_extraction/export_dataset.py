@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 
 import numpy as np
@@ -59,51 +60,54 @@ def main():
     if not files:
         parser.error("No WAV files")
     output.mkdir(parents=True, exist_ok=False)
-    (output / "features").mkdir()
     shutil.copy2(args.classes, output / "classes.yaml")
     shutil.copy2(sources, output / "sources.sha256")
     dump(output / "frontend_config.json", config)
     counts = {label: 0 for label in labels}
-    rows, rejected, by_pcm = [], [], {}
-    for path in files:
-        relative = path.relative_to(dataset)
-        label = relative.parts[0] if len(relative.parts)>1 else ""
-        base = {"source": relative.as_posix(), "source_sha256": sha(path)}
-        if label not in labels:
-            rejected.append(dict(base, error="Unknown/missing label directory"))
-            continue
-        # Stable path-based ID supports nested directories and avoids stem collisions.
-        sample_id = hashlib.sha256(relative.as_posix().encode()).hexdigest()[:20]
-        prefix = output / "features" / sample_id
-        try:
-            metrics = run([exe, path, prefix])
-            # Native diagnostic outputs are not retained in normalized datasets.
-            prefix.with_suffix(".u16.npy").unlink()
-            prefix.with_suffix(".i8.npy").unlink()
-            # Hash only original PCM bytes to detect duplicates despite WAV metadata.
-            with wave.open(str(path), "rb") as wav:
-                pcm_sha = hashlib.sha256(wav.readframes(wav.getnframes())).hexdigest()
-        except (RuntimeError, wave.Error) as error:
-            rejected.append(dict(base, error=str(error)))
-            continue
-        warnings = []
-        if metrics["clipped_samples"]:
-            warnings.append("clipping")
-        if metrics["rms"] == 0:
-            warnings.append("all_zero_audio")
-        elif metrics["rms"] < 32.768:  # -60 dBFS; flag only, never remove/relabel.
-            warnings.append("low_rms_below_minus_60_dbfs")
-        if abs(metrics["mean_pcm"]) > 327.68:
-            warnings.append("dc_offset_above_1_percent_full_scale")
-        if metrics["unframed_tail_samples"]:
-            warnings.append("incomplete_final_frame")
-        row = dict(base, sample_id=sample_id, label=label, label_id=labels.index(label),
-                   pcm_sha256=pcm_sha, group_id=pcm_sha, speaker_id=None, session_id=None,
-                   normalized_feature=f"features/{sample_id}.f32.npy", warnings=warnings, **metrics)
-        row["normalized_feature_sha256"] = sha(output / row["normalized_feature"])
-        by_pcm.setdefault(pcm_sha, []).append(row)
-        rows.append(row)
-        counts[label] += 1
+    rows, rejected, by_pcm, features = [], [], {}, []
+    with tempfile.TemporaryDirectory(prefix="kws_export_") as temp_dir:
+        for path in files:
+            relative = path.relative_to(dataset)
+            label = relative.parts[0] if len(relative.parts)>1 else ""
+            base = {"source": relative.as_posix(), "source_sha256": sha(path)}
+            if label not in labels:
+                rejected.append(dict(base, error="Unknown/missing label directory"))
+                continue
+            # Stable path-based ID supports nested directories and avoids stem collisions.
+            sample_id = hashlib.sha256(relative.as_posix().encode()).hexdigest()[:20]
+            prefix = Path(temp_dir) / sample_id
+            try:
+                metrics = run([exe, path, prefix])
+                # Native diagnostic outputs are not retained in normalized datasets.
+                prefix.with_suffix(".u16.npy").unlink()
+                prefix.with_suffix(".i8.npy").unlink()
+                feature = np.load(prefix.with_suffix(".f32.npy"), allow_pickle=False)
+                if feature.dtype != np.float32 or not np.isfinite(feature).all():
+                    raise ValueError("Native extractor returned invalid normalized float32 features")
+                # Hash only original PCM bytes to detect duplicates despite WAV metadata.
+                with wave.open(str(path), "rb") as wav:
+                    pcm_sha = hashlib.sha256(wav.readframes(wav.getnframes())).hexdigest()
+            except (RuntimeError, ValueError, OSError, wave.Error) as error:
+                rejected.append(dict(base, error=str(error)))
+                continue
+            warnings = []
+            if metrics["clipped_samples"]:
+                warnings.append("clipping")
+            if metrics["rms"] == 0:
+                warnings.append("all_zero_audio")
+            elif metrics["rms"] < 32.768:  # -60 dBFS; flag only, never remove/relabel.
+                warnings.append("low_rms_below_minus_60_dbfs")
+            if abs(metrics["mean_pcm"]) > 327.68:
+                warnings.append("dc_offset_above_1_percent_full_scale")
+            if metrics["unframed_tail_samples"]:
+                warnings.append("incomplete_final_frame")
+            row = dict(base, sample_id=sample_id, label=label, label_id=labels.index(label),
+                       pcm_sha256=pcm_sha, group_id=pcm_sha, speaker_id=None, session_id=None,
+                       warnings=warnings, **metrics)
+            by_pcm.setdefault(pcm_sha, []).append(row)
+            rows.append(row)
+            features.append(feature)
+            counts[label] += 1
     duplicates = [[r["source"] for r in group] for group in by_pcm.values() if len(group)>1]
     conflicts = [[r["source"] for r in group] for group in by_pcm.values()
                  if len({r["label"] for r in group})>1]
@@ -113,6 +117,18 @@ def main():
                 row["warnings"].append("duplicate_pcm")
                 if len({r["label"] for r in group})>1:
                     row["warnings"].append("conflicting_labels_for_identical_pcm")
+    shapes = sorted({(r["frames"], r["channels"]) for r in rows})
+    if len(shapes)==1:
+        np.save(output / "X_normalized_float32.npy", np.stack(features))
+        for index, row in enumerate(rows):
+            row["feature_index"] = index
+    else:
+        (output / "features").mkdir()
+        for index, (row, feature) in enumerate(zip(rows, features)):
+            relative = f"features/{row['sample_id']}.f32.npy"
+            np.save(output / relative, feature)
+            row["normalized_feature"] = relative
+            row["normalized_feature_sha256"] = sha(output / relative)
     with (output / "manifest.jsonl").open("w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -121,14 +137,10 @@ def main():
             writer = csv.DictWriter(f, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(dict(r, warnings=";".join(r["warnings"])) for r in rows)
-    shapes = sorted({(r["frames"], r["channels"]) for r in rows})
-    if len(shapes)==1:
-        for field, name in [("normalized_feature", "X_normalized_float32.npy")]:
-            np.save(output / name, np.stack([np.load(output / r[field], allow_pickle=False) for r in rows]))
     np.save(output / "y.npy", np.asarray([r["label_id"] for r in rows], dtype=np.int32))
     dump(output / "label_map.json", {label: i for i, label in enumerate(labels)})
     dump(output / "rejected.json", rejected)
-    report = dict(schema_version=1, discovered_wavs=len(files), exported=len(rows), rejected=len(rejected),
+    report = dict(schema_version=2, discovered_wavs=len(files), exported=len(rows), rejected=len(rejected),
                   counts=counts, missing_labels=[label for label in labels if counts[label]==0],
                   unique_pcm_count=len(by_pcm),
                   unique_pcm_per_label={label: len({r["pcm_sha256"] for r in rows if r["label"]==label}) for label in labels},

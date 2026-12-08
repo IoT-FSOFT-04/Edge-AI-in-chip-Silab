@@ -2,9 +2,9 @@
 
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Đặc tả tính năng từ `/specs/[###-feature-name]/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Note**: Mẫu này được lệnh `/speckit-plan` điền; phần định nghĩa của lệnh mô tả quy trình thực thi.
 
 ## Summary
 
@@ -13,9 +13,9 @@
 ## Technical Context
 
 <!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
+  ACTION REQUIRED: Thay nội dung trong phần này bằng các chi tiết kỹ thuật
+  của project. Cấu trúc ở đây chỉ nhằm hướng dẫn và định hướng
+  quá trình lặp.
 -->
 
 **Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
@@ -38,7 +38,7 @@
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: Phải đạt trước khi nghiên cứu ở Phase 0. Kiểm tra lại sau khi hoàn tất thiết kế ở Phase 1.*
 
 [Gates determined based on constitution file]
 
@@ -58,10 +58,10 @@ specs/[###-feature]/
 
 ### Source Code (repository root)
 <!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
+  ACTION REQUIRED: Thay cây thư mục giữ chỗ bên dưới bằng cấu trúc cụ thể
+  của tính năng này. Xóa các tùy chọn không dùng đến và mở rộng cấu trúc đã chọn
+  bằng các đường dẫn thực tế (ví dụ: apps/admin, packages/something). Bản kế hoạch
+  hoàn chỉnh không được chứa các nhãn Option.
 -->
 
 ```text

@@ -1,50 +1,50 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Hiến chương [PROJECT_NAME]
+<!-- Ví dụ: Spec Constitution, TaskFlow Constitution, v.v. -->
 
-## Core Principles
+## Nguyên tắc cốt lõi
 
 ### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
+<!-- Ví dụ: I. Library-First -->
 [PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+<!-- Ví dụ: Mỗi tính năng bắt đầu dưới dạng một thư viện độc lập; thư viện phải tự chứa đầy đủ, có thể kiểm thử độc lập và được tài liệu hóa; phải có mục đích rõ ràng - không tạo thư viện chỉ vì mục đích tổ chức -->
 
 ### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
+<!-- Ví dụ: II. CLI Interface -->
 [PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+<!-- Ví dụ: Mỗi thư viện cung cấp chức năng qua CLI; giao thức văn bản vào/ra: stdin/args → stdout, lỗi → stderr; hỗ trợ JSON và định dạng con người có thể đọc -->
 
 ### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
+<!-- Ví dụ: III. Test-First (NON-NEGOTIABLE) -->
 [PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+<!-- Ví dụ: Bắt buộc áp dụng TDD: viết kiểm thử → người dùng phê duyệt → kiểm thử thất bại → sau đó mới triển khai; bắt buộc tuân thủ nghiêm ngặt chu trình Red-Green-Refactor -->
 
 ### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
+<!-- Ví dụ: IV. Integration Testing -->
 [PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+<!-- Ví dụ: Các lĩnh vực cần kiểm thử tích hợp: kiểm thử hợp đồng cho thư viện mới, thay đổi hợp đồng, giao tiếp giữa các dịch vụ, schema dùng chung -->
 
 ### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
+<!-- Ví dụ: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
 [PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+<!-- Ví dụ: I/O dạng văn bản giúp dễ gỡ lỗi; bắt buộc ghi nhật ký có cấu trúc; hoặc: định dạng MAJOR.MINOR.BUILD; hoặc: bắt đầu đơn giản, tuân theo nguyên tắc YAGNI -->
 
 ## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+<!-- Ví dụ: Các ràng buộc bổ sung, yêu cầu bảo mật, tiêu chuẩn hiệu năng, v.v. -->
 
 [SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+<!-- Ví dụ: Yêu cầu về bộ công nghệ, tiêu chuẩn tuân thủ, chính sách triển khai, v.v. -->
 
 ## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+<!-- Ví dụ: Quy trình phát triển, quy trình rà soát, cổng chất lượng, v.v. -->
 
 [SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+<!-- Ví dụ: Yêu cầu rà soát mã, các cổng kiểm thử, quy trình phê duyệt triển khai, v.v. -->
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+## Quản trị
+<!-- Ví dụ: Hiến chương có hiệu lực cao hơn mọi thông lệ khác; các sửa đổi cần có tài liệu, phê duyệt và kế hoạch chuyển đổi -->
 
 [GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+<!-- Ví dụ: Tất cả PR/đợt rà soát phải xác minh mức độ tuân thủ; độ phức tạp phải được giải trình; sử dụng [GUIDANCE_FILE] làm hướng dẫn phát triển trong thời gian chạy -->
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Phiên bản**: [CONSTITUTION_VERSION] | **Ngày phê duyệt**: [RATIFICATION_DATE] | **Sửa đổi gần nhất**: [LAST_AMENDED_DATE]
+<!-- Ví dụ: Phiên bản: 2.1.1 | Ngày phê duyệt: 2025-06-13 | Sửa đổi gần nhất: 2025-07-16 -->

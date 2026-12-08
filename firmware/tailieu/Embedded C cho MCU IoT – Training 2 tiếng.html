@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Embedded C cho MCU IoT – Từ cơ bản đến nâng cao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mask:#0D3326; --mask-2:#124333; --trace:#2E7A5C; --pad:#E0B44C;
+  --silk:#EEF2EA; --silk-dim:#A9C2B5; --code-bg:#08221A; --led:#FF6B5E; --ok:#7BE0A6;
+  --kw:#E0B44C; --ty:#7FD3E8; --cm:#6E9483; --str:#F2A8C6; --num:#C9A7FF; --pp:#FF9F6E;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --mask:#F1F5EF; --mask-2:#E2EBE3; --trace:#3F8A6A; --pad:#9A6B05;
+    --silk:#0F2A20; --silk-dim:#4B6659; --code-bg:#0D2A20; --led:#C8352A; --ok:#1E8A50;
+  }
+}
+:root[data-theme="dark"]{
+  --mask:#0D3326; --mask-2:#124333; --trace:#2E7A5C; --pad:#E0B44C;
+  --silk:#EEF2EA; --silk-dim:#A9C2B5; --code-bg:#08221A; --led:#FF6B5E; --ok:#7BE0A6;
+}
+:root[data-theme="light"]{
+  --mask:#F1F5EF; --mask-2:#E2EBE3; --trace:#3F8A6A; --pad:#9A6B05;
+  --silk:#0F2A20; --silk-dim:#4B6659; --code-bg:#0D2A20; --led:#C8352A; --ok:#1E8A50;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;overflow:hidden;background:var(--mask);color:var(--silk);
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:clamp(15px,1.55vw,22px);line-height:1.5;
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb,var(--trace) 35%,transparent) 1px, transparent 0);
+  background-size:28px 28px;
+}
+.deck{position:relative;height:100%;width:100%}
+.slide{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  padding:clamp(20px,4vw,64px) clamp(20px,6vw,96px) 88px;overflow-y:auto;
+}
+.slide.active{display:flex}
+.slide.active > *{animation:in .35s ease-out both}
+@media (prefers-reduced-motion: reduce){.slide.active > *{animation:none}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,84px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,48px);font-weight:800;margin-bottom:.7em;max-width:30ch}
+h3{font-size:1.05em;font-weight:700;color:var(--pad);margin-bottom:.35em}
+p{margin:.3em 0 .8em;max-width:70ch}
+ul{margin:.2em 0 .8em;padding-left:1.2em;max-width:70ch}
+li{margin:.3em 0}
+li::marker{color:var(--pad)}
+strong{color:var(--pad);font-weight:700}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;
+  background:color-mix(in srgb,var(--trace) 28%,transparent);padding:.05em .35em;border-radius:4px}
+.dim{color:var(--silk-dim)}
+
+/* Section tag: looks like a silkscreen component designator */
+.ref{display:inline-flex;align-items:center;gap:.6em;font-family:"JetBrains Mono",monospace;
+  font-size:.75em;color:var(--silk-dim);margin-bottom:1em}
+.ref b{color:var(--mask);background:var(--pad);padding:.1em .5em;border-radius:3px;font-weight:600}
+
+pre{margin:0;background:var(--code-bg);color:#DCE8E1;border-radius:8px;
+  border-left:4px solid var(--pad);padding:1em 1.2em;overflow-x:auto;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(12px,1.12vw,17px);line-height:1.55;
+  max-width:100%}
+pre code{background:none;padding:0;font-size:inherit}
+.tk-kw{color:var(--kw)} .tk-ty{color:var(--ty)} .tk-cm{color:var(--cm);font-style:italic}
+.tk-str{color:var(--str)} .tk-num{color:var(--num)} .tk-pp{color:var(--pp)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,48px);align-items:start}
+.cols.w{grid-template-columns:1.25fr 1fr}
+@media (max-width:820px){.cols,.cols.w{grid-template-columns:1fr}}
+
+.bad,.good{padding:.2em 0 .2em .9em;border-left:3px solid}
+.bad{border-color:var(--led)} .good{border-color:var(--ok)}
+.bad h3{color:var(--led)} .good h3{color:var(--ok)}
+
+.note-box{border:1px dashed var(--trace);border-radius:8px;padding:.7em 1em;margin-top:1em;max-width:70ch}
+.note-box::before{content:"⚠ ";color:var(--pad)}
+
+table{border-collapse:collapse;font-size:.9em;min-width:100%}
+.tbl{overflow-x:auto;max-width:100%}
+th,td{text-align:left;padding:.45em .8em;border-bottom:1px solid color-mix(in srgb,var(--trace) 60%,transparent)}
+th{color:var(--pad);font-weight:700}
+td code{white-space:nowrap}
+
+/* Title slide */
+.title-slide{justify-content:center}
+.title-slide h1{max-width:14ch}
+.title-slide .sub{font-size:1.2em;color:var(--silk-dim);margin-top:.6em;max-width:44ch}
+.chip{position:absolute;right:clamp(16px,6vw,96px);top:50%;transform:translateY(-50%);width:min(30vw,340px);opacity:.95}
+@media (max-width:820px){.chip{display:none}}
+
+/* Agenda */
+.agenda{list-style:none;padding:0;margin:0;columns:2;column-gap:3em;max-width:none}
+@media (max-width:820px){.agenda{columns:1}}
+.agenda li{break-inside:avoid;display:flex;gap:.8em;align-items:baseline;padding:.35em 0;
+  border-bottom:1px solid color-mix(in srgb,var(--trace) 45%,transparent)}
+.agenda .n{font-family:"JetBrains Mono",monospace;color:var(--pad);min-width:2.2em}
+.agenda .t{margin-left:auto;font-family:"JetBrains Mono",monospace;color:var(--silk-dim);font-size:.85em}
+
+/* Memory map */
+.memwrap{display:flex;flex-direction:column;max-width:420px}
+.memlabel{font-family:"JetBrains Mono",monospace;font-size:.72em;color:var(--silk-dim);padding:.35em 0}
+.memlabel b{font-size:1.15em;letter-spacing:.04em;margin-right:.2em}
+.memlabel.ram-l b{color:var(--ok)} .memlabel.flash-l b{color:var(--pad)}
+.memcopy{font-family:"JetBrains Mono",monospace;font-size:.72em;color:var(--pad);text-align:center;padding:.45em 0}
+.memmap{display:flex;flex-direction:column;font-family:"JetBrains Mono",monospace;font-size:.8em;max-width:420px}
+.memmap div{padding:.55em .9em;border:1px solid var(--trace);border-top:none;display:flex;justify-content:space-between;gap:1em}
+.memmap div:first-child{border-top:1px solid var(--trace);border-radius:6px 6px 0 0}
+.memmap div:last-child{border-radius:0 0 6px 6px}
+.memmap .flash{background:color-mix(in srgb,var(--pad) 18%,transparent)}
+.memmap .ram{background:color-mix(in srgb,var(--trace) 30%,transparent)}
+.memmap .gap{background:transparent;color:var(--silk-dim);justify-content:center}
+
+/* Register demo */
+.reg{display:flex;gap:6px;flex-wrap:wrap;margin:.6em 0}
+.bit{width:clamp(38px,5vw,62px);aspect-ratio:1;border-radius:6px;border:2px solid var(--trace);
+  background:var(--code-bg);color:var(--silk-dim);font-family:"JetBrains Mono",monospace;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:.8em;line-height:1.1}
+.bit b{font-size:1.4em;color:#9DB8AA}
+.bit.on{background:var(--pad);border-color:var(--pad)}
+.bit.on b,.bit.on span{color:#1A1405}
+.bit:focus-visible,button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.reg-out{font-family:"JetBrains Mono",monospace;font-size:1em;margin:.4em 0}
+.ops{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin-top:.6em}
+.ops button,.ops select{font:inherit;font-size:.85em;padding:.4em .8em;border-radius:6px;border:1px solid var(--trace);
+  background:var(--mask-2);color:var(--silk);cursor:pointer}
+.ops button:hover{border-color:var(--pad)}
+
+/* Quiz */
+.q{margin-bottom:1em;max-width:70ch}
+.q details{margin-top:.3em}
+.q summary{cursor:pointer;color:var(--pad)}
+
+/* Break */
+.break{justify-content:center;align-items:center;text-align:center}
+.break h1{font-size:clamp(48px,9vw,140px)}
+
+
+/* Part divider */
+.part{justify-content:center}
+.part .pno{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:clamp(64px,11vw,170px);line-height:.9;
+  color:transparent;-webkit-text-stroke:2px var(--pad);margin-bottom:.15em}
+.part h1{font-size:clamp(32px,4.6vw,70px);max-width:18ch}
+.part .lead{font-size:1.1em;color:var(--silk-dim);max-width:52ch;margin:.6em 0 1.2em}
+.part .goals{border-top:1px solid color-mix(in srgb,var(--trace) 60%,transparent);padding-top:.8em;max-width:62ch}
+.part .goals h3{color:var(--silk);font-size:.95em}
+.part .meta{font-family:"JetBrains Mono",monospace;font-size:.8em;color:var(--pad);margin-top:1em}
+/* Definition slide */
+.defs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1em 2.4em;max-width:1200px}
+.defs.one{grid-template-columns:1fr}
+@media (max-width:820px){.defs{grid-template-columns:1fr}}
+.term{border-left:3px solid var(--pad);padding:.1em 0 .1em .9em}
+.term dt{font-weight:800;font-size:1.05em}
+.term dt small{font-weight:400;color:var(--silk-dim);font-size:.8em;margin-left:.4em}
+.term dd{margin:.25em 0 0;color:var(--silk);max-width:60ch}
+.term dd .dim{display:block;margin-top:.2em;font-size:.9em}
+.defs.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2em 2em;font-size:.86em}
+@media (max-width:1000px){.defs.three{grid-template-columns:1fr}}
+.term dd .k{display:block;margin-top:.55em;font-size:.8em;font-weight:700;color:var(--pad)}
+/* Flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:1.1em 0;font-family:"JetBrains Mono",monospace;font-size:.82em}
+.flow span.s{border:1px solid var(--trace);background:color-mix(in srgb,var(--trace) 22%,transparent);padding:.45em .8em;border-radius:6px}
+.flow span.s.hl{border-color:var(--pad);background:color-mix(in srgb,var(--pad) 20%,transparent)}
+.flow span.a{color:var(--pad)}
+/* memory boxes */
+.mem{display:flex;font-family:"JetBrains Mono",monospace;font-size:.75em;margin:.3em 0 .9em;flex-wrap:wrap}
+.mem span{min-width:3.2em;text-align:center;padding:.4em .2em;border:1px solid var(--trace);margin-right:-1px}
+.mem .u8{background:color-mix(in srgb,var(--pad) 30%,transparent)}
+.mem .u32{background:color-mix(in srgb,var(--ty) 22%,transparent)}
+.mem .pd{color:var(--silk-dim);background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--trace) 35%,transparent) 4px 6px)}
+
+/* Footer bar: progress drawn as a PCB trace */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:0 clamp(12px,3vw,40px);
+  padding-bottom:env(safe-area-inset-bottom,0px);height:calc(64px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:1em;background:color-mix(in srgb,var(--mask) 88%,transparent);
+  backdrop-filter:blur(6px);border-top:1px solid color-mix(in srgb,var(--trace) 50%,transparent);
+  font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--silk-dim);z-index:5}
+.track{flex:1;position:relative;height:14px;min-width:60px}
+.track::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:color-mix(in srgb,var(--trace) 60%,transparent)}
+.track .fill{position:absolute;left:0;top:5px;height:4px;background:var(--pad);border-radius:2px;transition:width .3s}
+.track .tp{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;border:2px solid var(--trace);background:var(--mask);transform:translateX(-50%);cursor:pointer;padding:0}
+.track .tp.done{border-color:var(--pad);background:var(--pad)}
+.bar button{font:inherit;background:none;border:1px solid color-mix(in srgb,var(--trace) 70%,transparent);
+  color:var(--silk);border-radius:6px;padding:.35em .7em;cursor:pointer}
+.bar button:hover{border-color:var(--pad)}
+.timer{min-width:5.5em;text-align:right}
+.sec-time{color:var(--pad)}
+@media (max-width:620px){.hide-sm{display:none}}
+
+/* Speaker notes */
+.notes{display:none}
+.notes-panel{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));
+  max-height:45vh;overflow:auto;background:var(--mask-2);border:1px solid var(--pad);border-radius:10px;
+  padding:1em 1.2em;font-size:15px;line-height:1.55;z-index:6;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.notes-panel.open{display:block}
+.notes-panel h4{margin:0 0 .4em;color:var(--pad);font-size:13px;font-family:"JetBrains Mono",monospace;font-weight:600}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- ============ 0. TITLE ============ -->
+<section class="slide title-slide" data-sec="Mở đầu" data-min="5">
+  <div class="ref"><b>U1</b> Training session · 120 phút</div>
+  <h1>Embedded C cho MCU IoT</h1>
+  <p class="sub">Từ C cơ bản đến những kỹ thuật bạn sẽ dùng mỗi ngày khi viết firmware cho STM32, ESP32, nRF…</p>
+  <svg class="chip" viewBox="0 0 200 200" aria-hidden="true">
+    <g stroke="var(--pad)" stroke-width="5" stroke-linecap="round">
+      <path d="M60 30v-22M80 30v-22M100 30v-22M120 30v-22M140 30v-22"/>
+      <path d="M60 170v22M80 170v22M100 170v22M120 170v22M140 170v22"/>
+      <path d="M30 60h-22M30 80h-22M30 100h-22M30 120h-22M30 140h-22"/>
+      <path d="M170 60h22M170 80h22M170 100h22M170 120h22M170 140h22"/>
+    </g>
+    <rect x="30" y="30" width="140" height="140" rx="10" fill="var(--code-bg)" stroke="var(--trace)" stroke-width="2"/>
+    <circle cx="48" cy="48" r="5" fill="var(--trace)"/>
+    <text x="100" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#DCE8E1">MCU</text>
+    <text x="100" y="124" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#6E9483">int main(void)</text>
+  </svg>
+  <div class="notes">Giới thiệu bản thân, mục tiêu buổi học: sau 2 tiếng sinh viên đọc được code driver/HAL, tự viết được thao tác thanh ghi, hiểu vì sao cần volatile và cách viết ISR an toàn. Hỏi nhanh: bao nhiêu bạn đã từng lập trình Arduino / STM32?</div>
+</section>
+
+<!-- ============ AGENDA ============ -->
+<section class="slide" data-sec="Mở đầu" data-min="5">
+  <div class="ref"><b>U1</b> Lộ trình</div>
+  <h2>Nội dung buổi học</h2>
+  <ol class="agenda">
+    <li><span class="n">1</span>Embedded C khác gì C trên PC<span class="t">5'</span></li>
+    <li><span class="n">2</span>Kiểu dữ liệu &amp; stdint.h<span class="t">15'</span></li>
+    <li><span class="n">3</span>Preprocessor &amp; macro<span class="t">5'</span></li>
+    <li><span class="n">4</span>Mảng &amp; mảng đa chiều<span class="t">10'</span></li>
+    <li><span class="n">5</span>Struct, union, bitfield<span class="t">10'</span></li>
+    <li><span class="n">6</span>Toán tử bit &amp; thanh ghi<span class="t">15'</span></li>
+    <li><span class="n">7</span>Con trỏ &amp; bản đồ bộ nhớ<span class="t">15'</span></li>
+    <li><span class="n">8</span>volatile, const, static, extern<span class="t">15'</span></li>
+    <li><span class="n">–</span>Giải lao<span class="t">5'</span></li>
+    <li><span class="n">9</span>Function pointer &amp; state machine<span class="t">10'</span></li>
+    <li><span class="n">10</span>Ngắt &amp; ISR<span class="t">10'</span></li>
+    <li><span class="n">11</span>Build, linker &amp; khởi động<span class="t">10'</span></li>
+    <li><span class="n">12</span>Best practices &amp; quiz<span class="t">5'</span></li>
+  </ol>
+  <p class="dim" style="margin-top:1.2em">Phím tắt: ← → chuyển slide · N ghi chú · F toàn màn hình · T bắt đầu/dừng đồng hồ</p>
+  <div class="notes">Tổng khoảng 135 phút. Phần 11 (build, linker, startup) đặt cuối vì cần kiến thức về section, con trỏ và bảng vector ngắt. Phần 2–8 là trọng tâm "cơ bản bắt buộc", phần 9–11 là "nâng cao". Preprocessor đặt ở Phần 3 vì các phần sau dùng macro (#define BIT, thanh ghi) liên tục.</div>
+</section>
+
+<!-- ============ 1. EMBEDDED VS PC ============ -->
+
+<section class="slide part" data-sec="Embedded vs PC" data-min="5">
+  <div class="pno">01</div>
+  <h1>Embedded C là gì?</h1>
+  <p class="lead">Trước khi viết dòng code đầu tiên cho vi điều khiển, cần hiểu mình đang lập trình cho môi trường nào.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Phân biệt hệ thống nhúng, vi điều khiển và firmware</li><li>Biết những ràng buộc khiến Embedded C khác C trên PC</li><li>Hiểu C trên hệ điều hành và C trên MCU khác nhau ở đâu</li></ul></div>
+  <div class="meta">⏱ 5 phút</div>
+  <div class="notes">Mở đầu bằng câu hỏi: trong phòng học này có bao nhiêu thiết bị có MCU? (điều hoà, máy chiếu, chuột, thẻ sinh viên NFC…)</div>
+</section>
+
+<section class="slide" data-sec="Embedded vs PC" data-min="5">
+  <div class="ref"><b>DEF</b> Phần 1 · Định nghĩa</div>
+  <h2>Các khái niệm nền tảng</h2>
+  <dl class="defs"><div class="term"><dt>Hệ thống nhúng <small>embedded system</small></dt><dd>Máy tính chuyên dụng được gắn bên trong một thiết bị để thực hiện một nhóm chức năng cụ thể, thường có giới hạn về tài nguyên, năng lượng và thời gian đáp ứng.</dd></div><div class="term"><dt>Vi điều khiển <small>MCU</small></dt><dd>Một chip tích hợp CPU, bộ nhớ Flash, RAM và ngoại vi (GPIO, UART, I2C, SPI, ADC, Timer…). Ví dụ: STM32, ESP32, nRF52, ATmega328P.</dd></div><div class="term"><dt>Firmware</dt><dd>Chương trình được nạp vào Flash của MCU, chạy ngay khi cấp nguồn và thường không bao giờ kết thúc.</dd></div><div class="term"><dt>Embedded C</dt><dd>Ngôn ngữ C chuẩn (C99/C11) được dùng để điều khiển trực tiếp phần cứng, thường chạy <strong>bare-metal</strong> (không hệ điều hành) hoặc trên RTOS.<span class='dim'>Code được biên dịch chéo (cross-compile) trên PC rồi nạp xuống chip.</span></dd></div></dl>
+  <div class="notes">Nhấn mạnh từ khoá 'bare-metal' và 'cross-compile'. Có thể cho xem nhanh toolchain arm-none-eabi-gcc.</div>
+</section>
+
+<section class="slide" data-sec="Embedded vs PC" data-min="5">
+  <div class="ref"><b>J1</b> Phần 1 · So sánh · PC và MCU</div>
+  <h2>Cùng ngôn ngữ, khác hẳn môi trường</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th>PC / Server</th><th>MCU (vd. STM32F103)</th></tr>
+    <tr><td>RAM</td><td>8 – 64 GB</td><td><strong>20 KB</strong></td></tr>
+    <tr><td>Flash / ổ đĩa</td><td>Hàng trăm GB</td><td>64 – 128 KB</td></tr>
+    <tr><td>Hệ điều hành</td><td>Linux, Windows</td><td>Không có, hoặc RTOS</td></tr>
+    <tr><td>Khi chương trình lỗi</td><td>OS kill process</td><td>Treo chip, HardFault, watchdog reset</td></tr>
+    <tr><td>Phần cứng</td><td>Qua driver của OS</td><td>Ghi trực tiếp vào thanh ghi</td></tr>
+    <tr><td><code>main()</code> kết thúc?</td><td>Trả về OS</td><td><strong>Không bao giờ</strong> được kết thúc</td></tr>
+  </table></div>
+  <div class="notes">Nhấn mạnh: không có ai "dọn dẹp" cho mình. Mỗi byte RAM và mỗi chu kỳ CPU đều có giá. Giới thiệu khái niệm cross-compile: viết trên PC, biên dịch bằng arm-none-eabi-gcc, nạp xuống chip.</div>
+</section>
+
+<section class="slide" data-sec="Embedded vs PC" data-min="5">
+  <div class="ref"><b>J1</b> Phần 1 · Vì sao khác nhau?</div>
+  <h2>Vì sao không viết C cho MCU giống như trên PC?</h2>
+  <dl class="defs three">
+    <div class="term"><dt>Không có hệ điều hành làm hộ</dt><dd>
+      <span class="k">Trên PC</span> OS lo nạp chương trình, cấp phát bộ nhớ, điều khiển phần cứng và bắt lỗi.
+      <span class="k">Trên MCU</span> Không có OS (bare-metal), firmware phải tự làm tất cả những việc đó.
+      <span class="k">Hệ quả khi viết code</span> Tự khởi tạo clock, ngoại vi, tự quản lý bộ nhớ và tự xử lý lỗi.</dd></div>
+    <div class="term"><dt>Thời gian thực <small>real-time</small></dt><dd>
+      <span class="k">Nghĩa là</span> Kết quả không chỉ phải <strong>đúng</strong> mà còn phải <strong>đúng hạn</strong> (deadline). Trễ hạn cũng bị coi là sai.
+      <span class="k">Ví dụ</span> Túi khí ô tô phải bung trong khoảng 30 ms sau va chạm. Tính đúng nhưng bung sau 1 giây thì vô dụng.
+      <span class="k">Trên PC</span> OS có thể tạm dừng chương trình của bạn bất cứ lúc nào để chạy việc khác, nên không đảm bảo được thời gian phản hồi.
+      <span class="k">Hệ quả khi viết code</span> Dùng ngắt cho sự kiện khẩn, tránh hàm có thời gian chạy không đoán trước (<code>malloc</code>, <code>printf</code>, vòng chờ không có timeout).</dd></div>
+    <div class="term"><dt>Độ tin cậy <small>reliability</small></dt><dd>
+      <span class="k">Nghĩa là</span> Thiết bị phải chạy liên tục nhiều tháng, nhiều năm mà <strong>không có người can thiệp</strong>.
+      <span class="k">Ví dụ</span> Cảm biến đo mực nước đặt ngoài đồng, công tơ điện gắn trên cột. Treo một lần là mất dữ liệu, phải cử người đi reset.
+      <span class="k">Trên PC</span> Lỗi thì người dùng tắt bật lại, OS dọn sạch bộ nhớ của chương trình.
+      <span class="k">Hệ quả khi viết code</span> Lỗi nhỏ tích luỹ dần sẽ thành lỗi lớn: rò rỉ bộ nhớ, biến đếm thời gian tràn (bộ đếm ms 32 bit tràn sau 49,7 ngày). Vì vậy cần cấp phát tĩnh, kiểm tra lỗi, và bật watchdog.</dd></div>
+  </dl>
+  <div class="notes">Đặt câu hỏi cho lớp trước: "Tại sao không cài Linux lên mọi thiết bị cho dễ lập trình?" Để sinh viên tự nêu: không có OS, thời gian thực, độ tin cậy, thời gian khởi động. Lưu ý vẫn có Embedded Linux (Raspberry Pi, router) — đó là thế giới MPU, khác MCU.</div>
+</section>
+
+<section class="slide" data-sec="Embedded vs PC" data-min="5">
+  <div class="ref"><b>J1</b> Phần 1 · C trên OS và C trên MCU</div>
+  <h2>Hosted và freestanding: hai môi trường của C</h2>
+  <p class="dim">Chuẩn C định nghĩa hai môi trường: <strong>hosted</strong> (có OS, đủ thư viện chuẩn) và <strong>freestanding</strong> (không OS, thư viện tối thiểu). Firmware bare-metal thuộc loại thứ hai.</p>
+  <div class="tbl"><table>
+    <tr><th></th><th>C trên OS (hosted)</th><th>C trên MCU (freestanding)</th></tr>
+    <tr><td>Ai nạp chương trình?</td><td>OS loader đọc file từ ổ đĩa vào RAM</td><td>Code nằm sẵn trong Flash, chạy tại chỗ (XIP)</td></tr>
+    <tr><td>Bộ nhớ</td><td>Bộ nhớ ảo, mỗi process tách biệt (MMU)</td><td>Địa chỉ vật lý, không bảo vệ; ghi nhầm là đè lên dữ liệu khác</td></tr>
+    <tr><td><code>printf</code></td><td>In ra terminal qua OS</td><td>Không có màn hình; phải tự chuyển hướng ra UART/SWO</td></tr>
+    <tr><td><code>malloc</code>, file, thread</td><td>Có sẵn, OS quản lý</td><td>Hạn chế hoặc không có; dùng cấp phát tĩnh, RTOS nếu cần đa nhiệm</td></tr>
+    <tr><td>Truy cập phần cứng</td><td>Bị cấm, phải qua driver/system call</td><td>Đọc/ghi trực tiếp thanh ghi</td></tr>
+    <tr><td>Khi lỗi</td><td>Segmentation fault, OS dọn dẹp</td><td>HardFault, treo, hoặc chạy sai âm thầm</td></tr>
+    <tr><td>Kết thúc</td><td><code>return 0;</code> về OS</td><td><code>main()</code> không được thoát</td></tr>
+  </table></div>
+  <div class="notes">Nhấn mạnh hàng "Bộ nhớ": trên PC con trỏ sai thường bị OS bắt ngay (segfault), trên MCU nó có thể âm thầm ghi đè biến khác và lỗi chỉ lộ ra rất lâu sau. Đó là lý do phải cẩn thận gấp đôi.</div>
+</section>
+
+<section class="slide" data-sec="Embedded vs PC" data-min="5">
+  <div class="ref"><b>J1</b> Phần 1 · Ví dụ · Cấu trúc chương trình</div>
+  <h2>Superloop: khung xương của hầu hết firmware</h2>
+  <div class="cols w">
+<pre><code class="c">#include "stm32f1xx.h"
+
+int main(void)
+{
+    SystemClock_Config();   // 1. cấu hình clock
+    GPIO_Init();            // 2. khởi tạo ngoại vi
+    UART_Init(115200);
+
+    while (1)               // 3. vòng lặp vô hạn
+    {
+        Sensor_Read();
+        Process_Data();
+        Comm_Send();
+        Power_Sleep();      // ngủ tới ngắt tiếp theo
+    }
+}</code></pre>
+    <div>
+      <h3>Luồng chạy thực tế</h3>
+      <ul>
+        <li>Reset → <code>Reset_Handler</code> (startup file) chép <code>.data</code>, xoá <code>.bss</code>, rồi gọi <code>main()</code> (chi tiết ở Phần 11).</li>
+        <li>Khởi tạo một lần, sau đó lặp mãi.</li>
+        <li>Sự kiện khẩn cấp (nút nhấn, UART nhận byte) được xử lý bằng <strong>ngắt</strong>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Nếu có board, mở file startup_stm32f103xb.s cho sinh viên thấy Reset_Handler. Đây là chỗ nối giữa phần cứng và code C.</div>
+</section>
+
+<!-- ============ 2. DATA TYPES ============ -->
+
+<section class="slide part" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="pno">02</div>
+  <h1>Kiểu dữ liệu &amp; stdint.h</h1>
+  <p class="lead">Trên MCU, mỗi biến đều có kích thước chính xác và cách biểu diễn bit cụ thể. Chọn sai kiểu là nguồn gốc của rất nhiều lỗi khó tìm.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu cách số có dấu và không dấu được lưu bằng bit</li><li>Biết vì sao nên dùng uint8_t, int32_t thay cho int</li><li>Nhận ra lỗi tràn số và lỗi so sánh signed/unsigned</li></ul></div>
+  <div class="meta">⏱ 15 phút</div>
+  <div class="notes">Phần này ngắn nhưng là nền cho phần bit và thanh ghi.</div>
+</section>
+
+<section class="slide" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="ref"><b>DEF</b> Phần 2 · Định nghĩa</div>
+  <h2>Kiểu dữ liệu quyết định số bit và cách đọc chúng</h2>
+  <dl class="defs"><div class="term"><dt>Kiểu dữ liệu <small>data type</small></dt><dd>Quy định một biến chiếm bao nhiêu byte trong bộ nhớ và các bit đó được hiểu là giá trị gì.</dd></div><div class="term"><dt>Không dấu <small>unsigned</small></dt><dd>Mọi bit đều biểu diễn độ lớn. n bit chứa được 0 … 2ⁿ − 1.</dd></div><div class="term"><dt>Có dấu <small>signed, bù 2</small></dt><dd>Bit cao nhất mang trọng số âm. n bit chứa được −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1. Cùng một mẫu bit có thể là hai giá trị khác nhau.</dd></div><div class="term"><dt>Kiểu kích thước cố định <small>stdint.h</small></dt><dd><code>uint8_t</code>, <code>int16_t</code>, <code>uint32_t</code>… đảm bảo đúng số bit trên mọi compiler, khác với <code>int</code>, <code>long</code> phụ thuộc kiến trúc.</dd></div></dl>
+  <p style="margin-top:1em">Cùng mẫu bit <code>1111 1111</code>:</p>
+<div class="mem"><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span><span class="u8">1</span></div>
+<p class="dim">Đọc là <code>uint8_t</code> → 255 · Đọc là <code>int8_t</code> → −1</p>
+  <div class="notes">Viết lên bảng cách tính bù 2 của −1 và −128 trên 8 bit.</div>
+</section>
+
+<section class="slide" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="ref"><b>R1</b> Phần 2 · Tổng quan · Các kiểu dữ liệu trên MCU</div>
+  <h2>Các kiểu dữ liệu cơ bản của C trên MCU</h2>
+  <div class="cols w">
+    <div class="tbl"><table>
+      <tr><th>Nhóm</th><th>Kiểu</th><th>AVR 8 bit<br><span class="dim">Arduino Uno</span></th><th>32 bit<br><span class="dim">STM32, ESP32</span></th><th>Thường dùng cho</th></tr>
+      <tr><td rowspan="5">Số nguyên</td><td><code>char</code></td><td>1 B</td><td>1 B</td><td>Ký tự, byte dữ liệu</td></tr>
+      <tr><td><code>short</code></td><td>2 B</td><td>2 B</td><td>Giá trị ADC, cảm biến</td></tr>
+      <tr><td><code>int</code></td><td><strong>2 B</strong></td><td><strong>4 B</strong></td><td>Biến đếm, tính toán chung</td></tr>
+      <tr><td><code>long</code></td><td>4 B</td><td>4 B</td><td>Thời gian (ms), bộ đếm lớn</td></tr>
+      <tr><td><code>long long</code></td><td>8 B</td><td>8 B</td><td>Timestamp 64 bit</td></tr>
+      <tr><td rowspan="2">Số thực</td><td><code>float</code></td><td>4 B</td><td>4 B</td><td>Nhiệt độ, độ ẩm, toạ độ</td></tr>
+      <tr><td><code>double</code></td><td><strong>4 B</strong></td><td>8 B</td><td>Tính toán cần độ chính xác cao</td></tr>
+      <tr><td>Logic</td><td><code>bool</code></td><td>1 B</td><td>1 B</td><td>Cờ trạng thái (cần <code>&lt;stdbool.h&gt;</code>)</td></tr>
+      <tr><td>Con trỏ</td><td><code>T *</code></td><td>2 B</td><td>4 B</td><td>Địa chỉ biến, thanh ghi, buffer</td></tr>
+      <tr><td>Không kiểu</td><td><code>void</code></td><td>–</td><td>–</td><td>Hàm không trả về, con trỏ tổng quát</td></tr>
+    </table></div>
+    <div>
+      <h3>Những điều cần để ý</h3>
+      <ul>
+        <li>Mỗi kiểu nguyên đều có hai dạng: <code>signed</code> (có dấu, mặc định) và <code>unsigned</code> (không dấu).</li>
+        <li>Riêng <code>char</code> có dấu hay không <strong>do compiler quyết định</strong>: AVR-GCC coi là có dấu, ARM-GCC coi là không dấu.</li>
+        <li>Phép tính <code>float</code> chỉ nhanh trên chip có FPU (Cortex-M4F, M7, ESP32). Trên Cortex-M0/M3 và AVR, nó được giả lập bằng phần mềm, chậm hơn hàng chục lần.</li>
+        <li>Muốn biết chắc kích thước trên chip của mình: dùng <code>sizeof(kiểu)</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Slide tổng quan để sinh viên có "bản đồ" các kiểu trước khi đi sâu. Chỉ vào hai ô in đậm (int và double trên AVR) và hỏi: vì sao cùng một kiểu lại khác kích thước? Đó là câu hỏi dẫn sang slide tiếp theo.</div>
+</section>
+
+<section class="slide" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="ref"><b>R1</b> Phần 2 · Ví dụ 1 · Kích thước kiểu và stdint.h</div>
+  <h2><code>int</code> có bao nhiêu bit? Còn tuỳ.</h2>
+  <div class="cols">
+    <div>
+      <p>Chuẩn C chỉ đảm bảo <code>int</code> tối thiểu 16 bit. Trên AVR (Arduino Uno) là 16 bit, trên ARM Cortex-M là 32 bit.</p>
+      <p>Code chạy đúng trên chip này có thể <strong>tràn số</strong> trên chip khác.</p>
+<pre><code class="c">int timeout = 40000;  // AVR: tràn! (max 32767)</code></pre>
+    </div>
+    <div>
+      <h3>Dùng &lt;stdint.h&gt;</h3>
+      <div class="tbl"><table>
+        <tr><th>Kiểu</th><th>Kích thước</th><th>Phạm vi</th></tr>
+        <tr><td><code>uint8_t</code></td><td>8 bit</td><td>0 … 255</td></tr>
+        <tr><td><code>int8_t</code></td><td>8 bit</td><td>-128 … 127</td></tr>
+        <tr><td><code>uint16_t</code></td><td>16 bit</td><td>0 … 65 535</td></tr>
+        <tr><td><code>int32_t</code></td><td>32 bit</td><td>±2.1 tỷ</td></tr>
+        <tr><td><code>uint32_t</code></td><td>32 bit</td><td>0 … 4.29 tỷ</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="notes">Quy tắc: luôn dùng kiểu có kích thước cố định cho dữ liệu liên quan phần cứng, giao thức, thanh ghi. Thêm &lt;stdbool.h&gt; cho bool.</div>
+</section>
+
+<section class="slide" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="ref"><b>R1</b> Phần 2 · Ví dụ 2 · Bẫy signed / unsigned</div>
+  <h2>Ba đoạn code này có gì sai?</h2>
+  <div class="cols">
+<pre><code class="c">// Đoạn 1
+for (uint8_t i = 10; i >= 0; i--) {
+    LED_Toggle();
+}
+
+// Đoạn 2
+int32_t  a = -1;
+uint32_t b = 1;
+if (a < b) {
+    UART_Print("a nho hon b");
+}
+
+// Đoạn 3 (chạy trên Arduino Uno)
+uint16_t adc = 4095;
+uint16_t mv  = adc * 3300 / 4095;</code></pre>
+    <div>
+      <h3>Câu hỏi cho lớp</h3>
+      <ul>
+        <li>Đoạn 1: vòng lặp chạy bao nhiêu lần?</li>
+        <li>Đoạn 2: dòng chữ có được in ra không?</li>
+        <li>Đoạn 3: <code>mv</code> có bằng 3300 không?</li>
+      </ul>
+      <p class="dim">Cả ba đoạn đều biên dịch được, và cả ba đều chạy sai.</p>
+    </div>
+  </div>
+  <div class="notes">Cho sinh viên 2–3 phút thảo luận theo nhóm trước khi chuyển sang slide giải thích. Gợi ý nếu lớp bí: để ý kiểu dữ liệu của từng biến và kích thước int trên Arduino Uno.</div>
+</section>
+
+<section class="slide" data-sec="Kiểu dữ liệu" data-min="15">
+  <div class="ref"><b>R1</b> Phần 2 · Ví dụ 2 · Giải thích &amp; cách sửa</div>
+  <h2>Vì sao sai và sửa thế nào?</h2>
+  <div class="cols">
+    <div>
+      <h3>Đoạn 1: vòng lặp vô hạn</h3>
+      <p><code>i</code> không dấu nên <code>i &gt;= 0</code> luôn đúng. Khi <code>i = 0</code>, lệnh <code>i--</code> quay vòng thành 255.</p>
+      <h3>Đoạn 2: không in ra gì</h3>
+      <p>Khi so sánh có dấu với không dấu, <code>a</code> bị chuyển sang không dấu: −1 trở thành <code>0xFFFFFFFF</code> (khoảng 4,29 tỷ), lớn hơn 1.</p>
+      <h3>Đoạn 3: tràn số</h3>
+      <p>Trên AVR, <code>int</code> chỉ 16 bit nên <code>4095 * 3300</code> (13,5 triệu) bị tràn. Trên ARM, <code>int</code> 32 bit nên đoạn này vẫn đúng: cùng code, kết quả khác nhau tuỳ chip.</p>
+    </div>
+    <div>
+<pre><code class="c">// Sửa đoạn 1: dùng kiểu có dấu
+for (int8_t i = 10; i >= 0; i--) {
+    LED_Toggle();
+}
+
+// Sửa đoạn 2: so sánh cùng kiểu
+if (a < 0 || (uint32_t)a < b) {
+    UART_Print("a nho hon b");
+}
+
+// Sửa đoạn 3: ép kiểu TRƯỚC khi nhân
+uint16_t mv = (uint32_t)adc * 3300 / 4095;</code></pre>
+      <ul style="margin-top:1em">
+        <li>Bật cảnh báo <code>-Wall -Wextra -Wconversion</code>: compiler sẽ báo cả ba lỗi này.</li>
+        <li>Tránh <code>float</code> trên MCU không có FPU; dùng số nguyên với hệ số cố định (vd. lưu nhiệt độ ×100).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Đoạn 3 là cơ hội giải thích integer promotion: các kiểu nhỏ hơn int được nâng lên int trước khi tính. Vì int khác kích thước giữa các chip nên kết quả cũng khác.</div>
+</section>
+
+
+<!-- ============ 3. PREPROCESSOR ============ -->
+
+<section class="slide part" data-sec="Preprocessor" data-min="5">
+  <div class="pno">03</div>
+  <h1>Preprocessor &amp; macro</h1>
+  <p class="lead">Trước khi compiler nhìn thấy code, bộ tiền xử lý đã chỉnh sửa nó. Dùng đúng thì linh hoạt, dùng sai thì rất khó debug.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Viết macro an toàn và biết khi nào nên dùng static inline</li><li>Dùng biên dịch có điều kiện cho nhiều board</li></ul></div>
+  <div class="meta">⏱ 5 phút</div>
+  <div class="notes">Có thể demo gcc -E main.c để xem file sau tiền xử lý.</div>
+</section>
+
+<section class="slide" data-sec="Preprocessor" data-min="5">
+  <div class="ref"><b>DEF</b> Phần 3 · Định nghĩa</div>
+  <h2>Bộ tiền xử lý làm gì?</h2>
+  <dl class="defs"><div class="term"><dt>Preprocessor</dt><dd>Công cụ xử lý văn bản chạy trước compiler. Nó thay thế macro, chèn nội dung file header và bỏ đi các đoạn code không thoả điều kiện.</dd></div><div class="term"><dt>Macro <small>#define</small></dt><dd>Một quy tắc thay thế văn bản. Không có kiểm tra kiểu, không phải lời gọi hàm.</dd></div><div class="term"><dt>Biên dịch có điều kiện</dt><dd><code>#if</code>, <code>#ifdef</code>, <code>#elif</code>, <code>#else</code>, <code>#endif</code> chọn đoạn code được biên dịch tuỳ theo cấu hình.</dd></div><div class="term"><dt>Include guard</dt><dd>Cặp <code>#ifndef/#define/#endif</code> trong header ngăn một file bị chèn nhiều lần.</dd></div></dl>
+  <p class="dim" style="margin-top:1em">Preprocessor là bước đầu tiên của quá trình build. Toàn bộ các bước sẽ được nói ở Phần 11.</p>
+  <div class="notes">Chỉ giới thiệu preprocessor ở đây; quá trình build đầy đủ để ở Phần 11.</div>
+</section>
+
+<section class="slide" data-sec="Preprocessor" data-min="5">
+  <div class="ref"><b>P1</b> Phần 3 · Ví dụ 1 · Macro an toàn</div>
+  <h2>Macro là thay thế văn bản, không phải hàm</h2>
+  <div class="cols">
+    <div class="bad">
+      <h3>Nguy hiểm</h3>
+<pre><code class="c">#define SQUARE(x)  x * x
+SQUARE(a + 1)   // → a + 1 * a + 1
+
+#define MAX(a, b)  ((a) > (b) ? (a) : (b))
+MAX(i++, j)     // i tăng 2 lần!</code></pre>
+    </div>
+    <div class="good">
+      <h3>An toàn hơn</h3>
+<pre><code class="c">#define SQUARE(x)  ((x) * (x))
+
+// Ưu tiên static inline: có kiểm tra kiểu
+static inline uint32_t max_u32(uint32_t a,
+                               uint32_t b) {
+    return (a > b) ? a : b;
+}
+
+// Macro nhiều câu lệnh
+#define LED_BLINK() do { \
+    LED_ON(); delay(100); LED_OFF(); \
+} while (0)</code></pre>
+    </div>
+  </div>
+  <p>Luôn bọc tham số và toàn bộ biểu thức trong ngoặc. Dùng <code>do { } while (0)</code> để macro hoạt động đúng sau <code>if</code> không có ngoặc nhọn.</p>
+  <div class="notes">Demo: if (x) LED_BLINK(); else ... sẽ lỗi biên dịch nếu không dùng do-while(0).</div>
+</section>
+
+<section class="slide" data-sec="Preprocessor" data-min="5">
+  <div class="ref"><b>P1</b> Phần 3 · Ví dụ 2 · Biên dịch có điều kiện</div>
+  <h2>Một mã nguồn, nhiều board</h2>
+  <div class="cols">
+<pre><code class="c">/* config.h */
+#ifndef CONFIG_H          // include guard
+#define CONFIG_H
+
+#if defined(BOARD_ESP32)
+    #define LED_PIN       2
+    #define UART_BAUD     115200
+#elif defined(BOARD_STM32_BLUEPILL)
+    #define LED_PIN       13
+    #define UART_BAUD     9600
+#else
+    #error "Chưa chọn board!"
+#endif
+
+#ifdef DEBUG
+    #define LOG(...)  printf(__VA_ARGS__)
+#else
+    #define LOG(...)  ((void)0)
+#endif
+
+#endif /* CONFIG_H */</code></pre>
+    <div>
+      <ul>
+        <li>Chọn board bằng cờ biên dịch: <code>-DBOARD_ESP32 -DDEBUG</code>.</li>
+        <li><code>#error</code> chặn build sớm khi cấu hình sai, tốt hơn nhiều so với chạy sai trên chip.</li>
+        <li>Bản release xoá hết <code>LOG</code>, tiết kiệm Flash và thời gian CPU.</li>
+        <li><code>_Static_assert(sizeof(Frame_t) == 7, "sai kích thước");</code> kiểm tra lúc biên dịch.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Có thể dùng #pragma once thay include guard, đa số compiler embedded đều hỗ trợ.</div>
+</section>
+
+<!-- ============ 4. ARRAYS ============ -->
+<section class="slide part" data-sec="Mảng" data-min="10">
+  <div class="pno">04</div>
+  <h1>Mảng &amp; mảng đa chiều</h1>
+  <p class="lead">Buffer UART, dữ liệu cảm biến, chuỗi lệnh AT, font màn hình… hầu như mọi dữ liệu trong firmware đều nằm trong mảng. Đây cũng là nơi sinh ra nhiều lỗi nhất.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Khai báo, khởi tạo và duyệt mảng đúng cách</li><li>Nhận ra và phòng tránh lỗi tràn mảng</li><li>Làm việc với chuỗi ký tự và mảng 2 chiều</li></ul></div>
+  <div class="meta">⏱ 10 phút</div>
+  <div class="notes">Hỏi lớp: dữ liệu nhận từ UART được lưu ở đâu trước khi xử lý? → trong một mảng (buffer).</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>DEF</b> Phần 4 · Định nghĩa</div>
+  <h2>Mảng là gì?</h2>
+  <dl class="defs">
+    <div class="term"><dt>Mảng <small>array</small></dt><dd>Tập hợp nhiều phần tử <strong>cùng kiểu</strong>, nằm <strong>liên tiếp nhau</strong> trong bộ nhớ, truy cập bằng tên mảng và chỉ số.</dd></div>
+    <div class="term"><dt>Chỉ số <small>index</small></dt><dd>Bắt đầu từ <strong>0</strong>. Mảng N phần tử có chỉ số từ 0 đến N − 1. C <strong>không kiểm tra</strong> chỉ số có hợp lệ hay không.</dd></div>
+    <div class="term"><dt>Kích thước cố định</dt><dd>Số phần tử phải biết từ lúc biên dịch và không đổi được. Bộ nhớ chiếm = số phần tử × <code>sizeof</code>(một phần tử).</dd></div>
+    <div class="term"><dt>Mảng đa chiều</dt><dd>Mảng của các mảng. <code>uint8_t m[2][3]</code> là 2 hàng, mỗi hàng 3 phần tử, được lưu <strong>lần lượt từng hàng</strong> trong bộ nhớ.</dd></div>
+  </dl>
+  <div class="cols" style="margin-top:1em">
+    <div><p class="dim"><code>uint16_t buf[5]</code> → 10 byte liên tiếp</p>
+      <div class="mem"><span class="u32">[0]</span><span class="u32">[1]</span><span class="u32">[2]</span><span class="u32">[3]</span><span class="u32">[4]</span></div></div>
+    <div><p class="dim"><code>uint8_t m[2][3]</code> trong bộ nhớ: hàng 0 rồi đến hàng 1</p>
+      <div class="mem"><span class="u8">[0][0]</span><span class="u8">[0][1]</span><span class="u8">[0][2]</span><span class="u32">[1][0]</span><span class="u32">[1][1]</span><span class="u32">[1][2]</span></div></div>
+  </div>
+  <div class="notes">Nhấn mạnh hai ý: chỉ số bắt đầu từ 0, và C không kiểm tra biên. Ý thứ hai là nguồn gốc của lỗi tràn mảng ở các ví dụ sau.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 1 · Khai báo &amp; khởi tạo</div>
+  <h2>Khai báo, khởi tạo và duyệt mảng</h2>
+  <div class="cols w">
+<pre><code class="c">uint8_t  buf[8];                 // cục bộ: chứa giá trị rác
+uint8_t  rx[64] = {0};           // tất cả phần tử = 0
+uint16_t adc[4] = {100, 200};    // {100, 200, 0, 0}
+int8_t   offset[] = {-3, 0, 2};  // compiler tự đếm: 3 phần tử
+
+// Chỉ định vị trí (C99): tiện cho bảng cấu hình
+uint8_t pin_map[8] = { [0] = 13, [5] = 2 };
+
+// Số phần tử = tổng byte / byte mỗi phần tử
+#define ARRAY_SIZE(a)  (sizeof(a) / sizeof((a)[0]))
+
+for (size_t i = 0; i < ARRAY_SIZE(adc); i++) {
+    adc[i] = ADC_Read(i);
+}</code></pre>
+    <div>
+      <ul>
+        <li>Thiếu giá trị khởi tạo thì các phần tử còn lại bằng 0.</li>
+        <li>Mảng toàn cục tự động bằng 0; mảng cục bộ không khởi tạo thì chứa giá trị rác.</li>
+        <li><code>sizeof(adc)</code> = 8 byte, chia cho 2 byte mỗi phần tử ra 4. Dùng <code>ARRAY_SIZE</code> thay vì gõ số 4 để khỏi quên sửa khi đổi kích thước.</li>
+        <li>Stack trên MCU chỉ vài trăm byte đến vài KB: mảng lớn nên khai báo <code>static</code> hoặc toàn cục.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Cho sinh viên đoán giá trị của adc[2], adc[3] trước khi đọc comment.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 2 · Tràn mảng</div>
+  <h2>Hai đoạn code này có gì sai?</h2>
+  <div class="cols">
+<pre><code class="c">// Đoạn 1
+uint8_t led[8];
+for (uint8_t i = 0; i <= 8; i++) {
+    led[i] = 0;
+}
+
+// Đoạn 2
+uint8_t rx_buf[8];
+uint8_t rx_count = 0;
+
+void UART_OnByte(uint8_t b) {
+    rx_buf[rx_count] = b;
+    rx_count++;
+}</code></pre>
+    <div>
+      <h3>Câu hỏi cho lớp</h3>
+      <ul>
+        <li>Đoạn 1: vòng lặp ghi vào những phần tử nào?</li>
+        <li>Đoạn 2: điều gì xảy ra nếu máy tính gửi liền 12 byte?</li>
+        <li>Compiler có báo lỗi không? Chip có báo lỗi không?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Cho lớp thảo luận 2 phút. Đoạn 2 là lỗi có thật rất phổ biến trong driver UART của sinh viên.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 2 · Giải thích &amp; cách sửa</div>
+  <h2>C không kiểm tra biên mảng</h2>
+  <div class="cols">
+    <div>
+      <h3>Đoạn 1: lệch một (off-by-one)</h3>
+      <p>Điều kiện <code>i &lt;= 8</code> chạy cả <code>i = 8</code>, nhưng <code>led</code> chỉ có chỉ số 0…7. Lần cuối ghi ra ngoài mảng.</p>
+      <h3>Đoạn 2: tràn buffer</h3>
+      <p>Từ byte thứ 9, <code>rx_buf[8]</code>, <code>rx_buf[9]</code>… nằm ngoài mảng và <strong>đè lên biến nằm cạnh</strong> trong bộ nhớ, có thể chính là <code>rx_count</code>.</p>
+      <p>Compiler không báo lỗi, chip cũng không báo. Thiết bị chỉ chạy sai, đôi khi rất lâu sau mới lộ ra.</p>
+    </div>
+    <div>
+<pre><code class="c">// Sửa đoạn 1: dùng < và ARRAY_SIZE
+for (size_t i = 0; i < ARRAY_SIZE(led); i++) {
+    led[i] = 0;
+}
+
+// Sửa đoạn 2: kiểm tra trước khi ghi
+void UART_OnByte(uint8_t b) {
+    if (rx_count < sizeof(rx_buf)) {
+        rx_buf[rx_count++] = b;
+    } else {
+        rx_overflow = true;   // báo lỗi, bỏ byte thừa
+    }
+}</code></pre>
+      <p class="dim" style="margin-top:.8em">Quy tắc: mọi lần ghi vào mảng bằng chỉ số đến từ bên ngoài (UART, mạng, cảm biến) đều phải kiểm tra biên.</p>
+    </div>
+  </div>
+  <div class="notes">Liên hệ bảo mật: tràn buffer là nguồn gốc của rất nhiều lỗ hổng trên thiết bị IoT, kẻ tấn công gửi gói tin dài hơn buffer để ghi đè dữ liệu.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 3 · Truyền mảng vào hàm</div>
+  <h2>Hàm không biết mảng dài bao nhiêu</h2>
+  <div class="cols">
+    <div class="bad">
+      <h3>Sai</h3>
+<pre><code class="c">uint8_t frame[16];
+
+void Send(uint8_t data[]) {   // thực chất là uint8_t *data
+    size_t n = sizeof(data);  // = kích thước một địa chỉ:
+                              // 4 byte trên ARM, KHÔNG phải 16!
+    UART_Write(data, n);
+}
+
+Send(frame);</code></pre>
+    </div>
+    <div class="good">
+      <h3>Đúng</h3>
+<pre><code class="c">uint8_t frame[16];
+
+void Send(uint8_t data[], size_t len) {
+    UART_Write(data, len);
+}
+
+// Ở chỗ gọi hàm, frame vẫn là mảng 16 byte
+// nên sizeof(frame) = 16 (đúng).
+// Tính độ dài ở đây rồi truyền vào hàm.
+Send(frame, sizeof(frame));</code></pre>
+    </div>
+  </div>
+  <ul style="margin-top:1em">
+    <li>Khi truyền mảng vào hàm, C chỉ truyền <strong>địa chỉ phần tử đầu tiên</strong>, không sao chép cả mảng (chi tiết ở Phần 7, con trỏ).</li>
+    <li>Trong hàm, <code>data</code> chỉ còn là một địa chỉ, nên <code>sizeof(data)</code> trả về kích thước của địa chỉ: 4 byte trên MCU 32 bit (ARM, ESP32), 2 byte trên AVR, 8 byte trên PC 64 bit.</li>
+    <li>Vì vậy hàm luôn cần thêm tham số độ dài, và nếu hàm sửa <code>data[i]</code> thì mảng gốc cũng bị sửa.</li>
+  </ul>
+  <div class="notes">Đây là lý do mọi API trong HAL/ESP-IDF đều có cặp (buffer, length), ví dụ HAL_UART_Transmit(&huart1, buf, len, timeout).</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 4 · Chuỗi ký tự</div>
+  <h2>Chuỗi trong C là mảng char kết thúc bằng '\0'</h2>
+  <div class="cols w">
+<pre><code class="c">char name[] = "ESP32";       // 6 byte, có '\0' ở cuối
+
+char cmd[8];
+strcpy(cmd, "AT+RST\r\n");   // 8 ký tự + '\0' = 9 byte → tràn!
+
+// An toàn: snprintf không bao giờ ghi quá kích thước
+char msg[32];
+int16_t t = 2756;             // nhiệt độ ×100
+snprintf(msg, sizeof(msg), "T=%d.%02d C\r\n", t / 100, t % 100);
+UART_Print(msg);              // "T=27.56 C"</code></pre>
+    <div>
+      <div class="mem"><span class="u8">'E'</span><span class="u8">'S'</span><span class="u8">'P'</span><span class="u8">'3'</span><span class="u8">'2'</span><span class="u32">'\0'</span></div>
+      <ul>
+        <li><code>'\0'</code> đánh dấu chỗ kết thúc chuỗi. Thiếu nó, <code>strlen</code>, <code>printf</code> sẽ đọc tràn sang bộ nhớ phía sau.</li>
+        <li><code>strlen(name)</code> = 5, nhưng <code>sizeof(name)</code> = 6.</li>
+        <li>Ưu tiên <code>snprintf</code> thay cho <code>sprintf</code>, <code>strcpy</code>.</li>
+        <li>Trên MCU, <code>printf</code> với <code>%f</code> thường bị tắt để tiết kiệm Flash, nên in số thực bằng cách tách phần nguyên và phần lẻ như trên.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Lỗi thường gặp: khai báo char cmd[8] để chứa chuỗi 8 ký tự, quên chừa chỗ cho '\0'.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 5 · Mảng 2 chiều</div>
+  <h2>Bàn phím ma trận 4×4</h2>
+  <div class="cols w">
+<pre><code class="c">// keymap[hàng][cột]
+char keymap[4][4] = {
+    {'1', '2', '3', 'A'},
+    {'4', '5', '6', 'B'},
+    {'7', '8', '9', 'C'},
+    {'*', '0', '#', 'D'},
+};
+
+char Keypad_GetChar(uint8_t row, uint8_t col) {
+    return keymap[row][col];    // row = 2, col = 1 → '8'
+}
+
+// Duyệt toàn bộ: vòng ngoài là hàng, vòng trong là cột
+for (uint8_t r = 0; r < 4; r++) {
+    for (uint8_t c = 0; c < 4; c++) {
+        if (Key_IsPressed(r, c)) {
+            Handle_Key(keymap[r][c]);
+        }
+    }
+}</code></pre>
+    <div>
+      <p class="dim">Trong bộ nhớ, 16 ký tự nằm liên tiếp theo từng hàng:</p>
+      <div class="mem"><span class="u8">'1'</span><span class="u8">'2'</span><span class="u8">'3'</span><span class="u8">'A'</span><span class="u32">'4'</span><span class="u32">'5'</span><span class="u32">'6'</span><span class="u32">'B'</span><span>…</span></div>
+      <ul>
+        <li>Chỉ số đầu là hàng, chỉ số sau là cột.</li>
+        <li><code>keymap[r][c]</code> nằm ở vị trí thứ <code>r × 4 + c</code> tính từ đầu mảng: <code>keymap[2][1]</code> là phần tử thứ 9.</li>
+        <li>Duyệt hàng ở vòng ngoài, cột ở vòng trong thì đi đúng thứ tự trong bộ nhớ.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Nếu có board và keypad 4x4, demo trực tiếp: quét hàng bằng GPIO output, đọc cột bằng GPIO input.</div>
+</section>
+
+<section class="slide" data-sec="Mảng" data-min="10">
+  <div class="ref"><b>A1</b> Phần 4 · Ví dụ 6 · Bảng dữ liệu 2 chiều</div>
+  <h2>Font chữ cho màn hình OLED</h2>
+  <div class="cols w">
+<pre><code class="c">// Font 5×7: mỗi ký tự gồm 5 cột, mỗi cột là 1 byte
+const uint8_t font5x7[][5] = {
+    {0x3E, 0x51, 0x49, 0x45, 0x3E},   // '0'
+    {0x00, 0x42, 0x7F, 0x40, 0x00},   // '1'
+    {0x42, 0x61, 0x51, 0x49, 0x46},   // '2'
+    /* ... */
+};
+
+// Truyền một hàng: là một mảng 1 chiều 5 phần tử
+void OLED_DrawGlyph(uint8_t x, uint8_t y, const uint8_t glyph[5]);
+OLED_DrawGlyph(0, 0, font5x7[1]);     // vẽ số '1'
+
+// Truyền cả mảng 2 chiều: BẮT BUỘC ghi số cột
+void Matrix_Clear(uint8_t m[][4], size_t rows) {
+    for (size_t r = 0; r < rows; r++)
+        for (size_t c = 0; c < 4; c++)
+            m[r][c] = 0;
+}</code></pre>
+    <div>
+      <ul>
+        <li>Có thể bỏ trống số hàng (<code>[]</code>), compiler tự đếm; nhưng <strong>số cột phải ghi rõ</strong>, vì compiler cần nó để tính vị trí <code>r × số_cột + c</code>.</li>
+        <li><code>font5x7[1]</code> là cả một hàng, dùng được như một mảng 1 chiều.</li>
+        <li>Bảng font đầy đủ chiếm vài trăm byte đến vài KB. Thêm <code>const</code> để nó nằm trong Flash thay vì RAM (học kỹ ở Phần 8).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Có thể vẽ lưới 5x7 lên bảng và tô các bit của 0x7F để sinh viên thấy cột giữa của số '1'.</div>
+</section>
+
+<!-- ============ 5. STRUCT UNION ============ -->
+
+<section class="slide part" data-sec="Struct & union" data-min="10">
+  <div class="pno">05</div>
+  <h1>Struct, union, bitfield &amp; enum</h1>
+  <p class="lead">Những kiểu dữ liệu tự định nghĩa giúp mô tả cả một ngoại vi, một gói tin hay một trạng thái bằng code dễ đọc.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu sự khác nhau giữa struct và union trong bộ nhớ</li><li>Biết padding, alignment và khi nào cần packed</li><li>Đọc được cách CMSIS ánh xạ thanh ghi bằng struct</li></ul></div>
+  <div class="meta">⏱ 10 phút</div>
+  <div class="notes">Struct đặt sớm để sinh viên làm quen cách gom dữ liệu. Ví dụ ánh xạ thanh ghi có dùng con trỏ và volatile: chỉ cần hiểu ý tưởng, chi tiết sẽ học ở Phần 7 và 8.</div>
+</section>
+
+<section class="slide" data-sec="Struct & union" data-min="10">
+  <div class="ref"><b>DEF</b> Phần 5 · Định nghĩa</div>
+  <h2>Kiểu dữ liệu tự định nghĩa</h2>
+  <dl class="defs"><div class="term"><dt>struct</dt><dd>Gom nhiều thành viên (có thể khác kiểu) thành một khối, đặt <strong>lần lượt</strong> trong bộ nhớ. Kích thước ≥ tổng các thành viên.</dd></div><div class="term"><dt>union</dt><dd>Mọi thành viên <strong>dùng chung</strong> một vùng nhớ, bắt đầu cùng địa chỉ. Kích thước = thành viên lớn nhất.</dd></div><div class="term"><dt>Alignment &amp; padding</dt><dd>Kiểu n byte thường phải nằm ở địa chỉ chia hết cho n. Compiler tự chèn byte đệm (padding) để đảm bảo điều này.</dd></div><div class="term"><dt>bitfield · enum · typedef</dt><dd>bitfield: thành viên chiếm số bit chỉ định. enum: tập hằng số nguyên có tên. typedef: đặt tên mới cho một kiểu.</dd></div></dl>
+  <div class="cols" style="margin-top:1em">
+<div><p class="dim">struct { uint8_t a; uint32_t b; } → 8 byte</p>
+<div class="mem"><span class="u8">a</span><span class="pd">pad</span><span class="pd">pad</span><span class="pd">pad</span><span class="u32">b</span><span class="u32">b</span><span class="u32">b</span><span class="u32">b</span></div></div>
+<div><p class="dim">union { uint8_t a; uint32_t b; } → 4 byte</p>
+<div class="mem"><span class="u32">a/b</span><span class="u32">b</span><span class="u32">b</span><span class="u32">b</span></div></div></div>
+  <div class="notes">Chỉ vào hình: các ô gạch chéo là padding, tốn bộ nhớ mà không chứa dữ liệu.</div>
+</section>
+
+<section class="slide" data-sec="Struct & union" data-min="10">
+  <div class="ref"><b>U3</b> Phần 5 · Ví dụ 1 · Struct ánh xạ thanh ghi</div>
+  <h2>Cách CMSIS mô tả cả một ngoại vi bằng struct</h2>
+  <p class="dim">Ví dụ này dùng con trỏ và <code>volatile</code> (Phần 7, 8). Tạm hiểu: <code>GPIOC</code> là địa chỉ bắt đầu của một khối thanh ghi, còn <code>-&gt;</code> chọn từng thanh ghi trong khối đó.</p>
+  <div class="cols w">
+<pre><code class="c">typedef struct {
+    volatile uint32_t CRL;   // offset 0x00
+    volatile uint32_t CRH;   // offset 0x04
+    volatile uint32_t IDR;   // offset 0x08
+    volatile uint32_t ODR;   // offset 0x0C
+    volatile uint32_t BSRR;  // offset 0x10
+    volatile uint32_t BRR;   // offset 0x14
+    volatile uint32_t LCKR;  // offset 0x18
+} GPIO_TypeDef;
+
+#define GPIOA ((GPIO_TypeDef *)0x40010800UL)
+#define GPIOC ((GPIO_TypeDef *)0x40011000UL)
+
+GPIOC->BSRR = (1UL << 13);       // set PC13 (atomic)
+GPIOC->BSRR = (1UL << (13+16));  // reset PC13</code></pre>
+    <div>
+      <ul>
+        <li>Thứ tự thành viên = thứ tự offset trong datasheet.</li>
+        <li>Một kiểu dùng cho mọi cổng GPIOA, B, C… chỉ khác địa chỉ gốc.</li>
+        <li><code>BSRR</code> cho phép set/reset bit <strong>không cần read-modify-write</strong>, an toàn khi có ngắt.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Khi đến Phần 7 (slide "Bật LED bằng đúng một con trỏ"), quay lại so sánh: địa chỉ 0x4001100C chính là GPIOC-&gt;ODR (0x40011000 + 0x0C).</div>
+</section>
+
+<section class="slide" data-sec="Struct & union" data-min="10">
+  <div class="ref"><b>U3</b> Phần 5 · Ví dụ 2 · Padding &amp; alignment</div>
+  <h2>sizeof(struct) không bằng tổng các thành viên</h2>
+  <div class="cols">
+<pre><code class="c">typedef struct {
+    uint8_t  type;    // 1 byte + 3 byte padding
+    uint32_t value;   // 4 byte
+    uint8_t  flag;    // 1 byte + 3 byte padding
+} Bad_t;              // sizeof = 12
+
+typedef struct {
+    uint32_t value;   // 4
+    uint8_t  type;    // 1
+    uint8_t  flag;    // 1 + 2 padding
+} Good_t;             // sizeof = 8
+
+// Khung truyền qua UART/BLE: không được có padding
+typedef struct __attribute__((packed)) {
+    uint8_t  cmd;
+    uint16_t len;
+    uint32_t crc;
+} Frame_t;            // sizeof = 7</code></pre>
+    <div>
+      <ul>
+        <li>CPU 32 bit đọc nhanh nhất khi <code>uint32_t</code> nằm ở địa chỉ chia hết cho 4.</li>
+        <li>Sắp xếp thành viên từ <strong>lớn đến nhỏ</strong> để giảm padding.</li>
+        <li><code>packed</code> dùng cho dữ liệu giao thức, nhưng truy cập chậm hơn và có thể lỗi trên Cortex-M0.</li>
+        <li>Gửi struct qua mạng còn phải lưu ý <strong>endianness</strong>: ARM là little-endian, nhiều giao thức dùng big-endian.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Bài tập nhanh: tính sizeof cho struct { char a; double b; char c; } trên ARM. Đáp án: 24.</div>
+</section>
+
+<section class="slide" data-sec="Struct & union" data-min="10">
+  <div class="ref"><b>U3</b> Phần 5 · Ví dụ 3 · Union &amp; bitfield</div>
+  <h2>Nhìn cùng một vùng nhớ theo nhiều cách</h2>
+  <div class="cols">
+<pre><code class="c">// Tách float thành 4 byte để gửi
+typedef union {
+    float   f;
+    uint8_t b[4];
+} FloatBytes_t;
+
+FloatBytes_t t = { .f = 25.6f };
+UART_Send(t.b, 4);
+
+// Bitfield: đặt tên cho từng bit
+typedef union {
+    uint8_t raw;
+    struct {
+        uint8_t ready   : 1;
+        uint8_t error   : 1;
+        uint8_t mode    : 2;
+        uint8_t         : 4;  // dự phòng
+    } bits;
+} Status_t;
+
+Status_t s = { .raw = 0x0D };   // 0x0D = 0b0000_1101
+// → ready = 1 (bit 0), error = 0 (bit 1), mode = 0b11 = 3 (bit 2–3)
+if (s.bits.ready && s.bits.mode == 3) { }   // điều kiện đúng</code></pre>
+    <div>
+      <ul>
+        <li>Union: mọi thành viên dùng chung bộ nhớ, <code>sizeof</code> bằng thành viên lớn nhất.</li>
+        <li>Bitfield rất dễ đọc khi parse cờ trạng thái từ cảm biến.</li>
+      </ul>
+      <div class="note-box">Thứ tự bit trong bitfield do <strong>trình biên dịch quyết định</strong>, không phải chuẩn C. Không dùng bitfield để map thanh ghi phần cứng hay khung giao thức nếu cần chạy trên nhiều compiler; khi đó dùng mask và shift.</div>
+    </div>
+  </div>
+  <div class="notes">Ví dụ thực tế: đọc thanh ghi STATUS của cảm biến BME280, MPU6050.</div>
+</section>
+
+<section class="slide" data-sec="Struct & union" data-min="10">
+  <div class="ref"><b>U3</b> Phần 5 · Ví dụ 4 · enum &amp; typedef</div>
+  <h2>Thay "số ma thuật" bằng tên có nghĩa</h2>
+  <div class="cols">
+<pre><code class="c">typedef enum {
+    STATUS_OK = 0,
+    STATUS_ERROR,
+    STATUS_BUSY,
+    STATUS_TIMEOUT
+} Status_e;
+
+typedef struct {
+    uint8_t  addr;
+    uint32_t timeout_ms;
+} I2C_Config_t;
+
+Status_e I2C_Read(const I2C_Config_t *cfg,
+                  uint8_t reg, uint8_t *out);
+
+if (I2C_Read(&cfg, 0xD0, &id) != STATUS_OK) {
+    Error_Handler();
+}</code></pre>
+    <div>
+      <ul>
+        <li>Mọi hàm driver nên trả về mã trạng thái thay vì im lặng thất bại.</li>
+        <li>Truyền struct lớn bằng <strong>con trỏ const</strong> để tránh sao chép lên stack.</li>
+        <li>Đây chính là phong cách của STM32 HAL (<code>HAL_StatusTypeDef</code>) và ESP-IDF (<code>esp_err_t</code>).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Gợi ý quy ước đặt tên: _t cho typedef struct, _e cho enum, Module_Function() cho hàm public.</div>
+</section>
+
+<!-- ============ 6. BIT MANIPULATION ============ -->
+
+<section class="slide part" data-sec="Toán tử bit" data-min="15">
+  <div class="pno">06</div>
+  <h1>Toán tử bit &amp; thanh ghi</h1>
+  <p class="lead">Điều khiển phần cứng trên MCU thực chất là bật, tắt và đọc từng bit trong các thanh ghi.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu thanh ghi, bit, mask và trường bit là gì</li><li>Dùng thành thạo 6 toán tử bit</li><li>Viết được lệnh set, clear, toggle, check và ghi trường nhiều bit</li></ul></div>
+  <div class="meta">⏱ 15 phút</div>
+  <div class="notes">Đây là phần quan trọng nhất của buổi. Dành đủ 15 phút.</div>
+</section>
+
+<section class="slide" data-sec="Toán tử bit" data-min="15">
+  <div class="ref"><b>DEF</b> Phần 6 · Định nghĩa</div>
+  <h2>Thanh ghi, bit và mask</h2>
+  <dl class="defs"><div class="term"><dt>Thanh ghi ngoại vi <small>register</small></dt><dd>Một ô nhớ (thường 32 bit) tại địa chỉ cố định. Ghi vào đó là ra lệnh cho phần cứng, đọc ra là xem trạng thái phần cứng.</dd></div><div class="term"><dt>Bit &amp; vị trí bit</dt><dd>Bit 0 là bit thấp nhất (LSB), bit 31 là cao nhất (MSB). Mỗi bit hoặc nhóm bit có ý nghĩa riêng được mô tả trong Reference Manual.</dd></div><div class="term"><dt>Mặt nạ <small>mask</small></dt><dd>Một giá trị có các bit 1 ở đúng vị trí cần thao tác. Dùng với <code>&amp;</code>, <code>|</code>, <code>^</code> để chọn ra những bit đó mà không đụng các bit khác.</dd></div><div class="term"><dt>Trường bit <small>bit field</small></dt><dd>Nhóm nhiều bit liền nhau mang một giá trị, ví dụ 2 bit MODE chọn 4 chế độ của một chân GPIO.</dd></div></dl>
+  <p style="margin-top:1em">Thanh ghi 8 bit, trường MODE ở bit 4–5:</p>
+<div class="mem"><span>b7</span><span>b6</span><span class="u8">b5</span><span class="u8">b4</span><span>b3</span><span>b2</span><span>b1</span><span>b0</span></div>
+<p class="dim">Mask của MODE = <code>0011 0000</code> = <code>0x30</code> = <code>(0x3 &lt;&lt; 4)</code></p>
+  <div class="notes">Cho sinh viên tìm mask cho trường 3 bit ở vị trí 8–10. Đáp án: 0x7 << 8 = 0x700.</div>
+</section>
+
+<section class="slide" data-sec="Toán tử bit" data-min="15">
+  <div class="ref"><b>Q1</b> Phần 6 · Định nghĩa · Sáu toán tử bit</div>
+  <h2>Sáu toán tử bạn sẽ dùng nhiều hơn cả dấu +</h2>
+  <div class="cols">
+    <div class="tbl"><table>
+      <tr><th>Toán tử</th><th>Ý nghĩa</th><th>Ví dụ (8 bit)</th></tr>
+      <tr><td><code>&amp;</code></td><td>AND</td><td><code>1100 &amp; 1010 = 1000</code></td></tr>
+      <tr><td><code>|</code></td><td>OR</td><td><code>1100 | 1010 = 1110</code></td></tr>
+      <tr><td><code>^</code></td><td>XOR</td><td><code>1100 ^ 1010 = 0110</code></td></tr>
+      <tr><td><code>~</code></td><td>NOT</td><td><code>~0000_1111 = 1111_0000</code></td></tr>
+      <tr><td><code>&lt;&lt;</code></td><td>Dịch trái</td><td><code>1 &lt;&lt; 3 = 0000_1000</code></td></tr>
+      <tr><td><code>&gt;&gt;</code></td><td>Dịch phải</td><td><code>0x80 &gt;&gt; 7 = 1</code></td></tr>
+    </table></div>
+    <div>
+      <h3>Vì sao quan trọng?</h3>
+      <p>Hãy hình dung mỗi thanh ghi giống như một dãy 32 công tắc điện xếp thành hàng. Mỗi công tắc là một bit, chỉ có hai trạng thái: bật (1) hoặc tắt (0).</p>
+      <p>Nhà sản xuất chip quy định công tắc nào làm việc gì. Chẳng hạn, gạt công tắc số 13 lên thì đèn LED sáng; hai công tắc khác đi cùng nhau để chọn một chân là đầu vào hay đầu ra.</p>
+      <p>Khi lập trình, ta thường chỉ muốn gạt <strong>đúng một công tắc</strong> và giữ nguyên tất cả các công tắc còn lại. Toán tử bit chính là công cụ để làm việc đó.</p>
+    </div>
+  </div>
+  <div class="notes">Đừng nhầm &amp; với &amp;&amp;, | với ||. Toán tử logic trả về 0/1, toán tử bit thao tác trên từng bit.</div>
+</section>
+
+<section class="slide" data-sec="Toán tử bit" data-min="15">
+  <div class="ref"><b>Q1</b> Phần 6 · Ví dụ 1 · Set, clear, toggle, check</div>
+  <h2>Set, clear, toggle, check</h2>
+  <div class="cols w">
+<pre><code class="c">#define BIT(n)   (1UL << (n))
+
+REG |=  BIT(5);        // SET bit 5
+REG &= ~BIT(5);        // CLEAR bit 5
+REG ^=  BIT(5);        // TOGGLE bit 5
+if (REG & BIT(5)) {}   // CHECK bit 5
+
+// Ghi trường nhiều bit (bit 4..5 = MODE)
+#define MODE_POS   4
+#define MODE_MSK   (0x3UL << MODE_POS)  // = 0b0011_0000 (0x30)
+
+REG = (REG & ~MODE_MSK)          // xoá trường cũ
+    | ((2UL << MODE_POS) & MODE_MSK); // ghi giá trị 2
+
+// Đọc trường
+uint32_t mode = (REG & MODE_MSK) >> MODE_POS;</code></pre>
+    <div>
+      <h3><code>1UL</code> là gì?</h3>
+      <p>Là số 1 kèm hậu tố chỉ kiểu: <strong>U</strong> = unsigned (không dấu), <strong>L</strong> = long. Vậy <code>1UL</code> là số 1 kiểu 32 bit không dấu.</p>
+      <p>Viết <code>1</code> trơn thì C hiểu là <code>int</code> có dấu, dễ gây lỗi khi dịch bit:</p>
+      <ul>
+        <li>ARM: <code>1 &lt;&lt; 31</code> đẩy bit vào đúng bit dấu, là <em>undefined behavior</em>.</li>
+        <li>AVR (<code>int</code> 16 bit): <code>1 &lt;&lt; 20</code> vượt quá 16 bit, kết quả sai.</li>
+      </ul>
+      <p class="dim">Hậu tố khác: <code>U</code> unsigned int · <code>ULL</code> 64 bit · <code>3.3f</code> float (không có <code>f</code> là double).</p>
+      <ul>
+        <li>Mẫu <strong>read-modify-write</strong>: đọc → xoá trường → OR giá trị mới → ghi.</li>
+        <li>CMSIS đặt tên theo đúng quy ước <code>_Pos</code> và <code>_Msk</code> này.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Cho sinh viên tự viết macro SET_BIT/CLEAR_BIT trên giấy trước khi chiếu. Về 1UL: CMSIS cũng viết (0x1UL << 13U) ở mọi chỗ cho thống nhất, kể cả với bit nhỏ. Giải thích vì sao read-modify-write có thể bị race condition nếu ISR cũng ghi vào cùng thanh ghi (sẽ quay lại ở phần ngắt).</div>
+</section>
+
+<section class="slide" data-sec="Toán tử bit" data-min="15">
+  <div class="ref"><b>Q1</b> Phần 6 · Ví dụ 2 · Thực hành tương tác</div>
+  <h2>Thử trên một thanh ghi 8 bit</h2>
+  <p class="dim">Bấm vào từng bit, hoặc chọn thao tác và vị trí bit rồi nhấn "Thực hiện".</p>
+  <div class="reg" id="reg" role="group" aria-label="Thanh ghi 8 bit"></div>
+  <div class="reg-out" id="regOut"></div>
+  <div class="ops">
+    <select id="op" aria-label="Thao tác">
+      <option value="set">REG |= (1 &lt;&lt; n)</option>
+      <option value="clr">REG &amp;= ~(1 &lt;&lt; n)</option>
+      <option value="tgl">REG ^= (1 &lt;&lt; n)</option>
+      <option value="shl">REG &lt;&lt;= n</option>
+      <option value="shr">REG &gt;&gt;= n</option>
+    </select>
+    <select id="opn" aria-label="Giá trị n"></select>
+    <button id="doOp">Thực hiện</button>
+    <button id="clrReg">Xoá về 0</button>
+  </div>
+  <div class="reg-out dim" id="regLog" style="margin-top:.8em"></div>
+  <div class="notes">Gọi 2–3 sinh viên lên: "REG đang là 0x5A, sau khi REG &amp;= ~(1&lt;&lt;3) là bao nhiêu?" rồi kiểm tra bằng demo.</div>
+</section>
+
+<!-- ============ 7. POINTERS & MEMORY ============ -->
+
+<section class="slide part" data-sec="Con trỏ & bộ nhớ" data-min="15">
+  <div class="pno">07</div>
+  <h1>Con trỏ &amp; bản đồ bộ nhớ</h1>
+  <p class="lead">Con trỏ là chiếc chìa khoá để C chạm vào phần cứng. Hiểu bộ nhớ được chia ra sao giúp bạn tránh được những lỗi treo chip.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu địa chỉ, con trỏ và phép giải tham chiếu</li><li>Biết cách truy cập thanh ghi bằng địa chỉ (memory-mapped I/O)</li><li>Biết mỗi loại biến được đặt ở vùng nhớ nào</li></ul></div>
+  <div class="meta">⏱ 15 phút</div>
+  <div class="notes">Vẽ một dãy ô nhớ có địa chỉ lên bảng trước khi vào định nghĩa.</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ & bộ nhớ" data-min="15">
+  <div class="ref"><b>DEF</b> Phần 7 · Định nghĩa</div>
+  <h2>Địa chỉ, con trỏ và các vùng nhớ</h2>
+  <dl class="defs"><div class="term"><dt>Địa chỉ <small>address</small></dt><dd>Số thứ tự của một byte trong không gian nhớ. Trên Cortex-M, RAM bắt đầu ở <code>0x20000000</code>, Flash ở <code>0x08000000</code>.</dd></div><div class="term"><dt>Con trỏ <small>pointer</small></dt><dd>Biến chứa địa chỉ của một đối tượng khác. <code>&amp;x</code> lấy địa chỉ của x, <code>*p</code> truy cập giá trị tại địa chỉ p (giải tham chiếu).</dd></div><div class="term"><dt>Memory-mapped I/O</dt><dd>Thanh ghi ngoại vi được gán vào các địa chỉ trong cùng không gian nhớ, nên CPU điều khiển phần cứng bằng lệnh đọc/ghi bộ nhớ thông thường.</dd></div><div class="term"><dt>Các vùng nhớ</dt><dd><code>.text</code> code, <code>.rodata</code> hằng (Flash) · <code>.data</code> biến toàn cục có giá trị đầu, <code>.bss</code> biến toàn cục bằng 0, <strong>stack</strong> biến cục bộ, <strong>heap</strong> cấp phát động (RAM).</dd></div></dl>
+  <div class="flow"><span class="s">x = 42</span><span class="a">nằm tại</span><span class="s">0x20000010</span><span class="a">←</span><span class="s hl">p = 0x20000010</span><span class="a">*p</span><span class="s">42</span></div>
+  <div class="notes">Nhấn mạnh: con trỏ cũng là một biến, cũng có địa chỉ riêng.</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ & bộ nhớ" data-min="15">
+  <div class="ref"><b>U2</b> Phần 7 · Ví dụ 1 · Con trỏ và mảng</div>
+  <h2>Con trỏ là một biến chứa địa chỉ</h2>
+  <div class="cols">
+<pre><code class="c">uint8_t  x   = 42;
+uint8_t *p   = &x;    // p giữ địa chỉ của x
+*p = 100;             // x bây giờ = 100
+
+uint8_t buf[4] = {1, 2, 3, 4};
+uint8_t *q = buf;     // = &buf[0]
+q++;                  // trỏ tới buf[1]
+// *(q + 2) == buf[3] == 4
+
+uint32_t *w = (uint32_t *)buf;
+w++;                  // nhảy 4 byte, không phải 1!
+
+// Truyền tham chiếu để hàm trả nhiều giá trị
+bool Sensor_Read(int16_t *temp, uint16_t *hum);</code></pre>
+    <div>
+      <ul>
+        <li><code>&amp;</code> lấy địa chỉ, <code>*</code> truy cập giá trị tại địa chỉ.</li>
+        <li>Cộng con trỏ nhảy theo <strong>kích thước kiểu</strong> nó trỏ tới.</li>
+        <li>Tên mảng tự chuyển thành con trỏ khi truyền vào hàm, nên luôn truyền kèm độ dài.</li>
+        <li>Con trỏ <code>NULL</code> hoặc chưa khởi tạo trên MCU thường gây <strong>HardFault</strong>, không có thông báo lỗi.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Vẽ hộp nhớ trên bảng: địa chỉ 0x20000000 chứa x, 0x20000004 chứa p. Ép kiểu uint8_t* sang uint32_t* có thể gây lỗi unaligned access trên Cortex-M0.</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ &amp; bộ nhớ" data-min="15">
+  <div class="ref"><b>U2</b> Phần 7 · Ví dụ 2 · const và con trỏ</div>
+  <h2>Năm khai báo này khác nhau thế nào?</h2>
+  <div class="cols">
+<pre><code class="c">const int a;
+int const a;
+const int *a;
+int * const a;
+int const * const a;</code></pre>
+    <div>
+      <p class="dim"><code>const</code> nghĩa là "chỉ đọc", không được sửa. Từ khoá này sẽ được nói kỹ ở Phần 8.</p>
+      <h3>Câu hỏi cho lớp</h3>
+      <ul>
+        <li>Với mỗi dòng: <code>a</code> là gì?</li>
+        <li>Có được gán lại <code>a</code> không?</li>
+        <li>Nếu <code>a</code> là con trỏ, có được sửa giá trị mà nó trỏ tới (<code>*a</code>) không?</li>
+        <li>Hai dòng đầu có khác nhau không?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Đây là câu hỏi phỏng vấn kinh điển cho vị trí embedded. Cho sinh viên viết đáp án ra giấy trước khi chuyển slide.</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ &amp; bộ nhớ" data-min="15">
+  <div class="ref"><b>U2</b> Phần 7 · Ví dụ 2 · Giải thích</div>
+  <h2>Mẹo: đọc khai báo từ phải sang trái</h2>
+  <div class="tbl"><table>
+    <tr><th>Khai báo</th><th>Ý nghĩa</th><th>Sửa <code>a</code>?</th><th>Sửa <code>*a</code>?</th></tr>
+    <tr><td><code>const int a;</code></td><td rowspan="2">a là một số nguyên hằng. Hai cách viết này <strong>giống hệt nhau</strong>.</td><td rowspan="2">✗</td><td rowspan="2">–</td></tr>
+    <tr><td><code>int const a;</code></td></tr>
+    <tr><td><code>const int *a;</code></td><td>a là con trỏ tới một số nguyên hằng: đổi được chỗ trỏ, không sửa được giá trị.</td><td>✓</td><td>✗</td></tr>
+    <tr><td><code>int * const a;</code></td><td>a là con trỏ hằng tới số nguyên thường: luôn trỏ một chỗ, nhưng sửa được giá trị ở đó.</td><td>✗</td><td>✓</td></tr>
+    <tr><td><code>int const * const a;</code></td><td>a là con trỏ hằng tới số nguyên hằng: không đổi được gì cả.</td><td>✗</td><td>✗</td></tr>
+  </table></div>
+  <div class="cols" style="margin-top:1em">
+    <ul>
+      <li><code>const</code> đứng ngay bên trái <code>*</code> thì khoá <strong>dữ liệu</strong>; đứng bên phải <code>*</code> thì khoá <strong>con trỏ</strong>.</li>
+      <li>Biến <code>const</code> phải được gán giá trị ngay khi khai báo, vì sau đó không gán được nữa.</li>
+    </ul>
+    <ul>
+      <li>Dùng trong embedded: <code>void UART_Send(const uint8_t *data, size_t len);</code> hứa không sửa buffer.</li>
+      <li><code>uint8_t * const p = buf;</code> giữ con trỏ luôn trỏ vào cùng một buffer.</li>
+    </ul>
+  </div>
+  <div class="notes">Đọc mẫu dòng 4 từ phải sang trái: "a là một const pointer tới int". Lưu ý cách viết "int const * a const;" hay thấy trên mạng là SAI cú pháp; đúng phải là "int const * const a;".</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ & bộ nhớ" data-min="15">
+  <div class="ref"><b>U2</b> Phần 7 · Ví dụ 3 · Thanh ghi là một địa chỉ</div>
+  <h2>Bật LED bằng đúng một con trỏ</h2>
+  <div class="cols w">
+<pre><code class="c">// STM32F103: LED trên PC13 (Blue Pill)
+#define RCC_APB2ENR  (*(volatile uint32_t *)0x40021018UL)
+#define GPIOC_CRH    (*(volatile uint32_t *)0x40011004UL)
+#define GPIOC_ODR    (*(volatile uint32_t *)0x4001100CUL)
+
+int main(void)
+{
+    RCC_APB2ENR |= (1UL << 4);           // bật clock GPIOC
+
+    GPIOC_CRH &= ~(0xFUL << 20);         // PC13: xoá cấu hình
+    GPIOC_CRH |=  (0x2UL << 20);         // output push-pull 2 MHz
+
+    while (1) {
+        GPIOC_ODR ^= (1UL << 13);        // đảo LED
+        for (volatile uint32_t i = 0; i < 500000; i++);
+    }
+}</code></pre>
+    <div>
+      <h3>Đọc từ phải sang trái</h3>
+      <ul>
+        <li><code>0x4001100C</code> – một số nguyên (lấy từ Reference Manual).</li>
+        <li><code>(volatile uint32_t *)</code> – coi nó là địa chỉ của một ô 32 bit.</li>
+        <li><code>*( … )</code> – truy cập ô nhớ đó.</li>
+      </ul>
+      <p>Mọi thư viện HAL rốt cuộc đều làm đúng việc này.</p>
+    </div>
+  </div>
+  <div class="notes">Mở Reference Manual RM0008, mục memory map và GPIO register để sinh viên thấy nguồn gốc các con số. Đây là "aha moment" của buổi học.</div>
+</section>
+
+<section class="slide" data-sec="Con trỏ & bộ nhớ" data-min="15">
+  <div class="ref"><b>U2</b> Phần 7 · Ví dụ 4 · Biến nằm ở vùng nhớ nào</div>
+  <h2>Biến của bạn nằm ở đâu?</h2>
+  <div class="cols">
+    <div class="memwrap" aria-label="Bản đồ bộ nhớ">
+      <div class="memlabel ram-l"><b>RAM</b> · từ 0x2000_0000 · mất dữ liệu khi tắt nguồn</div>
+      <div class="memmap">
+        <div class="ram"><span>Stack ↓</span><span>biến cục bộ</span></div>
+        <div class="gap">vùng trống</div>
+        <div class="ram"><span>Heap ↑</span><span>malloc</span></div>
+        <div class="ram"><span>.bss</span><span>global = 0</span></div>
+        <div class="ram"><span>.data</span><span>global có giá trị</span></div>
+      </div>
+      <div class="memcopy">↑ chép sang RAM khi khởi động</div>
+      <div class="memmap">
+        <div class="flash"><span>.data (bản gốc)</span><span>giá trị ban đầu</span></div>
+        <div class="flash"><span>.rodata</span><span>const</span></div>
+        <div class="flash"><span>.text</span><span>code</span></div>
+      </div>
+      <div class="memlabel flash-l"><b>FLASH</b> · từ 0x0800_0000 · giữ dữ liệu khi tắt nguồn</div>
+    </div>
+<pre><code class="c">uint32_t counter;            // .bss  (RAM)
+uint32_t baud = 115200;      // .data (Flash → RAM)
+const uint8_t lut[256] = {}; // .rodata (Flash)
+
+void Task(void) {
+    uint8_t frame[64];       // stack
+    static uint8_t n;        // .bss, giữ giá trị
+}</code></pre>
+  </div>
+  <div class="note-box">Tránh <code>malloc/free</code> trong firmware chạy lâu dài: heap bị phân mảnh, sau vài ngày cấp phát thất bại. Ưu tiên cấp phát tĩnh. Mảng cục bộ lớn có thể gây <strong>tràn stack</strong>, hãy xem file <code>.map</code> sau khi build.</div>
+  <div class="notes">Chạy arm-none-eabi-size firmware.elf để xem text/data/bss. Lưu ý .data chiếm cả Flash (giá trị đầu) lẫn RAM.</div>
+</section>
+
+<!-- ============ 8. KEYWORDS ============ -->
+
+<section class="slide part" data-sec="Từ khoá" data-min="15">
+  <div class="pno">08</div>
+  <h1>volatile, const, static, extern</h1>
+  <p class="lead">Bốn từ khoá nhỏ nhưng quyết định code có chạy đúng khi bật tối ưu, có tốn RAM hay không, và module có gọn gàng hay không.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu tác dụng của từng từ khoá</li><li>Biết khi nào bắt buộc phải dùng volatile</li><li>Dùng static và extern để chia chương trình thành module</li></ul></div>
+  <div class="meta">⏱ 15 phút</div>
+  <div class="notes">Hỏi trước lớp: ai đã từng gặp lỗi 'debug chạy, release không chạy'?</div>
+</section>
+
+<section class="slide" data-sec="Từ khoá" data-min="15">
+  <div class="ref"><b>DEF</b> Phần 8 · Định nghĩa</div>
+  <h2>Bốn từ khoá và ý nghĩa của chúng</h2>
+  <dl class="defs"><div class="term"><dt>volatile <small>type qualifier</small></dt><dd>Báo cho compiler giá trị có thể thay đổi ngoài luồng code hiện tại (phần cứng, ngắt, task khác). Compiler phải đọc/ghi bộ nhớ thật mỗi lần truy cập, không được tối ưu bỏ.</dd></div><div class="term"><dt>const <small>type qualifier</small></dt><dd>Đối tượng chỉ đọc, chương trình không được sửa. Với biến toàn cục trên MCU, thường được đặt trong Flash.</dd></div><div class="term"><dt>static <small>storage class</small></dt><dd>Với biến/hàm toàn cục: chỉ thấy trong file .c đó. Với biến cục bộ: tồn tại suốt chương trình và giữ giá trị giữa các lần gọi hàm.</dd></div><div class="term"><dt>extern <small>storage class</small></dt><dd>Khai báo rằng biến được định nghĩa ở file khác. Không cấp phát bộ nhớ, chỉ cho phép dùng tên.</dd></div></dl>
+  <div class="notes">Phân biệt 'khai báo' (declaration) và 'định nghĩa' (definition).</div>
+</section>
+
+<section class="slide" data-sec="Từ khoá" data-min="15">
+  <div class="ref"><b>K1</b> Phần 8 · Ví dụ 1 · volatile</div>
+  <h2><code>volatile</code>: "đừng tối ưu, giá trị này có thể tự thay đổi"</h2>
+  <div class="cols">
+    <div class="bad">
+      <h3>Không có volatile</h3>
+<pre><code class="c">uint8_t rx_done = 0;
+
+void USART1_IRQHandler(void) {
+    rx_done = 1;
+}
+
+int main(void) {
+    while (!rx_done) { }  // -O2: treo vĩnh viễn
+}</code></pre>
+      <p class="dim">Trình biên dịch thấy <code>main</code> không sửa <code>rx_done</code>, nên đọc một lần rồi lặp mãi.</p>
+    </div>
+    <div class="good">
+      <h3>Có volatile</h3>
+<pre><code class="c">volatile uint8_t rx_done = 0;
+
+void USART1_IRQHandler(void) {
+    rx_done = 1;
+}
+
+int main(void) {
+    while (!rx_done) { }  // đọc lại RAM mỗi vòng
+}</code></pre>
+      <p class="dim">Dùng cho: thanh ghi phần cứng, biến dùng chung với ISR, biến dùng chung giữa các task RTOS.</p>
+    </div>
+  </div>
+  <div class="notes">Lỗi kinh điển: "debug (-O0) chạy đúng, release (-O2) treo". volatile KHÔNG đảm bảo atomic, chỉ đảm bảo không bị cache trong thanh ghi CPU.</div>
+</section>
+
+<section class="slide" data-sec="Từ khoá" data-min="15">
+  <div class="ref"><b>K1</b> Phần 8 · Ví dụ 2 · const</div>
+  <h2><code>const</code>: bảo vệ dữ liệu và tiết kiệm RAM</h2>
+  <div class="cols">
+<pre><code class="c">// Bảng tra đặt trong Flash, không tốn RAM
+const uint16_t sine_lut[256] = { /* ... */ };
+
+// Hàm hứa không sửa buffer
+void UART_Send(const uint8_t *data, size_t len);
+
+// Nhắc lại Phần 7: đọc từ phải sang trái
+const uint8_t *p1;        // dữ liệu không đổi
+uint8_t * const p2 = buf; // con trỏ không đổi
+const uint8_t * const p3 = buf; // cả hai
+
+// Thanh ghi chỉ đọc
+#define GPIOA_IDR (*(const volatile uint32_t *)0x40010808UL)</code></pre>
+    <div>
+      <ul>
+        <li>Trên MCU, biến toàn cục <code>const</code> thường nằm ở Flash: một bảng 4 KB không chiếm 4 KB RAM quý giá.</li>
+        <li><code>const volatile</code> không mâu thuẫn: phần mềm không được ghi, nhưng phần cứng có thể đổi.</li>
+        <li>Đánh dấu <code>const</code> cho tham số con trỏ là "tài liệu sống" cho người đọc API.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Hỏi lớp: GPIO input data register (IDR) nên khai báo thế nào? → const volatile.</div>
+</section>
+
+<section class="slide" data-sec="Từ khoá" data-min="15">
+  <div class="ref"><b>K1</b> Phần 8 · Ví dụ 3 · static &amp; extern</div>
+  <h2><code>static</code> và <code>extern</code>: kiểm soát phạm vi</h2>
+  <div class="cols">
+<pre><code class="c">/* ---- uart.c ---- */
+static uint8_t rx_buf[128];   // chỉ uart.c thấy
+static void parse(void) { }   // hàm private
+
+uint32_t uart_err_count = 0;  // định nghĩa
+
+uint16_t Get_Id(void) {
+    static uint16_t id = 0;   // khởi tạo 1 lần
+    return ++id;              // giữ giá trị giữa các lần gọi
+}
+
+/* ---- uart.h ---- */
+extern uint32_t uart_err_count; // khai báo
+void UART_Init(uint32_t baud);</code></pre>
+    <div class="tbl"><table>
+      <tr><th>Vị trí</th><th>static nghĩa là</th></tr>
+      <tr><td>Biến toàn cục</td><td>Chỉ thấy trong file .c đó</td></tr>
+      <tr><td>Hàm</td><td>Hàm "private" của module</td></tr>
+      <tr><td>Biến cục bộ</td><td>Nằm ở .bss, sống suốt chương trình</td></tr>
+    </table>
+    <p style="margin-top:1em"><code>extern</code> chỉ <strong>khai báo</strong>, không cấp phát. Định nghĩa đúng một lần trong một file .c.</p></div>
+  </div>
+  <div class="notes">Nguyên tắc module hoá: mọi thứ static mặc định, chỉ public những gì cần thiết qua header. Đây là cách viết "hướng đối tượng" trong C.</div>
+</section>
+
+<!-- ============ BREAK ============ -->
+<section class="slide break" data-sec="Giải lao" data-min="5">
+  <div class="ref"><b>TP1</b> Giải lao</div>
+  <h1>5 phút</h1>
+  <p class="dim">Câu hỏi suy nghĩ: biến <code>rx_done</code> có cần <code>volatile</code> nếu nó chỉ được dùng trong <code>main()</code>?</p>
+  <div class="notes">Đáp án: không cần. volatile chỉ cần khi giá trị có thể bị thay đổi ngoài luồng code hiện tại (phần cứng, ISR, task khác).</div>
+</section>
+
+<!-- ============ 9. FUNCTION POINTERS ============ -->
+
+<section class="slide part" data-sec="Function pointer" data-min="10">
+  <div class="pno">09</div>
+  <h1>Con trỏ hàm &amp; máy trạng thái</h1>
+  <p class="lead">Hai công cụ giúp firmware có cấu trúc rõ ràng: tách driver khỏi ứng dụng và tổ chức logic thiết bị theo trạng thái.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Khai báo và gọi hàm qua con trỏ hàm</li><li>Hiểu cơ chế callback trong driver</li><li>Thiết kế một máy trạng thái đơn giản cho thiết bị IoT</li></ul></div>
+  <div class="meta">⏱ 10 phút</div>
+  <div class="notes">Hỏi lớp: bảng vector ngắt chứa gì? (gợi ý: địa chỉ các hàm).</div>
+</section>
+
+<section class="slide" data-sec="Function pointer" data-min="10">
+  <div class="ref"><b>DEF</b> Phần 9 · Định nghĩa</div>
+  <h2>Con trỏ hàm, callback và FSM</h2>
+  <dl class="defs"><div class="term"><dt>Con trỏ hàm <small>function pointer</small></dt><dd>Biến lưu địa chỉ của một hàm. Cú pháp: <code>void (*fp)(uint8_t);</code> — fp trỏ tới hàm nhận <code>uint8_t</code> và không trả về giá trị.</dd></div><div class="term"><dt>Callback</dt><dd>Hàm do lớp ứng dụng cung cấp, được lớp dưới (driver) gọi lại khi có sự kiện, thông qua con trỏ hàm.</dd></div><div class="term"><dt>Máy trạng thái <small>FSM</small></dt><dd>Mô hình gồm một tập <strong>trạng thái</strong>, các <strong>sự kiện</strong> và các <strong>chuyển trạng thái</strong>. Tại mỗi thời điểm hệ thống ở đúng một trạng thái.</dd></div><div class="term"><dt>Bảng con trỏ hàm</dt><dd>Mảng các con trỏ hàm, chỉ số là trạng thái hoặc mã lệnh. Thay cho chuỗi switch-case dài.</dd></div></dl>
+  <div class="flow"><span class="s">INIT</span><span class="a">→</span><span class="s">CONNECT</span><span class="a">→</span><span class="s">MEASURE</span><span class="a">→</span><span class="s">SEND</span><span class="a">→</span><span class="s hl">SLEEP</span><span class="a">↺ CONNECT</span></div>
+  <div class="notes">Vẽ sơ đồ trạng thái dạng vòng tròn, mũi tên lên bảng.</div>
+</section>
+
+<section class="slide" data-sec="Function pointer" data-min="10">
+  <div class="ref"><b>F1</b> Phần 9 · Ví dụ 1 · Callback</div>
+  <h2>Con trỏ hàm: driver gọi lại code ứng dụng</h2>
+  <div class="cols">
+<pre><code class="c">typedef void (*UartRxCb_t)(uint8_t byte);
+
+static UartRxCb_t rx_cb = NULL;
+
+void UART_RegisterCallback(UartRxCb_t cb) {
+    rx_cb = cb;
+}
+
+void USART1_IRQHandler(void) {
+    uint8_t b = USART1->DR;
+    if (rx_cb != NULL) {
+        rx_cb(b);          // gọi hàm của ứng dụng
+    }
+}
+
+/* main.c */
+static void on_byte(uint8_t b) { Parser_Push(b); }
+
+UART_RegisterCallback(on_byte);</code></pre>
+    <div>
+      <ul>
+        <li>Driver UART không cần biết ứng dụng làm gì với dữ liệu: tách lớp phần cứng và logic.</li>
+        <li>Bảng vector ngắt của MCU chính là <strong>một mảng con trỏ hàm</strong>.</li>
+        <li>Luôn kiểm tra <code>NULL</code> trước khi gọi.</li>
+        <li>Đọc khai báo khó: <code>void (*f)(uint8_t)</code> = "f là con trỏ tới hàm nhận uint8_t, trả void". Dùng <code>typedef</code> cho dễ đọc.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Liên hệ: HAL_UART_RxCpltCallback của STM32 là dạng "weak function", một cách khác để làm callback.</div>
+</section>
+
+<section class="slide" data-sec="Function pointer" data-min="10">
+  <div class="ref"><b>F1</b> Phần 9 · Ví dụ 2 · State machine</div>
+  <h2>Máy trạng thái cho một nút cảm biến IoT</h2>
+  <div class="cols w">
+<pre><code class="c">typedef enum { ST_INIT, ST_CONNECT, ST_MEASURE,
+               ST_SEND, ST_SLEEP, ST_COUNT } State_e;
+
+typedef State_e (*StateFn_t)(void);
+
+static State_e st_init(void)    { HW_Init(); return ST_CONNECT; }
+static State_e st_connect(void) { return WiFi_Ok() ? ST_MEASURE
+                                                   : ST_SLEEP; }
+static State_e st_measure(void) { Sensor_Read(); return ST_SEND; }
+static State_e st_send(void)    { MQTT_Publish(); return ST_SLEEP; }
+static State_e st_sleep(void)   { Deep_Sleep(60); return ST_CONNECT; }
+
+static const StateFn_t table[ST_COUNT] = {
+    st_init, st_connect, st_measure, st_send, st_sleep
+};
+
+int main(void) {
+    State_e st = ST_INIT;
+    while (1) {
+        st = table[st]();      // không cần switch-case dài
+    }
+}</code></pre>
+    <div>
+      <ul>
+        <li>Mỗi trạng thái là một hàm nhỏ, dễ test riêng.</li>
+        <li>Bảng <code>const</code> nằm trong Flash.</li>
+        <li>Thêm trạng thái mới = thêm một hàm và một dòng trong bảng.</li>
+        <li>Không có hàm nào chặn lâu (blocking): mỗi bước trả quyền điều khiển về vòng lặp.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Vẽ sơ đồ trạng thái lên bảng trước khi chiếu code. Hỏi: nếu WiFi lỗi 5 lần liên tiếp thì nên thêm trạng thái gì? (ST_ERROR, đếm retry).</div>
+</section>
+
+<!-- ============ 10. INTERRUPTS ============ -->
+
+<section class="slide part" data-sec="Ngắt & ISR" data-min="10">
+  <div class="pno">10</div>
+  <h1>Ngắt &amp; ISR</h1>
+  <p class="lead">Ngắt cho phép MCU phản ứng tức thì với sự kiện mà không phải liên tục hỏi phần cứng. Đi kèm là những lỗi đồng bộ dữ liệu tinh vi.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu cơ chế CPU xử lý một ngắt</li><li>Viết ISR đúng quy tắc</li><li>Bảo vệ dữ liệu dùng chung bằng critical section và ring buffer</li></ul></div>
+  <div class="meta">⏱ 10 phút</div>
+  <div class="notes">So sánh polling (hỏi liên tục) và interrupt bằng ví dụ chờ chuông cửa.</div>
+</section>
+
+<section class="slide" data-sec="Ngắt & ISR" data-min="10">
+  <div class="ref"><b>DEF</b> Phần 10 · Định nghĩa</div>
+  <h2>Ngắt hoạt động như thế nào?</h2>
+  <dl class="defs"><div class="term"><dt>Ngắt <small>interrupt</small></dt><dd>Tín hiệu từ phần cứng (hoặc phần mềm) khiến CPU tạm dừng việc đang làm, lưu ngữ cảnh và chạy một hàm xử lý riêng.</dd></div><div class="term"><dt>ISR <small>Interrupt Service Routine</small></dt><dd>Hàm xử lý ngắt. Không có tham số, không trả về giá trị, được CPU gọi chứ không phải chương trình gọi.</dd></div><div class="term"><dt>Bảng vector &amp; NVIC</dt><dd>Bảng vector chứa địa chỉ các ISR. NVIC (trên Cortex-M) quản lý bật/tắt và độ ưu tiên của từng ngắt.</dd></div><div class="term"><dt>Race condition · Critical section</dt><dd>Lỗi khi main và ISR cùng sửa một dữ liệu và kết quả phụ thuộc thời điểm. Critical section là đoạn code được bảo vệ (tạm tắt ngắt) để thao tác không bị chen ngang.</dd></div></dl>
+  <div class="flow"><span class="s">main() đang chạy</span><span class="a">→</span><span class="s hl">Sự kiện (nút nhấn)</span><span class="a">→</span><span class="s">Lưu thanh ghi CPU</span><span class="a">→</span><span class="s">Tra bảng vector</span><span class="a">→</span><span class="s hl">Chạy ISR</span><span class="a">→</span><span class="s">Khôi phục</span><span class="a">→</span><span class="s">main() chạy tiếp</span></div>
+  <div class="notes">Polling vs Interrupt: polling đơn giản nhưng tốn CPU và có thể lỡ sự kiện; interrupt phản ứng nhanh nhưng phải cẩn thận với dữ liệu dùng chung.</div>
+</section>
+
+<section class="slide" data-sec="Ngắt & ISR" data-min="10">
+  <div class="ref"><b>I1</b> Phần 10 · Ví dụ 1 · Quy tắc viết ISR</div>
+  <h2>ISR phải ngắn, nhanh và không chặn</h2>
+  <div class="cols">
+    <div class="bad">
+      <h3>Đừng làm trong ISR</h3>
+      <ul>
+        <li><code>printf</code>, <code>HAL_Delay</code>, vòng lặp chờ</li>
+        <li><code>malloc</code> / <code>free</code></li>
+        <li>Phép tính <code>float</code> nặng, xử lý chuỗi</li>
+        <li>Gọi hàm không reentrant</li>
+      </ul>
+    </div>
+    <div class="good">
+      <h3>Nên làm</h3>
+      <ul>
+        <li>Xoá cờ ngắt</li>
+        <li>Đọc/ghi dữ liệu vào buffer</li>
+        <li>Đặt cờ <code>volatile</code> báo cho <code>main</code></li>
+        <li>Xử lý nặng để vòng lặp chính làm</li>
+      </ul>
+    </div>
+  </div>
+<pre><code class="c">volatile bool btn_pressed = false;
+
+void EXTI0_IRQHandler(void) {
+    EXTI->PR = (1UL << 0);     // 1. xoá cờ, nếu không ISR sẽ chạy lại mãi
+    btn_pressed = true;        // 2. chỉ đặt cờ
+}
+
+/* main loop */
+if (btn_pressed) { btn_pressed = false; Handle_Button(); }</code></pre>
+  <div class="notes">Lỗi hay gặp nhất của người mới: quên xoá cờ pending → chip "treo" vì ISR chạy lặp liên tục.</div>
+</section>
+
+<section class="slide" data-sec="Ngắt & ISR" data-min="10">
+  <div class="ref"><b>I1</b> Phần 10 · Ví dụ 2 · Dữ liệu dùng chung</div>
+  <h2>Race condition và critical section</h2>
+  <div class="cols">
+<pre><code class="c">volatile uint32_t tick_ms;  // ISR SysTick tăng
+
+// Trên MCU 8/16 bit, đọc 32 bit cần nhiều lệnh
+// → ISR có thể chen giữa, nhận giá trị rác
+uint32_t Get_Tick(void) {
+    uint32_t t;
+    __disable_irq();         // vào critical section
+    t = tick_ms;
+    __enable_irq();          // ra càng sớm càng tốt
+    return t;
+}
+
+// Đúng hơn: giữ nguyên trạng thái ngắt trước đó
+uint32_t primask = __get_PRIMASK();
+__disable_irq();
+shared_counter++;            // read-modify-write
+__set_PRIMASK(primask);</code></pre>
+    <div>
+      <ul>
+        <li><code>volatile</code> đảm bảo đọc từ RAM, nhưng <strong>không đảm bảo atomic</strong>.</li>
+        <li><code>x++</code> là 3 lệnh: đọc, cộng, ghi. ISR chen vào giữa sẽ làm mất cập nhật.</li>
+        <li>Tắt ngắt càng ngắn càng tốt, nếu không sẽ mất byte UART, lỡ timer.</li>
+        <li>Trong RTOS: dùng mutex, queue hoặc <code>taskENTER_CRITICAL()</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Trên Cortex-M3+, đọc/ghi uint32_t căn chỉnh là atomic, nhưng x++ vẫn không. Có thể nhắc đến LDREX/STREX hoặc C11 atomics cho lớp khá.</div>
+</section>
+
+<section class="slide" data-sec="Ngắt & ISR" data-min="10">
+  <div class="ref"><b>I1</b> Phần 10 · Ví dụ 3 · Ring buffer</div>
+  <h2>Ring buffer: cầu nối giữa ISR và main</h2>
+  <div class="cols w">
+<pre><code class="c">#define RB_SIZE 64u                 // phải là lũy thừa của 2
+
+typedef struct {
+    uint8_t buf[RB_SIZE];
+    volatile uint16_t head;         // ISR ghi
+    volatile uint16_t tail;         // main đọc
+} RingBuf_t;
+
+static RingBuf_t uart_rb;
+
+// Gọi trong ISR (producer)
+static inline bool rb_put(RingBuf_t *rb, uint8_t d) {
+    uint16_t next = (rb->head + 1u) & (RB_SIZE - 1u);
+    if (next == rb->tail) return false;   // đầy
+    rb->buf[rb->head] = d;
+    rb->head = next;
+    return true;
+}
+
+// Gọi trong main (consumer)
+static inline bool rb_get(RingBuf_t *rb, uint8_t *d) {
+    if (rb->tail == rb->head) return false; // rỗng
+    *d = rb->buf[rb->tail];
+    rb->tail = (rb->tail + 1u) & (RB_SIZE - 1u);
+    return true;
+}</code></pre>
+    <div>
+      <ul>
+        <li>Một bên ghi <code>head</code>, một bên ghi <code>tail</code>: không cần tắt ngắt (single producer, single consumer).</li>
+        <li>Kích thước lũy thừa 2 → dùng <code>&amp;</code> thay cho <code>%</code>, nhanh hơn nhiều.</li>
+        <li>Hy sinh 1 ô để phân biệt đầy và rỗng.</li>
+        <li>Mẫu này dùng cho UART, log, hàng đợi sự kiện cảm biến…</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Bài tập về nhà gợi ý: hoàn thiện driver UART nhận dữ liệu bằng ngắt + ring buffer, parse lệnh AT kết thúc bằng \r\n.</div>
+</section>
+
+<!-- ============ 11. BUILD, LINKER & STARTUP ============ -->
+
+<section class="slide part" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="pno">11</div>
+  <h1>Từ mã nguồn đến con chip</h1>
+  <p class="lead">Điều gì xảy ra giữa lúc bấm Build và lúc LED đầu tiên nhấp nháy? Phần này nối lại mọi thứ đã học: section, con trỏ, bảng vector ngắt.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Hiểu các bước biên dịch firmware</li><li>Biết linker đặt code và biến vào Flash, RAM như thế nào</li><li>Hiểu chip khởi động ra sao từ lúc reset đến <code>main()</code></li></ul></div>
+  <div class="meta">⏱ 10 phút</div>
+  <div class="notes">Phần này mang tính tổng hợp. Không yêu cầu sinh viên viết được linker script, chỉ cần đọc hiểu và biết tìm thông tin khi gặp lỗi build.</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>DEF</b> Phần 11 · Định nghĩa · Quá trình build</div>
+  <h2>Bốn bước biến file .c thành firmware</h2>
+  <div class="flow"><span class="s">main.c</span><span class="a">→</span><span class="s">Preprocessor</span><span class="a">→</span><span class="s">Compiler</span><span class="a">→</span><span class="s">Assembler → .o</span><span class="a">→</span><span class="s hl">Linker → .elf</span><span class="a">→</span><span class="s">objcopy → .hex / .bin</span><span class="a">→</span><span class="s">Nạp vào Flash</span></div>
+  <dl class="defs">
+    <div class="term"><dt>File object <small>.o</small></dt><dd>Kết quả biên dịch một file .c: mã máy đã chia thành các section (<code>.text</code>, <code>.data</code>, <code>.bss</code>…) nhưng <strong>chưa có địa chỉ</strong>, và còn các lời gọi tới hàm ở file khác chưa được nối.</dd></div>
+    <div class="term"><dt>Linker</dt><dd>Gộp tất cả file .o và thư viện, nối mỗi lời gọi hàm với định nghĩa của nó, rồi <strong>gán địa chỉ thật</strong> cho từng section. Kết quả là file <code>.elf</code>.</dd></div>
+    <div class="term"><dt>Linker script <small>.ld</small></dt><dd>File mô tả chip có những vùng nhớ nào (Flash, RAM, địa chỉ, kích thước) và section nào được đặt vào vùng nào.</dd></div>
+    <div class="term"><dt>File .elf, .hex, .bin, .map</dt><dd><code>.elf</code> chứa mã máy kèm thông tin debug. <code>.hex</code>/<code>.bin</code> chỉ chứa dữ liệu để nạp. <code>.map</code> là "báo cáo" của linker: mỗi hàm, mỗi biến nằm ở địa chỉ nào, chiếm bao nhiêu byte.</dd></div>
+  </dl>
+  <div class="notes">Hỏi lớp: lỗi "undefined reference to `Sensor_Read'" xảy ra ở bước nào? Đáp án: linker — compiler đã thấy khai báo trong header nhưng linker không tìm thấy định nghĩa (quên thêm file .c vào project).</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>B1</b> Phần 11 · Ví dụ 1 · Build bằng tay</div>
+  <h2>IDE làm gì khi bạn bấm nút Build?</h2>
+  <div class="cols w">
+<pre><code><span class="tk-cm"># 1. Tiền xử lý: thay macro, chèn header</span>
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -E main.c -o main.i
+<span class="tk-cm"># 2. Biên dịch sang assembly</span>
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -S main.i -o main.s
+<span class="tk-cm"># 3. Hợp dịch thành file object</span>
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -c main.s -o main.o
+<span class="tk-cm"># 4. Liên kết theo linker script</span>
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -T stm32f103.ld \
+    main.o uart.o startup.o -o firmware.elf -Wl,-Map=firmware.map
+<span class="tk-cm"># 5. Tạo file để nạp</span>
+arm-none-eabi-objcopy -O binary firmware.elf firmware.bin
+<span class="tk-cm"># 6. Xem dung lượng</span>
+arm-none-eabi-size firmware.elf</code></pre>
+    <div>
+      <ul>
+        <li>Trong thực tế thường gộp bước 1–3 bằng <code>-c</code>, nhưng tách ra giúp thấy rõ từng giai đoạn.</li>
+        <li>Mỗi file .c được biên dịch <strong>độc lập</strong>; chỉ linker mới thấy toàn bộ chương trình.</li>
+        <li><code>arm-none-eabi</code>: biên dịch cho ARM, không có OS (<em>none</em>), theo chuẩn giao tiếp nhúng (<em>eabi</em>). Đây là cross-compiler.</li>
+        <li>STM32CubeIDE, PlatformIO, ESP-IDF đều chạy chuỗi lệnh tương tự.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Nếu có thời gian, mở main.i để sinh viên thấy macro đã bị thay thế, và main.s để thấy lệnh assembly tương ứng với GPIOC->ODR ^= ...</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>B1</b> Phần 11 · Ví dụ 2 · Linker script</div>
+  <h2>Linker script rút gọn cho STM32F103</h2>
+  <div class="cols w">
+<pre><code>MEMORY
+{
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 64K
+  RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 20K
+}
+_estack = ORIGIN(RAM) + LENGTH(RAM);  <span class="tk-cm">/* đỉnh stack */</span>
+
+SECTIONS
+{
+  .isr_vector : { KEEP(*(.isr_vector)) } > FLASH
+  .text       : { *(.text*) *(.rodata*) } > FLASH
+
+  _sidata = LOADADDR(.data);          <span class="tk-cm">/* .data nằm ở đâu trong Flash */</span>
+  .data : {
+      _sdata = .;   *(.data*)   _edata = .;
+  } > RAM AT> FLASH                   <span class="tk-cm">/* chạy ở RAM, lưu ở Flash */</span>
+
+  .bss : {
+      _sbss = .;    *(.bss*) *(COMMON)   _ebss = .;
+  } > RAM
+}</code></pre>
+    <div>
+      <ul>
+        <li><code>MEMORY</code> khai báo các vùng nhớ, lấy từ datasheet của chip.</li>
+        <li><code>&gt; FLASH</code> nghĩa là đặt section vào Flash.</li>
+        <li><code>&gt; RAM AT&gt; FLASH</code>: địa chỉ khi chạy ở RAM, nhưng giá trị ban đầu được lưu trong Flash. Đây là lý do startup code phải chép <code>.data</code>.</li>
+        <li>Dấu <code>.</code> là địa chỉ hiện tại; <code>_sdata = .</code> tạo nhãn mà code C dùng được qua <code>extern</code>.</li>
+        <li><code>KEEP</code> ngăn linker xoá bảng vector, vì không hàm nào gọi tới nó.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">So sánh lại với slide bản đồ bộ nhớ ở Phần 7: linker script chính là "bản vẽ" tạo ra bản đồ đó.</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>B1</b> Phần 11 · Định nghĩa · Quá trình khởi động</div>
+  <h2>Từ lúc cấp nguồn đến khi <code>main()</code> chạy</h2>
+  <h3>Trên PC</h3>
+  <div class="flow"><span class="s">Cấp nguồn</span><span class="a">→</span><span class="s">BIOS/UEFI</span><span class="a">→</span><span class="s">Bootloader (GRUB)</span><span class="a">→</span><span class="s">Kernel</span><span class="a">→</span><span class="s">Loader nạp file</span><span class="a">→</span><span class="s">crt0</span><span class="a">→</span><span class="s hl">main()</span></div>
+  <p class="dim">Vài giây đến vài chục giây, hàng triệu dòng code chạy trước chương trình của bạn.</p>
+  <h3>Trên MCU Cortex-M</h3>
+  <div class="flow"><span class="s">Cấp nguồn / Reset</span><span class="a">→</span><span class="s">Đọc địa chỉ 0x0: giá trị đầu của SP</span><span class="a">→</span><span class="s">Đọc 0x4: địa chỉ Reset_Handler</span><span class="a">→</span><span class="s">SystemInit (clock)</span><span class="a">→</span><span class="s">Chép .data, xoá .bss</span><span class="a">→</span><span class="s hl">main()</span></div>
+  <p class="dim">Vài micro-giây đến vài mili-giây, và toàn bộ đoạn code này nằm trong project của bạn (file startup).</p>
+  <div class="note-box">Vì sao phải chép <code>.data</code>? Giá trị ban đầu của biến toàn cục được lưu trong Flash (không mất khi tắt nguồn), nhưng biến phải nằm trong RAM để thay đổi được. Startup code chép chúng sang RAM trước khi gọi <code>main()</code>.</div>
+  <div class="notes">Có thể dùng debugger, đặt breakpoint tại Reset_Handler và chạy từng bước để sinh viên thấy CPU thực sự bắt đầu ở đâu. Một số MCU có bootloader ROM riêng (ESP32 có ROM bootloader + 2nd stage bootloader) — đề cập nếu lớp dùng ESP32.</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>B1</b> Phần 11 · Ví dụ 3 · Startup code</div>
+  <h2>Startup code viết bằng C trông như thế nào</h2>
+  <div class="cols w">
+<pre><code class="c">// Các ký hiệu do linker script (.ld) cung cấp
+extern uint32_t _estack;            // đỉnh RAM
+extern uint32_t _sidata;            // giá trị .data trong Flash
+extern uint32_t _sdata, _edata;     // vùng .data trong RAM
+extern uint32_t _sbss,  _ebss;      // vùng .bss trong RAM
+
+void Reset_Handler(void);
+int  main(void);
+
+// Bảng vector: đặt ở đầu Flash (địa chỉ 0x08000000)
+__attribute__((section(".isr_vector")))
+const void *vector_table[] = {
+    &_estack,          // 0x00: giá trị đầu của Stack Pointer
+    Reset_Handler,     // 0x04: CPU nhảy tới đây sau reset
+    NMI_Handler,
+    HardFault_Handler,
+    /* ... các ngắt khác ... */
+};
+
+void Reset_Handler(void)
+{
+    uint32_t *src = &_sidata, *dst = &_sdata;
+    while (dst < &_edata) *dst++ = *src++;   // chép .data
+
+    for (dst = &_sbss; dst < &_ebss; )
+        *dst++ = 0;                          // xoá .bss
+
+    SystemInit();                            // cấu hình clock
+    main();
+    while (1) { }                            // main không được thoát
+}</code></pre>
+    <div>
+      <ul>
+        <li>Toàn bộ "quá trình khởi động" chỉ khoảng 20 dòng C.</li><li>Các ký hiệu <code>_sdata</code>, <code>_ebss</code>… chính là các nhãn đã định nghĩa trong linker script ở Ví dụ 2.</li>
+        <li>Đây là lý do biến toàn cục không gán giá trị luôn bằng 0: <code>.bss</code> được xoá ở đây.</li>
+        <li>Bảng vector chính là <strong>mảng con trỏ hàm</strong> đã gặp ở Phần 9 và Phần 10.</li>
+        <li>STM32CubeIDE sinh file này bằng assembly (<code>startup_stm32f103xb.s</code>) nhưng làm đúng các bước trên.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Không cần sinh viên nhớ code này, chỉ cần hiểu các bước. Gợi ý bài tập nâng cao: mở file .s trong project và tìm từng bước tương ứng.</div>
+</section>
+
+<section class="slide" data-sec="Build &amp; khởi động" data-min="10">
+  <div class="ref"><b>B1</b> Phần 11 · Ví dụ 4 · Đọc kết quả build</div>
+  <h2>Firmware của tôi tốn bao nhiêu Flash và RAM?</h2>
+  <div class="cols">
+    <div>
+<pre><code>$ arm-none-eabi-size firmware.elf
+   text    data     bss     dec   filename
+  12480     120    2056   14656   firmware.elf</code></pre>
+      <div class="tbl" style="margin-top:1em"><table>
+        <tr><th>Bộ nhớ</th><th>Công thức</th><th>Kết quả</th></tr>
+        <tr><td>Flash</td><td>text + data</td><td>12 600 B / 64 KB</td></tr>
+        <tr><td>RAM tĩnh</td><td>data + bss</td><td>2 176 B / 20 KB</td></tr>
+      </table></div>
+      <p class="dim">RAM còn lại dành cho stack và heap.</p>
+    </div>
+    <div>
+<pre><code><span class="tk-cm"># Trích file firmware.map</span>
+.bss       0x20000078     0x808
+ .bss      0x20000078     0x800  uart.o
+           0x20000078            rx_buf
+ .bss      0x20000878       0x8  main.o</code></pre>
+      <ul style="margin-top:1em">
+        <li>File <code>.map</code> cho biết biến nào, file nào tốn bộ nhớ: ở đây <code>rx_buf</code> trong <code>uart.o</code> chiếm 2 KB.</li>
+        <li>Lỗi <code>region `RAM' overflowed by 312 bytes</code> là linker báo không đủ chỗ. Mở file .map để tìm "thủ phạm".</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Liên hệ Phần 8: biến const toàn cục nằm trong text (Flash), nên thêm const cho bảng tra lớn sẽ thấy bss/data giảm, text tăng.</div>
+</section>
+
+<!-- ============ 12. BEST PRACTICES ============ -->
+
+<section class="slide part" data-sec="Tổng kết" data-min="5">
+  <div class="pno">12</div>
+  <h1>Best practices &amp; tổng kết</h1>
+  <p class="lead">Gom lại những thói quen giúp firmware chạy ổn định nhiều tháng, nhiều năm ngoài thực địa.</p>
+  <div class="goals"><h3>Sau phần này các bạn sẽ:</h3><ul><li>Nắm danh sách quy tắc viết code embedded an toàn</li><li>Tự kiểm tra lại kiến thức qua quiz</li><li>Biết hướng học tiếp theo</li></ul></div>
+  <div class="meta">⏱ 5 phút</div>
+  <div class="notes">Nếu thiếu thời gian, chỉ làm quiz và Q&A.</div>
+</section>
+
+<section class="slide" data-sec="Tổng kết" data-min="5">
+  <div class="ref"><b>D1</b> Phần 12 · Best practices</div>
+  <h2>Thói quen của một kỹ sư firmware tốt</h2>
+  <div class="cols">
+    <ul>
+      <li>Dùng <code>stdint.h</code>, không dùng <code>int</code> trơn cho dữ liệu phần cứng.</li>
+      <li>Bật <code>-Wall -Wextra</code> và coi cảnh báo là lỗi.</li>
+      <li>Không có số ma thuật: dùng <code>#define</code>, <code>enum</code>, <code>const</code>.</li>
+      <li>Cấp phát tĩnh, tránh <code>malloc</code>.</li>
+      <li>Luôn kiểm tra giá trị trả về và con trỏ <code>NULL</code>.</li>
+    </ul>
+    <ul>
+      <li>Mọi vòng chờ phần cứng phải có <strong>timeout</strong>.</li>
+      <li>Bật <strong>watchdog</strong> cho thiết bị chạy 24/7.</li>
+      <li>Module hoá: <code>static</code> mặc định, header chỉ chứa API.</li>
+      <li>Tìm hiểu <strong>MISRA C</strong> nếu làm ô tô, y tế, công nghiệp.</li>
+      <li>Học đọc Reference Manual và Datasheet: kỹ năng quan trọng nhất.</li>
+    </ul>
+  </div>
+  <div class="notes">Gợi ý công cụ: STM32CubeIDE, PlatformIO, ESP-IDF; cppcheck cho phân tích tĩnh; logic analyzer giá rẻ để debug giao tiếp.</div>
+</section>
+
+<section class="slide" data-sec="Tổng kết" data-min="5">
+  <div class="ref"><b>D1</b> Phần 12 · Quiz nhanh</div>
+  <h2>Kiểm tra lại kiến thức</h2>
+  <div class="q">1. Viết lệnh xoá bit 7 của <code>REG</code> mà không ảnh hưởng bit khác.
+    <details><summary>Đáp án</summary><code>REG &amp;= ~(1UL &lt;&lt; 7);</code></details></div>
+  <div class="q">2. Chương trình chạy đúng ở <code>-O0</code> nhưng treo ở <code>-O2</code> khi chờ cờ từ ISR. Nguyên nhân?
+    <details><summary>Đáp án</summary>Biến cờ thiếu <code>volatile</code>, trình biên dịch đã tối ưu bỏ việc đọc lại.</details></div>
+  <div class="q">3. <code>struct { uint8_t a; uint32_t b; uint8_t c; }</code> trên ARM có sizeof bằng bao nhiêu? Cách giảm?
+    <details><summary>Đáp án</summary>12 byte. Sắp xếp lại <code>b, a, c</code> còn 8 byte.</details></div>
+  <div class="q">4. Vì sao <code>shared++</code> giữa ISR và main vẫn lỗi dù đã có <code>volatile</code>?
+    <details><summary>Đáp án</summary>Vì <code>++</code> không atomic (đọc–cộng–ghi). Cần critical section.</details></div>
+  <div class="q">5. Biến <code>const uint8_t table[1024]</code> toàn cục thường nằm ở đâu trên MCU?
+    <details><summary>Đáp án</summary>Flash (.rodata), không tốn RAM.</details></div>
+  <div class="notes">Cho lớp trả lời bằng giơ tay hoặc Kahoot trước khi mở đáp án.</div>
+</section>
+
+<section class="slide title-slide" data-sec="Tổng kết" data-min="5">
+  <div class="ref"><b>TP2</b> Kết thúc</div>
+  <h1>Hỏi &amp; đáp</h1>
+  <p class="sub">Bài tập: nháy LED bằng thanh ghi trực tiếp, đọc nút nhấn bằng ngắt EXTI, gửi trạng thái qua UART dùng ring buffer.</p>
+  <p class="dim" style="margin-top:1.5em">Tài liệu tham khảo: Reference Manual của MCU bạn dùng · "Making Embedded Systems" (Elecia White) · Barr Group Embedded C Coding Standard</p>
+  <div class="notes">Buổi tiếp theo có thể đi vào: RTOS (FreeRTOS task, queue, semaphore), giao tiếp I2C/SPI, low-power cho IoT.</div>
+</section>
+
+</main>
+
+<aside class="notes-panel" id="notesPanel" aria-live="polite"><h4>Ghi chú giảng viên</h4><div id="notesBody"></div></aside>
+
+<nav class="bar" aria-label="Điều hướng slide">
+  <button id="prev" aria-label="Slide trước">←</button>
+  <span id="count">1 / 1</span>
+  <div class="track" id="track"></div>
+  <span class="hide-sm"><span id="secName"></span> <span class="sec-time" id="secTime"></span></span>
+  <button id="timerBtn" class="timer" title="Bắt đầu/dừng đồng hồ (T)">⏱ 00:00</button>
+  <button id="notesBtn" class="hide-sm" title="Ghi chú (N)">Ghi chú</button>
+  <button id="next" aria-label="Slide sau">→</button>
+</nav>
+
+<script>
+(function(){
+  // ---------- tiny C highlighter ----------
+  const KW = new Set("if else for while do switch case default break continue return goto sizeof typedef struct union enum static extern const volatile inline register".split(" "));
+  const TY = new Set("void char short int long float double signed unsigned bool size_t uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t".split(" "));
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^[ \t]*#[^\n]*)|\b(0x[0-9A-Fa-f]+[uUlL]*|\d+\.?\d*[uUlLfF]*)\b|\b([A-Za-z_]\w*)\b/gm;
+  document.querySelectorAll("pre code.c").forEach(el=>{
+    const src = el.textContent; let out="", last=0, m;
+    re.lastIndex=0;
+    while((m=re.exec(src))){
+      out += esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]) out+=`<span class="tk-cm">${esc(t)}</span>`;
+      else if(m[2]) out+=`<span class="tk-str">${esc(t)}</span>`;
+      else if(m[3]){
+        const ci = t.indexOf("//");
+        if(ci>0) out+=`<span class="tk-pp">${esc(t.slice(0,ci))}</span><span class="tk-cm">${esc(t.slice(ci))}</span>`;
+        else out+=`<span class="tk-pp">${esc(t)}</span>`;
+      }
+      else if(m[4]) out+=`<span class="tk-num">${esc(t)}</span>`;
+      else if(KW.has(t)) out+=`<span class="tk-kw">${t}</span>`;
+      else if(TY.has(t) || /_t$|_TypeDef$|_e$/.test(t)) out+=`<span class="tk-ty">${t}</span>`;
+      else out+=esc(t);
+      last = re.lastIndex;
+    }
+    out += esc(src.slice(last));
+    el.innerHTML = out;
+  });
+
+  // ---------- deck ----------
+  const slides=[...document.querySelectorAll(".slide")];
+  const N=slides.length; let cur=0;
+  const count=document.getElementById("count"), track=document.getElementById("track");
+  const secName=document.getElementById("secName"), secTime=document.getElementById("secTime");
+  const notesPanel=document.getElementById("notesPanel"), notesBody=document.getElementById("notesBody");
+  const fill=document.createElement("div"); fill.className="fill"; track.appendChild(fill);
+
+  // test points at the start of each section
+  const tps=[]; let prevSec=null;
+  slides.forEach((s,i)=>{
+    const sec=s.dataset.sec;
+    if(sec!==prevSec){
+      const b=document.createElement("button");
+      b.className="tp"; b.style.left=(N>1? i/(N-1)*100:0)+"%";
+      b.title=sec; b.setAttribute("aria-label","Tới phần "+sec);
+      b.addEventListener("click",()=>go(i));
+      track.appendChild(b); tps.push({b,i}); prevSec=sec;
+    }
+  });
+
+  function go(i){
+    cur=Math.max(0,Math.min(N-1,i));
+    slides.forEach((s,k)=>s.classList.toggle("active",k===cur));
+    const s=slides[cur];
+    count.textContent=(cur+1)+" / "+N;
+    fill.style.width=(N>1? cur/(N-1)*100:0)+"%";
+    tps.forEach(t=>t.b.classList.toggle("done",t.i<=cur));
+    secName.textContent=s.dataset.sec||"";
+    secTime.textContent=s.dataset.min? "· "+s.dataset.min+"'":"";
+    const n=s.querySelector(".notes");
+    notesBody.textContent=n? n.textContent : "Không có ghi chú.";
+    try{ history.replaceState(null,"","#"+(cur+1)); }catch(e){}
+    try{ localStorage.setItem("ec-slide",String(cur)); }catch(e){}
+    s.scrollTop=0;
+  }
+  document.getElementById("prev").onclick=()=>go(cur-1);
+  document.getElementById("next").onclick=()=>go(cur+1);
+  const toggleNotes=()=>notesPanel.classList.toggle("open");
+  document.getElementById("notesBtn").onclick=toggleNotes;
+
+  // timer
+  let t0=null, acc=0, iv=null; const tb=document.getElementById("timerBtn");
+  const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+  function toggleTimer(){
+    if(iv){ acc+=Date.now()-t0; clearInterval(iv); iv=null; tb.textContent="⏸ "+fmt(acc); }
+    else { t0=Date.now(); iv=setInterval(()=>{tb.textContent="⏱ "+fmt(acc+Date.now()-t0)},500); }
+  }
+  tb.onclick=toggleTimer;
+
+  document.addEventListener("keydown",e=>{
+    if(e.target.matches("select,input,textarea")) return;
+    if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
+    else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}
+    else if(e.key==="Home") go(0);
+    else if(e.key==="End") go(N-1);
+    else if(e.key==="n"||e.key==="N") toggleNotes();
+    else if(e.key==="t"||e.key==="T") toggleTimer();
+    else if(e.key==="f"||e.key==="F"){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // swipe
+  let sx=null;
+  document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(sx===null) return; const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>60) go(cur+(dx<0?1:-1)); sx=null;
+  });
+
+  // start position
+  let start=0;
+  const h=parseInt(location.hash.slice(1),10);
+  if(h>0) start=h-1;
+  else { try{ const v=parseInt(localStorage.getItem("ec-slide"),10); if(v>=0) start=v; }catch(e){} }
+  go(start);
+
+  // ---------- register demo ----------
+  const regEl=document.getElementById("reg"), out=document.getElementById("regOut"), log=document.getElementById("regLog");
+  let REG=0x5A;
+  const opn=document.getElementById("opn");
+  for(let i=0;i<8;i++){ const o=document.createElement("option"); o.value=i; o.textContent="n = "+i; opn.appendChild(o); }
+  const bits=[];
+  for(let i=7;i>=0;i--){
+    const b=document.createElement("button"); b.className="bit"; b.dataset.i=i;
+    b.innerHTML=`<b>0</b><span>bit ${i}</span>`;
+    b.addEventListener("click",()=>{ REG^=(1<<i); REG&=0xFF; logLine(`REG ^= (1 << ${i})`); render(); });
+    regEl.appendChild(b); bits.push(b);
+  }
+  function render(){
+    bits.forEach(b=>{ const i=+b.dataset.i, on=(REG>>i)&1; b.classList.toggle("on",!!on); b.querySelector("b").textContent=on; b.setAttribute("aria-pressed",on?"true":"false"); });
+    out.innerHTML=`REG = <strong>0x${REG.toString(16).toUpperCase().padStart(2,"0")}</strong> &nbsp; = 0b${REG.toString(2).padStart(8,"0").replace(/(\d{4})(\d{4})/,"$1_$2")} &nbsp; = ${REG}`;
+  }
+  function logLine(s){ log.textContent="Lệnh vừa chạy: "+s; }
+  document.getElementById("doOp").onclick=()=>{
+    const n=+opn.value, op=document.getElementById("op").value;
+    if(op==="set"){REG|=(1<<n); logLine(`REG |= (1 << ${n})`);}
+    if(op==="clr"){REG&=~(1<<n); logLine(`REG &= ~(1 << ${n})`);}
+    if(op==="tgl"){REG^=(1<<n); logLine(`REG ^= (1 << ${n})`);}
+    if(op==="shl"){REG<<=n; logLine(`REG <<= ${n}`);}
+    if(op==="shr"){REG>>=n; logLine(`REG >>= ${n}`);}
+    REG&=0xFF; render();
+  };
+  document.getElementById("clrReg").onclick=()=>{REG=0; logLine("REG = 0"); render();};
+  render();
+})();
+</script>
+</body>
+</html>

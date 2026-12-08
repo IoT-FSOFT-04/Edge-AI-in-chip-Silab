@@ -2,27 +2,23 @@
 applyTo: "firmware/**/*.{c,h,cc,cpp,hpp}"
 ---
 
-# Firmware conventions
+# Quy ước firmware
 
-- Preserve the separation between the recorder target and the inference demo.
-  Check `BUILD_RECORDER_ONLY` and the selected `.slcp` before changing runtime
-  behavior.
-- Never edit `firmware/**/autogen/**` directly. Change the source project or
-  configuration and regenerate through the Silicon Labs workflow.
-- Reuse the board, microphone, DMA, RTOS, and peripheral components already
-  selected by the project. Do not replace SDK drivers or alter board pin/clock
-  setup without a requirement and hardware evidence.
-- Keep C/C++ interfaces explicit, check SDK return statuses, and follow the
-  surrounding file's naming and formatting style.
-- Before changing low-level C, ISR, buffer, or memory code, consult
-  `firmware/tailieu/embedded-c-for-mcu-iot.md`. Treat it as project guidance,
-  not a substitute for the target compiler, MCU reference manual, or SDK API.
-- This repository's current firmware uses MicriumOS. Consult
-  `firmware/tailieu/freertos-on-efr32.md` only when working on a FreeRTOS target
-  or comparing RTOS concepts; never insert FreeRTOS APIs into the MicriumOS
-  application or assume the two kernels have interchangeable behavior.
-- For model inference changes, verify input/output shape and dtype, tensor
-  quantization, frontend settings, label order, and memory use against the
-  model's deployment metadata.
-- Test the intended build target. Do not describe a successful compile as
-  hardware validation.
+- Giữ riêng target Recorder và inference demo. Trước khi đổi hành vi runtime, kiểm tra `.slcp` đang
+  dùng và giá trị `BUILD_RECORDER_ONLY`.
+- Không sửa trực tiếp `firmware/**/autogen/**`. Hãy chỉnh project hoặc cấu hình nguồn rồi regenerate
+  theo quy trình Silicon Labs.
+- Tái sử dụng board, microphone, DMA, RTOS và peripheral đã chọn. Không thay driver SDK hoặc đổi
+  pin/clock của board nếu chưa có yêu cầu và bằng chứng phần cứng.
+- Khai báo interface C/C++ rõ ràng, kiểm tra trạng thái trả về từ SDK và theo cách đặt tên/định dạng
+  của file lân cận.
+- Trước khi sửa C cấp thấp, ISR, buffer hoặc bộ nhớ, đọc checklist trong
+  `rules/coding-convention.md`; xác minh thêm theo compiler, MCU và SDK thực tế.
+- Firmware hiện dùng MicriumOS. Khi sửa task, ISR, synchronization, timer, delay hoặc stack, áp dụng
+  rule trong `rules/coding-convention.md` và tra `firmware/tailieu/micrium.pdf` khi cần; không dùng
+  API FreeRTOS thay cho MicriumOS.
+- Đọc `AGENTS.md`, `firmware/AGENTS.md` và `rules/coding-convention.md` trước khi sửa. Nếu task khớp
+  skill trong `skills/` hoặc môi trường, đọc/nạp skill đó; không dùng skill không liên quan.
+- Khi sửa inference, đối chiếu shape và dtype input/output, quantization, frontend, thứ tự nhãn và
+  bộ nhớ với metadata triển khai của model.
+- Build đúng target cần kiểm tra. Không xem build thành công là xác nhận phần cứng hoạt động.

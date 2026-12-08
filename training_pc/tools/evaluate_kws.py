@@ -25,7 +25,7 @@ def portable_path(path, root):
 def main():
     pc = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", type=Path, default=pc / "data/processed/kws_train70_normalized_20261130")
+    parser.add_argument("--package", type=Path, default=pc / "data/processed/kws_train70_normalized_20261130_compact")
     parser.add_argument("--model-dir", type=Path, default=pc / "models/checkpoints/ds_cnn_minh")
     parser.add_argument("--exe", type=Path, default=pc / "tools/feature_extraction/build/kws_features.exe")
     parser.add_argument("--output", type=Path, required=True)
@@ -67,9 +67,11 @@ def main():
         for i, row in enumerate(rows):
             wav = package / row["wav"]
             assert sha(wav) == row["source_sha256"]
-            assert sha(package / row["normalized_feature"]) == row["normalized_feature_sha256"]
             assert int(y[i]) == row["label_id"]
-            np.testing.assert_array_equal(x[i], np.load(package / row["normalized_feature"], allow_pickle=False))
+            if "normalized_feature" in row:
+                feature = package / row["normalized_feature"]
+                assert sha(feature) == row["normalized_feature_sha256"]
+                np.testing.assert_array_equal(x[i], np.load(feature, allow_pickle=False))
             prefix = Path(temp) / str(i)
             subprocess.run([str(args.exe.resolve()), str(wav), str(prefix)], check=True, capture_output=True)
             # Confirms WAV -> native DSP -> normalization matches the exported feature.

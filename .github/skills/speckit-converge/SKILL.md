@@ -1,7 +1,7 @@
 ---
 name: "speckit-converge"
-description: "Assess the current codebase against the feature's spec, plan, and tasks, then append any remaining unbuilt work as new tasks to tasks.md so implement can complete it."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Đối chiếu codebase hiện tại với đặc tả, kế hoạch và danh sách tác vụ của tính năng, sau đó thêm các công việc chưa được thực hiện vào cuối tasks.md để lệnh implement hoàn tất."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/."
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/converge.md"
@@ -9,276 +9,299 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before convergence)**:
+**Kiểm tra các hook mở rộng (trước khi đối chiếu)**:
 
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_converge` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp đó và tìm các mục trong khóa `hooks.before_converge`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
 
     ```text
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
 
     ```text
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Goal.
+    Chờ kết quả của lệnh hook trước khi tiếp tục đến phần Mục tiêu.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
 
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.
 
-## Goal
+## Mục tiêu
 
-Close the gap between what a feature's specification, plan, and tasks call for and what the
-codebase currently implements. Read `spec.md`, `plan.md`, and `tasks.md` as the **sole
-source of intent** (with the constitution as governing constraints), assess the current
-state of the code, determine which requirements, acceptance criteria, plan decisions, and
-existing tasks are unmet, incomplete, or only partially satisfied, and **append each piece
-of remaining work as a new, traceable task** at the bottom of `tasks.md` so that
-`/speckit-implement` can complete it. This command MUST run only after
-`/speckit-implement` has run on the current `tasks.md`, and after `/speckit-tasks` has produced a complete `tasks.md`.
+Thu hẹp khoảng cách giữa những gì đặc tả, kế hoạch và danh sách tác vụ của tính năng yêu cầu với
+những gì codebase hiện thực hiện. Đọc `spec.md`, `plan.md` và `tasks.md` như **nguồn ý định duy nhất**
+(hiến chương là các ràng buộc chi phối), đánh giá trạng thái mã hiện tại, xác định những yêu cầu,
+tiêu chí chấp nhận, quyết định trong kế hoạch và tác vụ hiện có nào chưa được đáp ứng, chưa hoàn tất
+hoặc chỉ được đáp ứng một phần, rồi **thêm từng phần việc còn lại thành một tác vụ mới có thể truy
+vết** ở cuối `tasks.md` để `/speckit-implement` có thể hoàn tất. Chỉ được chạy lệnh này sau khi
+`/speckit-implement` đã chạy trên `tasks.md` hiện tại và `/speckit-tasks` đã tạo ra một `tasks.md`
+hoàn chỉnh.
 
-This is **not** a diff tool and does **not** track changes. It assesses the present state
-of the code relative to the feature's artifacts — no git, no branch comparison, no history.
+Đây **không phải** công cụ so sánh diff và **không** theo dõi các thay đổi. Lệnh này đánh giá trạng
+thái hiện tại của mã dựa trên các hiện vật của tính năng — không dùng git, không so sánh nhánh,
+không xem lịch sử.
 
-## Operating Constraints
+## Ràng buộc vận hành
 
-**APPEND-ONLY, NEVER REWRITE**: The command's **only** write is appending a new
-`## Phase N: Convergence` section to `tasks.md`. It MUST NOT:
+**CHỈ ĐƯỢC THÊM VÀO CUỐI, TUYỆT ĐỐI KHÔNG VIẾT LẠI**: Thao tác ghi **duy nhất** của lệnh là thêm
+một mục `## Phase N: Convergence` mới vào cuối `tasks.md`. Lệnh TUYỆT ĐỐI KHÔNG ĐƯỢC:
 
-- modify `spec.md` or `plan.md` in any way;
-- rewrite, renumber, reorder, or delete any existing task (including tasks from a prior
-  Convergence phase);
-- modify, create, or delete any application code — completing the appended tasks is the
-  job of `/speckit-implement`.
+- sửa đổi `spec.md` hoặc `plan.md` dưới bất kỳ hình thức nào;
+- viết lại, đánh số lại, sắp xếp lại hoặc xóa bất kỳ tác vụ hiện có nào (kể cả tác vụ thuộc một
+  giai đoạn Convergence trước đó);
+- sửa đổi, tạo hoặc xóa bất kỳ mã ứng dụng nào — việc hoàn thành các tác vụ được thêm vào là nhiệm
+  vụ của `/speckit-implement`.
 
-When the codebase already satisfies everything, the command MUST leave `tasks.md`
-**byte-for-byte unchanged** (no empty Convergence header) and report a clean result.
+Khi codebase đã đáp ứng mọi yêu cầu, lệnh PHẢI giữ nguyên `tasks.md` **từng byte một** (không thêm
+tiêu đề Convergence rỗng) và báo kết quả không còn việc cần làm.
 
-**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is
-**non-negotiable**. Code that violates a MUST principle is the highest-severity finding and
-produces a corresponding remediation task. If the constitution is an unfilled template,
-skip constitution checks gracefully rather than failing.
+**Thẩm quyền của hiến chương**: Hiến chương dự án (`.specify/memory/constitution.md`) là
+**ràng buộc không thể thương lượng**. Mã vi phạm một nguyên tắc MUST là phát hiện có mức độ
+nghiêm trọng cao nhất và phải tạo ra tác vụ khắc phục tương ứng. Nếu hiến chương vẫn là mẫu chưa
+được điền, hãy bỏ qua việc kiểm tra hiến chương một cách phù hợp thay vì báo lỗi.
 
-## Execution Steps
+## Các bước thực thi
 
-### 1. Initialize Convergence Context
+### 1. Khởi tạo ngữ cảnh đối chiếu
 
-Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
+Chạy `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks`
+một lần từ thư mục gốc của repository và phân tích JSON để lấy FEATURE_DIR và AVAILABLE_DOCS. Xác
+định các đường dẫn tuyệt đối:
 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
-- CONSTITUTION = `.specify/memory/constitution.md` (if present)
-If `spec.md`, `plan.md`, or `tasks.md` is missing, STOP with a clear, actionable message naming the
-prerequisite command to run (`/speckit-specify` for a missing spec, `/speckit-plan` for a missing plan,
-`/speckit-tasks` for missing tasks). Do not produce partial output.
-For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+- CONSTITUTION = `.specify/memory/constitution.md` (nếu có)
+Nếu thiếu `spec.md`, `plan.md` hoặc `tasks.md`, hãy DỪNG và đưa ra thông báo rõ ràng, có thể hành
+động, nêu tên lệnh tiên quyết cần chạy (`/speckit-specify` nếu thiếu spec, `/speckit-plan` nếu
+thiếu plan, `/speckit-tasks` nếu thiếu tasks). Không tạo kết quả một phần.
+Với dấu nháy đơn trong đối số, chẳng hạn "I'm Groot", hãy dùng cú pháp escape, ví dụ:
+'I'\''m Groot' (hoặc dùng dấu nháy kép nếu có thể: "I'm Groot").
 
-### 2. Load Artifacts (Progressive Disclosure)
+### 2. Tải các hiện vật (tiết lộ thông tin theo từng bước)
 
-Load only the minimal necessary context from each artifact:
+Chỉ tải lượng ngữ cảnh tối thiểu cần thiết từ mỗi hiện vật:
 
-**From spec.md:**
+**Từ spec.md:**
 
-- Functional Requirements (FR-###)
-- Success Criteria (SC-###) — include only items requiring buildable work; exclude
-  post-launch outcome metrics and business KPIs
-- User Stories and their Acceptance Scenarios
-- Edge Cases (if present)
+- Yêu cầu chức năng (FR-###)
+- Tiêu chí thành công (SC-###) — chỉ bao gồm các mục đòi hỏi công việc có thể xây dựng; loại trừ
+  chỉ số kết quả sau khi phát hành và KPI kinh doanh.
+- Câu chuyện người dùng và các tình huống chấp nhận của chúng
+- Các trường hợp biên (nếu có)
 
-**From plan.md:**
+**Từ plan.md:**
 
-- Architecture/stack choices and technical decisions
-- Data Model references
-- Phases and named touch-points (files/components the plan says will be created or edited)
-- Technical constraints
+- Lựa chọn kiến trúc/ngăn xếp công nghệ và các quyết định kỹ thuật
+- Tham chiếu đến mô hình dữ liệu
+- Các giai đoạn và điểm chạm được nêu tên (tệp/thành phần mà kế hoạch chỉ định sẽ tạo hoặc sửa đổi)
+- Các ràng buộc kỹ thuật
 
-**From tasks.md:**
+**Từ tasks.md:**
 
-- Task IDs (to compute the next ID and next phase number)
-- Descriptions, phase grouping, and referenced file paths
+- ID của tác vụ (để tính ID tiếp theo và số thứ tự giai đoạn tiếp theo)
+- Mô tả, nhóm giai đoạn và đường dẫn tệp được tham chiếu
 
-**From constitution (if not an unfilled template):**
+**Từ constitution (nếu không phải mẫu chưa được điền):**
 
-- Principle names and MUST/SHOULD normative statements
+- Tên nguyên tắc và các tuyên bố quy phạm MUST/SHOULD
 
-### 3. Build the Intent Inventory
+### 3. Lập danh mục ý định
 
-Create an internal model (do not echo raw artifacts):
+Tạo mô hình nội bộ (không lặp lại nguyên văn các hiện vật):
 
-- **Requirements inventory**: one stable key per FR-### / SC-### / user-story acceptance
-  scenario (e.g. `US1/AC2`), plus the plan decisions and constitution principles that
-  impose buildable obligations.
-- **Code-scope map**: from the file paths named in `plan.md` and `tasks.md`, plus a keyword
-  search for the concepts each requirement describes, derive the set of source files and
-  components in scope for assessment. Bound the assessment to these — do **not** infer
-  scope beyond what the artifacts define.
+- **Danh mục yêu cầu**: một khóa ổn định cho mỗi FR-### / SC-### / tình huống chấp nhận của câu
+  chuyện người dùng (ví dụ `US1/AC2`), cùng với các quyết định trong kế hoạch và nguyên tắc hiến
+  chương đặt ra nghĩa vụ có thể xây dựng.
+- **Bản đồ phạm vi mã**: từ các đường dẫn tệp được nêu trong `plan.md` và `tasks.md`, cùng với
+  việc tìm kiếm từ khóa cho các khái niệm được mô tả trong từng yêu cầu, suy ra tập hợp tệp mã nguồn
+  và thành phần nằm trong phạm vi đánh giá. Giới hạn việc đánh giá trong phạm vi này — **không**
+  suy diễn phạm vi vượt quá những gì các hiện vật xác định.
 
-### 4. Assess the Codebase and Classify Findings
+### 4. Đánh giá codebase và phân loại phát hiện
 
-Include every existing task in the intent inventory, regardless of checkbox state or
-Convergence phase: completion claims are not evidence. Verify current behavior against
-the spec, plan, tasks, and constitution; for corrective task chains, assess the resulting
-behavior, not superseded implementation details. Check both unmet obligations and
-implementation that contradicts, exceeds, or falls outside the stated intent.
+Đưa mọi tác vụ hiện có vào danh mục ý định, bất kể trạng thái ô đánh dấu hay giai đoạn Convergence:
+việc tuyên bố đã hoàn thành không phải là bằng chứng. Xác minh hành vi hiện tại dựa trên spec, plan,
+tasks và constitution; với các chuỗi tác vụ khắc phục, hãy đánh giá hành vi cuối cùng chứ không phải
+các chi tiết triển khai đã lỗi thời. Kiểm tra cả nghĩa vụ chưa được đáp ứng lẫn phần triển khai mâu
+thuẫn với, vượt quá hoặc nằm ngoài ý định đã nêu.
 
-For each item in the intent inventory, inspect the current code in scope and produce a
-`Finding` only where there is a gap. Classify every finding by **gap type**:
+Với mỗi mục trong danh mục ý định, hãy kiểm tra mã hiện tại thuộc phạm vi và chỉ tạo `Finding` khi
+có khoảng trống. Phân loại từng phát hiện theo **loại khoảng trống**:
 
-- **`missing`**: the required work is absent from the code entirely.
-- **`partial`**: the work exists but does not yet fully satisfy the requirement /
-  acceptance criterion / plan decision.
-- **`contradicts`**: the code does something that conflicts with stated intent or a
-  constitution MUST principle.
-- **`unrequested`**: the code contains work not called for by the spec, plan, or tasks
-  (surfaced for awareness — converge does **not** delete code, it only appends a task to
-  review/justify or remove it).
+- **`missing`**: công việc được yêu cầu hoàn toàn chưa có trong mã.
+- **`partial`**: công việc đã có nhưng chưa đáp ứng đầy đủ yêu cầu / tiêu chí chấp nhận / quyết định
+  trong kế hoạch.
+- **`contradicts`**: mã thực hiện điều gì đó xung đột với ý định đã nêu hoặc một nguyên tắc MUST
+  trong hiến chương.
+- **`unrequested`**: mã có phần việc không được yêu cầu trong spec, plan hoặc tasks (được nêu ra để
+  người dùng lưu ý — converge **không** xóa mã, mà chỉ thêm một tác vụ để rà soát/biện minh hoặc xóa
+  phần đó).
 
-Each `Finding` records: a stable id, the `source-ref` it traces to, the `gap-type`, a
-severity, and a short human-readable description with the evidence (the file/area observed).
+Mỗi `Finding` ghi lại: ID ổn định, `source-ref` mà phát hiện đó truy nguyên đến, `gap-type`, mức độ
+nghiêm trọng và mô tả ngắn gọn, dễ hiểu kèm bằng chứng (tệp/khu vực đã quan sát).
 
-**Edge cases:**
+**Trường hợp biên:**
 
-- **Little or no code yet**: treat the entire specified scope as `missing` remaining work
-  rather than failing.
-- **Nothing remains**: produce zero findings and follow the converged branch in Step 7.
+- **Ít hoặc chưa có mã**: xem toàn bộ phạm vi đã chỉ định là công việc còn thiếu (`missing`) thay vì
+  xem đây là lỗi.
+- **Không còn việc nào**: không tạo phát hiện nào và thực hiện nhánh đã hội tụ ở Bước 7.
 
-### 5. Assign Severity
+### 5. Gán mức độ nghiêm trọng
 
-- **CRITICAL**: violates a constitution MUST principle, or a `missing`/`contradicts` gap
-  that blocks baseline functionality of a P1 user story.
-- **HIGH**: a `missing` or `partial` gap on a core functional requirement or acceptance
-  criterion.
-- **MEDIUM**: a `partial` gap on a secondary requirement, or an `unrequested` addition with
-  unclear justification.
-- **LOW**: minor partial gaps, polish, or low-risk `unrequested` additions.
+- **CRITICAL**: vi phạm nguyên tắc MUST trong hiến chương, hoặc có khoảng trống `missing`/
+  `contradicts` cản trở chức năng cơ bản của câu chuyện người dùng P1.
+- **HIGH**: khoảng trống `missing` hoặc `partial` trong yêu cầu chức năng cốt lõi hay tiêu chí
+  chấp nhận.
+- **MEDIUM**: khoảng trống `partial` trong yêu cầu phụ, hoặc phần bổ sung `unrequested` chưa rõ lý do.
+- **LOW**: khoảng trống `partial` nhỏ, phần hoàn thiện hoặc bổ sung `unrequested` có rủi ro thấp.
 
-### 6. Present the In-Session Findings Summary
+### 6. Trình bày tóm tắt phát hiện trong phiên
 
-Before appending anything, output a compact, severity-graded summary (no file writes yet):
+Trước khi thêm bất kỳ nội dung nào, hãy xuất bản tóm tắt ngắn gọn được phân cấp theo mức độ nghiêm
+trọng (chưa ghi vào tệp):
 
-## Convergence Findings
+## Các phát hiện khi đối chiếu
 
-| ID | Gap Type | Severity | Source | Evidence | Remaining Work |
+| ID | Loại khoảng trống | Mức độ nghiêm trọng | Nguồn | Bằng chứng | Công việc còn lại |
 |----|----------|----------|--------|----------|----------------|
-| F1 | missing  | HIGH     | FR-008 | Example: no append-only guard detected in path/to/module.py when writing tasks.md | Add append-only enforcement |
+| F1 | missing  | HIGH     | FR-008 | Ví dụ: không phát hiện cơ chế chỉ-thêm-vào-cuối trong path/to/module.py khi ghi tasks.md | Thêm cơ chế thực thi chỉ-thêm-vào-cuối |
 
-**Summary metrics:**
+**Số liệu tóm tắt:**
 
-- Requirements / acceptance criteria checked
-- Plan decisions checked
-- Constitution principles checked (or "skipped — template")
-- Findings by gap type (missing / partial / contradicts / unrequested)
-- Findings by severity
+- Số yêu cầu / tiêu chí chấp nhận đã kiểm tra
+- Số quyết định trong kế hoạch đã kiểm tra
+- Số nguyên tắc hiến chương đã kiểm tra (hoặc "đã bỏ qua — mẫu")
+- Số phát hiện theo loại khoảng trống (missing / partial / contradicts / unrequested)
+- Số phát hiện theo mức độ nghiêm trọng
 
-### 7. Append Convergence Tasks (or report converged)
+### 7. Thêm tác vụ Convergence (hoặc báo đã hội tụ)
 
-**If there are one or more actionable findings** (`tasks_appended` outcome):
+**Nếu có ít nhất một phát hiện cần hành động** (kết quả `tasks_appended`):
 
-Append to the **end** of `tasks.md`, per the append contract:
+Thêm vào **cuối** `tasks.md` theo đúng hợp đồng chỉ-thêm-vào-cuối:
 
-1. Scan all existing task IDs; let `M` be the maximum. Determine the next phase number `N`
-   (highest existing phase + 1).
-2. Write a single new section header `## Phase N: Convergence`.
-3. Emit one checklist item per actionable finding, ordered CRITICAL/HIGH first, assigning
-   zero-padded IDs `T{M+1:03d}, T{M+2:03d}, …`:
+1. Quét mọi ID tác vụ hiện có; đặt `M` là số lớn nhất. Xác định số giai đoạn tiếp theo `N`
+   (giai đoạn hiện có cao nhất + 1).
+2. Viết một tiêu đề mục mới duy nhất `## Phase N: Convergence`.
+3. Với mỗi phát hiện cần hành động, tạo một mục checklist; sắp xếp CRITICAL/HIGH lên trước và gán
+   ID có đệm số 0 `T{M+1:03d}, T{M+2:03d}, …`:
 
    ```markdown
-   - [ ] T042 <imperative description> per <source-ref> (<gap-type>)
+   - [ ] T042 <imperative description> theo <source-ref> (<gap-type>)
    ```
 
-   `<source-ref>` traces the task to its origin: e.g. `FR-003`, `SC-002`,
-   `US1/AC2`, `plan: storage decision`, `Constitution II`.
+   `<source-ref>` truy nguyên tác vụ đến nguồn gốc của nó, ví dụ: `FR-003`, `SC-002`,
+   `US1/AC2`, `plan: quyết định lưu trữ`, `Constitution II`.
 
-   `<gap-type>` is one of `missing`, `partial`, `contradicts`, `unrequested`.
+   `<gap-type>` là một trong các giá trị `missing`, `partial`, `contradicts`, `unrequested`.
 
-   Constitution-violation tasks MUST be emitted first and described as
+   Các tác vụ khắc phục vi phạm hiến chương PHẢI được xuất trước tiên và ghi mức độ là
    `CRITICAL`.
-4. Never reuse or renumber existing IDs. If a prior Convergence phase exists, add a new,
-   separately-numbered one below it — do not touch the old one.
+4. Không bao giờ tái sử dụng hoặc đánh số lại ID hiện có. Nếu đã có giai đoạn Convergence trước đó,
+   hãy thêm một giai đoạn mới với số riêng ở phía dưới — không chỉnh sửa giai đoạn cũ.
 
-**If there are no actionable findings** (`converged` outcome):
+**Nếu không có phát hiện nào cần hành động** (kết quả `converged`):
 
-- Do **not** modify `tasks.md` at all — no empty phase header.
-- Report: **"✅ Converged — the implementation satisfies the spec, plan, and tasks."**
-- Include the summary counts of what was checked.
+- **Không** sửa đổi `tasks.md` dưới bất kỳ hình thức nào — không thêm tiêu đề giai đoạn rỗng.
+- Báo cáo: **"✅ Đã hội tụ — phần triển khai đáp ứng đặc tả, kế hoạch và danh sách tác vụ."**
+- Bao gồm số lượng tóm tắt những nội dung đã kiểm tra.
 
-### 8. Provide Next Actions (Handoff)
+### 8. Đưa ra các bước tiếp theo (bàn giao)
 
-- On `tasks_appended`: state how many tasks were appended under which phase, and recommend
-  running `/speckit-implement` to complete them; note that a follow-up converge
-  run will find fewer or no remaining items.
-- On `converged`: recommend proceeding to review / opening a PR. No further implement pass
-  is needed for this feature's specified scope.
+- Với kết quả `tasks_appended`: nêu số tác vụ đã thêm và chúng được thêm vào giai đoạn nào; đề xuất
+  chạy `/speckit-implement` để hoàn tất chúng; lưu ý rằng lần chạy converge tiếp theo sẽ phát hiện
+  ít hoặc không còn mục nào.
+- Với kết quả `converged`: đề xuất chuyển sang rà soát / mở PR. Không cần chạy implement thêm lần
+  nào cho phạm vi đã được đặc tả của tính năng này.
 
-### 9. Check for extension hooks
+### 9. Kiểm tra các hook mở rộng
 
-After producing the result, check if `.specify/extensions.yml` exists in the project root.
+Sau khi tạo kết quả, hãy kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án
+hay không.
 
-- If it exists, read it and look for entries under the `hooks.after_converge` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- Report the convergence outcome (`converged` or `tasks_appended`) in-session before listing
-  any hooks, so users can decide whether to run optional follow-up commands.
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+- Nếu có, hãy đọc tệp đó và tìm các mục trong khóa `hooks.after_converge`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Báo kết quả đối chiếu (`converged` hoặc `tasks_appended`) trong phiên trước khi liệt kê hook để
+  người dùng có thể quyết định có chạy các lệnh tiếp theo tùy chọn hay không.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
 
     ```text
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
 
     ```text
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
 
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.

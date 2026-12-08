@@ -3,14 +3,14 @@
   "version": "1.4.8",
   "installed_at": "2026-12-07T17:06:45.339951+00:00",
   "files": {
-    ".github/skills/speckit-analyze/SKILL.md": "6aff14992c8d1eee4dcaab4ee10630935ac8b4768b7090e7080037b63f08dcdd",
-    ".github/skills/speckit-clarify/SKILL.md": "da36d590ac405914924f7444aeed45eb607c6d6e96837e2768e19048a5bdee33",
-    ".github/skills/speckit-constitution/SKILL.md": "658b47afff9bef638aa2a6b5474b29cc061772d688b9d4b2e797a643907d906e",
-    ".github/skills/speckit-implement/SKILL.md": "f0c2f67c30da06d092ad3ec4fc657b59ea41eaec65ca73ed7eeb13d6ceeb8930",
-    ".github/skills/speckit-converge/SKILL.md": "d75ab90161ceb9cc6dfb4511f4a2dac771b4d35e16a25abd7d0e0094b01745fb",
-    ".github/skills/speckit-plan/SKILL.md": "a6969da51019af306c463d660a63d76aa0bc05dd838dd7a66f0d21ac5aee48e2",
-    ".github/skills/speckit-checklist/SKILL.md": "4ca3c4b2e6d9140a156f8a1a7dc4c0ba8a9c7391a86c8271642cdf6fad0ab5a2",
-    ".github/skills/speckit-specify/SKILL.md": "e1082fd9cf00d9fbbf1aca2dc926939b09094bea2161b1eae9a930ef11b57b9a",
-    ".github/skills/speckit-tasks/SKILL.md": "024f6d6d50b6cb4fab4c01e883aa63dea5d3314924881dff403f2a3fb91045d1"
+    ".github/skills/speckit-analyze/SKILL.md": "9d98034724d4bcedda38b4a6359020f55df7fdac79160ab5cfc5bd8115ffccc2",
+    ".github/skills/speckit-clarify/SKILL.md": "c5399901101800e229e12fa51c5cb124c8a591afba41b945ed2e2a13aec2f53a",
+    ".github/skills/speckit-constitution/SKILL.md": "0fa7ffaa5c8a3783f6e0899d006f8788a2de33cdb70580c58557dba019f2a0c1",
+    ".github/skills/speckit-implement/SKILL.md": "46355d1f6fbe2d1a5cff63f975b19b49ccf93bfe3c9ae87916aa93af3b18964a",
+    ".github/skills/speckit-converge/SKILL.md": "4a4a788968df8e61806090cabdb85f0bcd0c129da916e47f3f569e86cae37e3d",
+    ".github/skills/speckit-plan/SKILL.md": "ceaca06b7ed2e1f3fca8e6ba31f21f52a7ea6e0f09f657d3404e9aeb92bb5f94",
+    ".github/skills/speckit-checklist/SKILL.md": "a9bd7d34d9a2abc02d0011ef714e970827f44b8fbe5093f948fdf527525d81e6",
+    ".github/skills/speckit-specify/SKILL.md": "76c5439cb81f1286844bb0da3cdb5b01f43e3d11fd57802c3c6d1254c51be525",
+    ".github/skills/speckit-tasks/SKILL.md": "1ad9651af0a4fdeca57421bcff9dacd61f9167d0fed1126d894f3bad5825f371"
   }
 }

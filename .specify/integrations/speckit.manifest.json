@@ -10,11 +10,11 @@
     ".specify/scripts/powershell/setup-plan.ps1": "d3258fad7e108cf249176377da346cff8ed9beb5a3691274907cbe21a3503ec1",
     ".specify/scripts/powershell/setup-tasks.ps1": "943bbd3b41417627342e7523a1794e4fcae00d7b4376b9f83567a9564debd921",
     ".specify/scripts/powershell/markdown_sections.py": "5d3920f3049e629d9f5761ee6a221d16ea526070eedce5be3224ecc4ea491e60",
-    ".specify/templates/checklist-template.md": "856532b3cb66171c662cc16f16b31a5856e4655a8666aad1e545bbfc7f603ca1",
-    ".specify/templates/constitution-template.md": "ce7549540fa45543cca797a150201d868e64495fdff39dc38246fb17bd4024b3",
-    ".specify/templates/plan-template.md": "7e637502d41eccf0ca672496636365691fdca62ef37b27ec07fcb412dbfa90d4",
-    ".specify/templates/spec-template.md": "3945437fc35cd30a5b2bf7beea680337c3516826d3efa5a6b92c4a7eca1ba28e",
-    ".specify/templates/tasks-template.md": "fc29a233f6f5a27ca31f1aa46b596af6500c627441c6e62b2bc4a1d721525842",
+    ".specify/templates/checklist-template.md": "987475936c49d83c8e4ac79c6129cee94a87a7e6f3958ac586c6deecfd7d5b92",
+    ".specify/templates/constitution-template.md": "cd2d4cc1d68c3c5cbbe5d395d06f3e7b80500c4ae2a4e6e6f6713ccc2c821e2c",
+    ".specify/templates/plan-template.md": "76de3b9b6db19b017950b25330d64d5ae2ba11a41a28bb866287f78ba3255ff4",
+    ".specify/templates/spec-template.md": "221230c403f27c9be17df2dcd06eac6644b9e89f0fa9263e544a191e3fedbc77",
+    ".specify/templates/tasks-template.md": "c3814e0c8856997526fe568a2cfc05e322bf40a31862ffa45f8f3d0fd54427c2",
     ".specify/.gitignore": "0a61c5378b0bb2e0f85babff99c8b166f2170a2c12378cd17d929aa19296ec88"
   }
 }

@@ -2,16 +2,16 @@
 applyTo: "training_pc/**/*.{c,cc,cpp,h,hpp,py}"
 ---
 
-# PC tooling and dataset conventions
+# Quy ước công cụ PC và dataset
 
-- Keep WAV validation, feature extraction, dataset packaging, training, and
-  evaluation as distinct stages; do not silently change labels or preprocessing.
-- The production feature extractor uses the Silicon Labs SDK frontend. Do not
-  substitute Python DSP implementations unless the feature contract is
-  intentionally changed and verified.
-- Preserve the input contract, label ordering, dataset provenance, and
-  checksums. Do not overwrite processed datasets; use a new output directory.
-- Keep paths portable and Windows-compatible where the existing workflow
-  requires it. Report missing dependencies and invalid inputs explicitly.
-- Add focused tests for changed behavior and run the narrowest relevant test
-  or validation command.
+- Trước khi sửa, đọc root `AGENTS.md`, `training_pc/AGENTS.md` và `rules/coding-convention.md`. Nếu
+  task khớp skill trong `skills/` hoặc môi trường, đọc/nạp skill đó; chỉ dùng skill liên quan.
+- Tách riêng các bước kiểm tra WAV, trích feature, đóng gói dataset, huấn luyện và đánh giá. Không
+  tự ý đổi nhãn hoặc tiền xử lý.
+- Bộ trích feature production dùng frontend của Silicon Labs SDK. Không thay bằng DSP Python nếu
+  chưa chủ động đổi hợp đồng feature và kiểm chứng kết quả.
+- Giữ nguyên hợp đồng input, thứ tự nhãn, nguồn gốc dataset và checksum. Không ghi đè dataset đã xử
+  lý; xuất vào thư mục mới.
+- Giữ đường dẫn portable và tương thích Windows theo workflow hiện có. Báo rõ khi thiếu dependency
+  hoặc input không hợp lệ.
+- Với hành vi mới hoặc được sửa, thêm kiểm thử tập trung và chạy lệnh kiểm tra hẹp nhất phù hợp.

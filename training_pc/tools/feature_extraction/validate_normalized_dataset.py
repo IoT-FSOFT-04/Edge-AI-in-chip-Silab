@@ -17,7 +17,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, help="Optional historical package for selection comparison")
-    parser.add_argument("--exe", type=Path, default=Path(__file__).parent / "build/kws_features.exe")
+    default_exe = Path(__file__).parent / "build/kws_features.exe"
+    if not default_exe.is_file():
+        repo_exe = Path(__file__).resolve().parents[3] / "tools/feature_extraction/build/kws_features.exe"
+        if repo_exe.is_file():
+            default_exe = repo_exe
+    parser.add_argument("--exe", type=Path, default=default_exe)
     args = parser.parse_args()
     package, exe = args.package.resolve(), args.exe.resolve()
     baseline = args.baseline.resolve() if args.baseline else None
@@ -41,13 +46,25 @@ def main():
         assert np.isfinite(x).all()
         if baseline:
             np.testing.assert_array_equal(y, np.load(baseline / split / "y.npy"))
+            np.testing.assert_array_equal(
+                x, np.load(baseline / split / "X_normalized_float32.npy", allow_pickle=False)
+            )
+        wav_by_source = {}
         for i, row in enumerate(rows):
-            individual = package / row["normalized_feature"]
-            np.testing.assert_array_equal(x[i], np.load(individual, allow_pickle=False))
-            assert sha(individual) == row["normalized_feature_sha256"]
+            if "normalized_feature" in row:
+                individual = package / row["normalized_feature"]
+                np.testing.assert_array_equal(x[i], np.load(individual, allow_pickle=False))
+                assert sha(individual) == row["normalized_feature_sha256"]
+            else:
+                assert row["feature_index"] == i
+                assert not (folder / "features_normalized").exists()
+                if row["added_train_copy"]:
+                    assert row["wav"] == wav_by_source[row["source"]]
+                else:
+                    wav_by_source[row["source"]] = row["wav"]
             assert sha(package / row["wav"]) == row["source_sha256"]
             assert int(y[i]) == row["label_id"]
-            representatives.setdefault(row["label"], row)
+            representatives.setdefault(row["label"], (row, x[i]))
         means = x.mean(axis=(1, 2), dtype=np.float64)
         stds = x.std(axis=(1, 2), dtype=np.float64)
         constant = stds == 0
@@ -64,7 +81,7 @@ def main():
     max_error = 0.0
     # Re-extract one real sample per class and compare against MLTK's formula.
     with tempfile.TemporaryDirectory(prefix="kws_normalization_check_") as temp:
-        for label, row in representatives.items():
+        for label, (row, expected_feature) in representatives.items():
             prefix = Path(temp) / label
             subprocess.run([str(exe), str(package / row["wav"]), str(prefix)], check=True, capture_output=True)
             raw = np.load(str(prefix)+".u16.npy").astype(np.float32)
@@ -72,7 +89,7 @@ def main():
             ref /= ref.std() + 1e-6
             actual = np.load(str(prefix)+".f32.npy")
             np.testing.assert_allclose(actual, ref, atol=5e-4, rtol=5e-4)
-            np.testing.assert_array_equal(actual, np.load(package / row["normalized_feature"]))
+            np.testing.assert_array_equal(actual, expected_feature)
             max_error = max(max_error, float(np.abs(actual-ref).max()))
     print(json.dumps(dict(splits=summary, unchanged_baseline_selection=True if baseline else None,
                           pcm_overlap=0, checked_files=len(checks),

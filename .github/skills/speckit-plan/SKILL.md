@@ -1,7 +1,7 @@
 ---
 name: "speckit-plan"
-description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Thực hiện quy trình lập kế hoạch triển khai bằng mẫu plan để tạo các tài liệu thiết kế."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/plan.md"
@@ -9,159 +9,159 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before planning)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_plan` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các extension hook (trước khi lập kế hoạch)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp và tìm các mục trong khóa `hooks.before_plan`
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục như bình thường
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Chờ kết quả của lệnh hook trước khi chuyển sang phần Đề cương.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua
 
-## Outline
+## Đề cương
 
-1. **Setup**: Run `.specify/scripts/powershell/setup-plan.ps1 -Json` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, FEATURE_DIR, BRANCH. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Thiết lập**: Chạy `.specify/scripts/powershell/setup-plan.ps1 -Json` từ thư mục gốc của repo và phân tích JSON để lấy FEATURE_SPEC, IMPL_PLAN, FEATURE_DIR, BRANCH. Với dấu nháy đơn trong đối số như "I'm Groot", hãy dùng cú pháp escape: ví dụ 'I'\''m Groot' (hoặc dùng dấu nháy kép nếu có thể: "I'm Groot").
 
-2. **Load context**: Read FEATURE_SPEC and `.specify/memory/constitution.md`. Load IMPL_PLAN template (already copied).
+2. **Nạp ngữ cảnh**: Đọc FEATURE_SPEC và `.specify/memory/constitution.md`. Nạp mẫu IMPL_PLAN (đã được sao chép).
 
-3. **Execute plan workflow**: Follow the structure in IMPL_PLAN template to:
-   - Fill Technical Context (mark unknowns as "NEEDS CLARIFICATION")
-   - Fill Constitution Check section from constitution
-   - Evaluate gates (ERROR if violations unjustified)
-   - Phase 0: Generate research.md (resolve all NEEDS CLARIFICATION)
-   - Phase 1: Generate data-model.md, contracts/, quickstart.md
-   - Re-evaluate Constitution Check post-design
+3. **Thực hiện quy trình lập kế hoạch**: Làm theo cấu trúc trong mẫu IMPL_PLAN để:
+   - Điền Technical Context (đánh dấu thông tin chưa rõ là "NEEDS CLARIFICATION")
+   - Điền mục Constitution Check dựa trên constitution
+   - Đánh giá các cổng kiểm tra (báo ERROR nếu có vi phạm chưa được giải trình)
+   - Giai đoạn 0: Tạo research.md (giải quyết tất cả NEEDS CLARIFICATION)
+   - Giai đoạn 1: Tạo data-model.md, contracts/, quickstart.md
+   - Đánh giá lại Constitution Check sau khi hoàn tất thiết kế
 
-## Mandatory Post-Execution Hooks
+## Hook bắt buộc sau khi thực thi
 
-**You MUST complete this section before reporting completion to the user.**
+**Bạn PHẢI hoàn tất mục này trước khi báo cáo hoàn thành với người dùng.**
 
-Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_plan`, skip to the Completion Report.
-- If it exists, read it and look for entries under the `hooks.after_plan` key.
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue to the Completion Report.
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
+Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu tệp không tồn tại, hoặc không có hook nào được đăng ký trong `hooks.after_plan`, hãy chuyển đến Báo cáo hoàn thành.
+- Nếu tệp tồn tại, hãy đọc và tìm các mục trong khóa `hooks.after_plan`.
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (kèm lỗi parser) và chưa kiểm tra hook nào, bao gồm cả các hook bắt buộc (`optional: false`) được đăng ký tại đó, sau đó tiếp tục đến Báo cáo hoàn thành.
+- Loại bỏ các hook có `enabled` được đặt tường minh thành `false`. Mặc định xem các hook không có trường `enabled` là được bật.
+- Với từng hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook bắt buộc** (`optional: false`) — **Bạn PHẢI xuất `EXECUTE_COMMAND:` cho từng hook bắt buộc**:
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-  - **Optional hook** (`optional: true`):
+    Sau khi xuất khối trên, bạn **PHẢI** thực sự gọi hook và chờ hook hoàn tất trước khi tiếp tục. Chạy hook theo cách bạn sẽ tự chạy lệnh trong agent/phiên này (cách gọi có thể khác với mã `{command}` được hiển thị ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối đó không có nghĩa là hook đã được chạy.
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
 
-## Completion Report
+## Báo cáo hoàn thành
 
-Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated artifacts.
+Lệnh kết thúc sau giai đoạn thiết kế 1. Báo cáo branch, đường dẫn IMPL_PLAN và các tạo phẩm đã tạo.
 
-## Phases
+## Các giai đoạn
 
-### Phase 0: Outline & Research
+### Giai đoạn 0: Đề cương & Nghiên cứu
 
-1. **Extract unknowns from Technical Context** above:
-   - For each NEEDS CLARIFICATION → research task
-   - For each dependency → best practices task
-   - For each integration → patterns task
+1. **Trích xuất các điểm chưa rõ từ Technical Context** ở trên:
+   - Với mỗi mục NEEDS CLARIFICATION → tạo một tác vụ nghiên cứu
+   - Với mỗi dependency → tạo một tác vụ tìm hiểu các phương pháp tốt nhất
+   - Với mỗi integration → tạo một tác vụ tìm hiểu các mẫu thiết kế
 
-2. **Generate and dispatch research agents**:
+2. **Tạo và điều phối các agent nghiên cứu**:
 
    ```text
-   For each unknown in Technical Context:
-     Task: "Research {unknown} for {feature context}"
-   For each technology choice:
-     Task: "Find best practices for {tech} in {domain}"
+   Với mỗi điểm chưa rõ trong Technical Context:
+     Tác vụ: "Nghiên cứu {unknown} cho {feature context}"
+   Với mỗi lựa chọn công nghệ:
+     Tác vụ: "Tìm các phương pháp tốt nhất cho {tech} trong {domain}"
    ```
 
-3. **Consolidate findings** in `research.md` using format:
-   - Decision: [what was chosen]
-   - Rationale: [why chosen]
-   - Alternatives considered: [what else evaluated]
+3. **Tổng hợp kết quả** trong `research.md` theo định dạng:
+   - Decision: [lựa chọn đã đưa ra]
+   - Rationale: [lý do lựa chọn]
+   - Alternatives considered: [các phương án khác đã được đánh giá]
 
-**Output**: research.md with all NEEDS CLARIFICATION resolved
+**Đầu ra**: research.md đã giải quyết mọi mục NEEDS CLARIFICATION
 
-### Phase 1: Design & Contracts
+### Giai đoạn 1: Thiết kế & Hợp đồng
 
-**Prerequisites:** `research.md` complete
+**Điều kiện tiên quyết:** đã hoàn tất `research.md`
 
-1. **Extract entities from feature spec** → `data-model.md`:
-   - Entity name, fields, relationships
-   - Validation rules from requirements
-   - State transitions if applicable
+1. **Trích xuất thực thể từ đặc tả tính năng** → `data-model.md`:
+   - Tên thực thể, các trường, mối quan hệ
+   - Quy tắc xác thực từ các yêu cầu
+   - Các chuyển đổi trạng thái nếu có
 
-2. **Define interface contracts** (if project has external interfaces) → `/contracts/`:
-   - Identify what interfaces the project exposes to users or other systems
-   - Document the contract format appropriate for the project type
-   - Examples: public APIs for libraries, command schemas for CLI tools, endpoints for web services, grammars for parsers, UI contracts for applications
-   - Skip if project is purely internal (build scripts, one-off tools, etc.)
+2. **Định nghĩa các hợp đồng giao diện** (nếu dự án có giao diện bên ngoài) → `/contracts/`:
+   - Xác định những giao diện mà dự án cung cấp cho người dùng hoặc hệ thống khác
+   - Ghi lại định dạng hợp đồng phù hợp với loại dự án
+   - Ví dụ: public API cho thư viện, lược đồ lệnh cho công cụ CLI, endpoint cho dịch vụ web, ngữ pháp cho parser, hợp đồng UI cho ứng dụng
+   - Bỏ qua nếu dự án hoàn toàn nội bộ (script build, công cụ dùng một lần, v.v.)
 
-3. **Create quickstart validation guide** → `quickstart.md`:
-   - Document runnable validation scenarios that prove the feature works end-to-end
-   - Include prerequisites, setup commands, test/run commands, and expected outcomes
-   - Use links or references to contracts and data model details instead of duplicating them
-   - Do not include full implementation code, model/service/controller bodies, migrations, or complete test suites
-   - Keep this artifact as a validation/run guide; implementation details belong in `tasks.md` and the implementation phase
+3. **Tạo hướng dẫn xác thực quickstart** → `quickstart.md`:
+   - Ghi lại các kịch bản xác thực có thể chạy để chứng minh tính năng hoạt động xuyên suốt
+   - Bao gồm điều kiện tiên quyết, lệnh thiết lập, lệnh kiểm thử/chạy và kết quả mong đợi
+   - Dùng liên kết hoặc tham chiếu đến hợp đồng và chi tiết data model thay vì lặp lại nội dung
+   - Không đưa vào mã triển khai đầy đủ, phần thân model/service/controller, migration hoặc toàn bộ bộ kiểm thử
+   - Giữ tài liệu này ở dạng hướng dẫn xác thực/chạy; chi tiết triển khai thuộc về `tasks.md` và giai đoạn triển khai
 
-**Output**: data-model.md, /contracts/*, quickstart.md
+**Đầu ra**: data-model.md, /contracts/*, quickstart.md
 
-## Key rules
+## Quy tắc chính
 
-- Use absolute paths for filesystem operations; use project-relative paths for references in documentation
-- ERROR on gate failures or unresolved clarifications
+- Dùng đường dẫn tuyệt đối cho thao tác trên hệ thống tệp; dùng đường dẫn tương đối với dự án cho các tham chiếu trong tài liệu
+- Báo ERROR nếu cổng kiểm tra thất bại hoặc còn điểm cần làm rõ chưa được giải quyết
 
-## Done When
+## Tiêu chí hoàn tất
 
-- [ ] Plan workflow executed and design artifacts generated
-- [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
-- [ ] Completion reported to user with branch, plan path, and generated artifacts
+- [ ] Đã thực hiện quy trình lập kế hoạch và tạo các tạo phẩm thiết kế
+- [ ] Đã điều phối hoặc bỏ qua extension hook theo đúng các quy tắc trong phần Hook bắt buộc sau khi thực thi ở trên
+- [ ] Đã báo cáo hoàn thành với người dùng, gồm branch, đường dẫn plan và các tạo phẩm đã tạo

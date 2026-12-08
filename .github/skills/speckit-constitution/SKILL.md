@@ -1,7 +1,7 @@
 ---
 name: "speckit-constitution"
-description: "Create or update the project constitution from interactive or provided principle inputs."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Tạo mới hoặc cập nhật hiến chương dự án từ các nguyên tắc do người dùng cung cấp hoặc nhập tương tác."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/."
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/constitution.md"
@@ -9,172 +9,203 @@ metadata:
 ---
 
 
-## User Input
+## Đầu vào của người dùng
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét đầu vào của người dùng trước khi tiếp tục (nếu đầu vào không rỗng).
 
-## Scope Guard
+## Giới hạn phạm vi
 
-This command's own work is limited to updating the project constitution itself. Dependent templates
-and commands read the constitution at runtime and are not modified here.
+Phạm vi công việc của lệnh này chỉ giới hạn ở việc cập nhật chính hiến chương dự án. Các mẫu
+và lệnh phụ thuộc sẽ đọc hiến chương khi chạy và không được chỉnh sửa tại đây.
 
-- Classify every part of the user input as either constitution content or a separate,
-  non-governance intent.
-- If the input includes feature implementation, code generation, refactoring, building, or
-  deployment requests, you **MUST NOT** execute them. Extract them as deferred intents instead.
-- You **MUST NOT** create, modify, or delete application source files, feature routes,
-  components, tests, deployment files, or other artifacts unrelated to the constitution
-  workflow.
-- If it is unclear whether an instruction is constitution content, ask for clarification before
-  making changes.
-- After completing the constitution update, include a `Next Actions` section for each deferred
-  intent. List the original intent and suggest the appropriate follow-up Spec Kit command, such
-  as `/speckit-specify`, without invoking it.
-- If there are no non-governance intents, omit the `Next Actions` section.
+- Phân loại từng phần trong đầu vào của người dùng thành nội dung hiến chương hoặc ý định riêng
+  không thuộc phạm vi quản trị.
+- Nếu đầu vào bao gồm yêu cầu triển khai tính năng, tạo mã, tái cấu trúc, xây dựng hoặc triển khai
+  phần mềm, bạn **KHÔNG ĐƯỢC** thực hiện chúng. Thay vào đó, hãy ghi nhận chúng thành các ý định
+  được hoãn lại.
+- Bạn **KHÔNG ĐƯỢC** tạo, sửa đổi hoặc xóa các tệp mã nguồn ứng dụng, tuyến tính năng,
+  thành phần, kiểm thử, tệp triển khai hay hiện vật khác không liên quan đến quy trình hiến chương.
+- Nếu không rõ một chỉ thị có phải là nội dung hiến chương hay không, hãy yêu cầu làm rõ trước khi
+  thay đổi.
+- Sau khi cập nhật hiến chương, hãy thêm phần `Next Actions` cho mỗi ý định được hoãn lại. Liệt kê
+  ý định ban đầu và đề xuất lệnh Spec Kit phù hợp để tiếp tục, chẳng hạn `/speckit-specify`,
+  nhưng không gọi lệnh đó.
+- Nếu không có ý định nào nằm ngoài phạm vi quản trị, hãy bỏ phần `Next Actions`.
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before constitution update)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_constitution` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các hook mở rộng (trước khi cập nhật hiến chương)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp đó và tìm các mục trong khóa `hooks.before_constitution`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Chờ kết quả của lệnh hook trước khi tiếp tục đến phần Quy trình.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.
 
-## Outline
+## Quy trình
 
-You are updating the project constitution at `.specify/memory/constitution.md`. The active
-constitution scaffold is resolved at command time from `constitution-template` through the Spec Kit
-preset/template resolution stack.
+Bạn đang cập nhật hiến chương dự án tại `.specify/memory/constitution.md`. Khung hiến chương đang
+được sử dụng sẽ được phân giải tại thời điểm chạy lệnh từ `constitution-template`, thông qua ngăn
+xếp phân giải preset/mẫu của Spec Kit.
 
-Follow this execution flow:
+Thực hiện theo quy trình sau:
 
-1. Run `.specify/scripts/powershell/resolve-template.ps1 constitution-template -Json` from the repository root and parse `TEMPLATE_CONTENT` as the active template.
-   - The shared resolver applies project overrides, composing preset layers, and extension layers
-     before the core template fallback. It MUST succeed before continuing.
-   - If it fails, stop and report the resolution error; do not continue with only one contributing
-     template layer.
-   - If `.specify/memory/constitution.md` exists, load it as the source of current project-specific
-     values and amendments. Preserve information that is still applicable when applying the newly
-     resolved scaffold.
-   - If it does not exist, use the resolved template as the initial document.
-   - Do not write back to any versioned template layer.
-   - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
-   **IMPORTANT**: The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
+1. Chạy `.specify/scripts/powershell/resolve-template.ps1 constitution-template -Json` từ thư mục
+   gốc của repository và phân tích `TEMPLATE_CONTENT` làm mẫu đang được sử dụng.
+   - Bộ phân giải dùng chung áp dụng các ghi đè của dự án, kết hợp các lớp preset và lớp mở rộng
+     trước khi dùng mẫu lõi dự phòng. Lệnh này PHẢI chạy thành công trước khi tiếp tục.
+   - Nếu thất bại, hãy dừng lại và báo lỗi phân giải; không tiếp tục chỉ với một lớp mẫu thành phần.
+   - Nếu `.specify/memory/constitution.md` tồn tại, hãy tải tệp đó làm nguồn chứa các giá trị và sửa
+     đổi hiện hành dành riêng cho dự án. Khi áp dụng khung vừa phân giải, hãy giữ lại thông tin vẫn
+     còn phù hợp.
+   - Nếu tệp không tồn tại, hãy dùng mẫu đã phân giải làm tài liệu ban đầu.
+   - Không ghi ngược vào bất kỳ lớp mẫu nào được quản lý phiên bản.
+   - Xác định mọi token giữ chỗ có dạng `[ALL_CAPS_IDENTIFIER]`.
+   **QUAN TRỌNG**: Người dùng có thể yêu cầu ít hoặc nhiều nguyên tắc hơn số lượng trong mẫu. Nếu
+   người dùng nêu số lượng, hãy tuân theo số đó và bám theo mẫu tổng quát. Bạn sẽ cập nhật tài liệu
+   cho phù hợp.
 
-2. Collect/derive values for placeholders:
-   - If user input (conversation) supplies a value, use it.
-   - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
-   - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
-   - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
-     - MAJOR: Backward incompatible governance/principle removals or redefinitions.
-     - MINOR: New principle/section added or materially expanded guidance.
-     - PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
-   - If version bump type ambiguous, propose reasoning before finalizing.
+2. Thu thập hoặc suy ra giá trị cho các token giữ chỗ:
+   - Nếu đầu vào của người dùng (cuộc hội thoại) cung cấp giá trị, hãy dùng giá trị đó.
+   - Nếu không, hãy suy luận từ ngữ cảnh hiện có trong repository (README, tài liệu, các phiên bản
+     hiến chương trước nếu được nhúng trong đó).
+   - Với ngày quản trị: `RATIFICATION_DATE` là ngày thông qua ban đầu (nếu không biết, hãy hỏi hoặc
+     đánh dấu TODO); `LAST_AMENDED_DATE` là ngày hiện tại nếu có thay đổi, nếu không thì giữ nguyên
+     ngày trước đó.
+   - `CONSTITUTION_VERSION` phải tăng theo quy tắc semantic versioning:
+     - MAJOR: Các thay đổi không tương thích ngược trong quản trị, hoặc xóa/định nghĩa lại nguyên tắc.
+     - MINOR: Thêm nguyên tắc/mục mới hoặc mở rộng đáng kể hướng dẫn.
+     - PATCH: Làm rõ, chỉnh sửa câu chữ, sửa lỗi đánh máy hoặc tinh chỉnh không làm thay đổi ý nghĩa.
+   - Nếu chưa rõ cần tăng phiên bản ở mức nào, hãy đề xuất lý do trước khi hoàn tất.
 
-3. Draft the updated constitution content using the resolved template as the required structure:
-   - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet—explicitly justify any left).
-   - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
-   - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
-   - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
+3. Soạn nội dung hiến chương đã cập nhật theo cấu trúc bắt buộc của mẫu đã phân giải:
+   - Thay mọi token giữ chỗ bằng văn bản cụ thể (không để lại token trong ngoặc vuông, trừ các vị trí
+     trong mẫu mà dự án chủ ý giữ lại và chưa định nghĩa—hãy giải thích rõ từng vị trí như vậy).
+   - Giữ nguyên cấp bậc tiêu đề. Có thể xóa chú thích sau khi đã thay thế, trừ khi chúng vẫn cung cấp
+     hướng dẫn làm rõ.
+   - Đảm bảo mỗi mục Nguyên tắc có một dòng tên ngắn gọn, một đoạn văn (hoặc danh sách gạch đầu dòng)
+     nêu các quy tắc không thể thỏa hiệp, và lý do rõ ràng nếu lý do đó không hiển nhiên.
+   - Đảm bảo mục Governance nêu quy trình sửa đổi, chính sách phiên bản và kỳ vọng về việc rà soát
+     tuân thủ.
 
-4. Produce a Sync Impact Report as an HTML comment at the top of the constitution file after update.
-   This report is temporary scratch material for human review of the amendment, not governance
-   content; it is expected to be removed before the amended constitution file is committed.
-   - Version change: old → new
-   - List of modified principles (old title → new title if renamed)
-   - Added sections
-   - Removed sections
-   - Follow-up TODOs if any placeholders intentionally deferred.
+4. Sau khi cập nhật, tạo Sync Impact Report dưới dạng chú thích HTML ở đầu tệp hiến chương.
+   Báo cáo này là nội dung nháp tạm thời để con người rà soát sửa đổi, không phải nội dung quản trị;
+   dự kiến sẽ xóa báo cáo trước khi commit tệp hiến chương đã sửa đổi.
+   - Thay đổi phiên bản: cũ → mới
+   - Liệt kê các nguyên tắc đã sửa đổi (tiêu đề cũ → tiêu đề mới nếu đổi tên)
+   - Các mục được thêm
+   - Các mục bị xóa
+   - TODO cần theo dõi nếu có token giữ chỗ được cố ý hoãn lại.
 
-5. Validation before final output:
-   - No remaining unexplained bracket tokens.
-   - Version line matches report.
-   - Dates ISO format YYYY-MM-DD.
-   - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
+5. Xác thực trước khi xuất kết quả cuối:
+   - Không còn token trong ngoặc vuông nào chưa được giải thích.
+   - Dòng phiên bản khớp với báo cáo.
+   - Ngày tháng theo định dạng ISO YYYY-MM-DD.
+   - Các nguyên tắc phải ở dạng khẳng định, có thể kiểm chứng và tránh ngôn từ mơ hồ ("should" →
+     thay bằng MUST/SHOULD kèm lý do khi phù hợp).
 
-6. Write the completed constitution back to `.specify/memory/constitution.md` (overwrite).
+6. Ghi đè hiến chương đã hoàn tất vào `.specify/memory/constitution.md`.
 
-7. Output a final summary to the user with:
-   - New version and bump rationale.
-   - Any TODO placeholders or deferred items requiring manual follow-up.
-   - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
-   - A `Next Actions` section for any deferred non-governance intents.
+7. Xuất bản tóm tắt cuối cùng cho người dùng, gồm:
+   - Phiên bản mới và lý do tăng phiên bản.
+   - Mọi token giữ chỗ TODO hoặc mục được hoãn lại cần theo dõi thủ công.
+   - Commit message được đề xuất (ví dụ: `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
+   - Phần `Next Actions` cho mọi ý định ngoài phạm vi quản trị đã được hoãn lại.
 
-Formatting & Style Requirements:
+Yêu cầu về định dạng và phong cách:
 
-- Use Markdown headings exactly as in the template (do not demote/promote levels).
-- Wrap long rationale lines to keep readability (<100 chars ideally) but do not hard enforce with awkward breaks.
-- Keep a single blank line between sections.
-- Avoid trailing whitespace.
+- Dùng chính xác các tiêu đề Markdown như trong mẫu (không hạ hoặc nâng cấp tiêu đề).
+- Ngắt dòng các phần giải thích dài để dễ đọc (lý tưởng là dưới 100 ký tự), nhưng không ép ngắt
+  theo cách gây khó đọc.
+- Giữ một dòng trống giữa các mục.
+- Tránh khoảng trắng ở cuối dòng.
 
-If the user supplies partial updates (e.g., only one principle revision), still perform validation and version decision steps.
+Nếu người dùng chỉ cung cấp cập nhật một phần (ví dụ: chỉ sửa đổi một nguyên tắc), vẫn thực hiện
+các bước xác thực và quyết định phiên bản.
 
-If critical info missing (e.g., ratification date truly unknown), insert `TODO(<FIELD_NAME>): explanation` and include in the Sync Impact Report under deferred items.
+Nếu thiếu thông tin quan trọng (ví dụ: thực sự không biết ngày thông qua), hãy chèn
+`TODO(<FIELD_NAME>): explanation` và liệt kê trong Sync Impact Report ở phần mục được hoãn lại.
 
-Write only `.specify/memory/constitution.md`; do not create or modify template source files.
+Chỉ ghi vào `.specify/memory/constitution.md`; không tạo hoặc sửa đổi các tệp nguồn của mẫu.
 
-## Post-Execution Checks
+## Kiểm tra sau khi thực thi
 
-**Check for extension hooks (after constitution update)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_constitution` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các hook mở rộng (sau khi cập nhật hiến chương)**:
+Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, hãy đọc tệp đó và tìm các mục trong khóa `hooks.after_constitution`.
+- Nếu không thể phân tích cú pháp YAML hoặc tệp không hợp lệ, đừng âm thầm bỏ qua: hãy cho người dùng
+  biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và không hook nào
+  được kiểm tra, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục
+  như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường
+  `enabled` là được bật.
+- Với mỗi hook còn lại, **không** cố diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, hãy xem hook là có thể thực thi.
+  - Nếu hook có `condition` không rỗng, hãy bỏ qua hook đó và để phần triển khai HookExecutor đánh
+    giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, hãy thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ,
+  `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, hãy xuất nội dung sau tùy theo cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và đợi hook chạy xong rồi mới tiếp tục. Hãy
+    chạy hook theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác với mã
+    `{command}` hiển thị ở trên, ví dụ agent ở chế độ skills có thể chạy dưới dạng
+    `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.

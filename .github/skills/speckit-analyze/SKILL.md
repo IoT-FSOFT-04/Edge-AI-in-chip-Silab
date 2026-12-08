@@ -1,7 +1,7 @@
 ---
 name: "speckit-analyze"
-description: "Perform a non-destructive cross-artifact consistency and quality analysis across spec.md, plan.md, and tasks.md after task generation."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Phân tích tính nhất quán và chất lượng giữa các tài liệu spec.md, plan.md và tasks.md theo cách không phá hủy, sau khi tạo tasks."
+compatibility: "Yêu cầu cấu trúc dự án spec-kit có thư mục .specify/"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/analyze.md"
@@ -9,272 +9,272 @@ metadata:
 ---
 
 
-## User Input
+## Nội dung người dùng nhập
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Bạn **PHẢI** xem xét nội dung người dùng nhập trước khi tiếp tục (nếu không để trống).
 
-## Pre-Execution Checks
+## Kiểm tra trước khi thực thi
 
-**Check for extension hooks (before analysis)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_analyze` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Kiểm tra các hook mở rộng (trước khi phân tích)**:
+- Kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, đọc tệp và tìm các mục trong khóa `hooks.before_analyze`.
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và chưa kiểm tra hook nào, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường `enabled` là được bật.
+- Với mỗi hook còn lại, **không** diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, xem hook là có thể thực thi.
+  - Nếu hook định nghĩa `condition` không rỗng, bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook trước tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Hook trước tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Goal.
+    Chờ kết quả của lệnh hook trước khi tiếp tục đến Mục tiêu.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và chờ hook hoàn tất rồi mới tiếp tục. Hãy chạy theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác mã `{command}` nguyên văn ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.
 
-## Goal
+## Mục tiêu
 
-Identify inconsistencies, duplications, ambiguities, and underspecified items across the three core artifacts (`spec.md`, `plan.md`, `tasks.md`) before implementation. When `data-model.md` exists, also check constrained-field task citations and constraint consistency against it. This command MUST run only after `/speckit-tasks` has successfully produced a complete `tasks.md`.
+Trước khi triển khai, hãy xác định các điểm không nhất quán, trùng lặp, mơ hồ và chưa được đặc tả đầy đủ giữa ba tài liệu cốt lõi (`spec.md`, `plan.md`, `tasks.md`). Khi có `data-model.md`, hãy kiểm tra thêm việc các tác vụ trích dẫn trường bị ràng buộc và tính nhất quán của các ràng buộc so với tài liệu này. Chỉ được chạy lệnh này sau khi `/speckit-tasks` đã tạo thành công tệp `tasks.md` hoàn chỉnh.
 
-## Operating Constraints
+## Ràng buộc vận hành
 
-**STRICTLY READ-ONLY**: Do **not** modify any files. Output a structured analysis report. Offer an optional remediation plan (user must explicitly approve before any follow-up editing commands would be invoked manually).
+**CHỈ ĐỌC NGHIÊM NGẶT**: **Không** sửa đổi bất kỳ tệp nào. Xuất báo cáo phân tích có cấu trúc. Có thể đề xuất kế hoạch khắc phục tùy chọn (người dùng phải chấp thuận rõ ràng trước khi tự gọi bất kỳ lệnh chỉnh sửa tiếp theo nào).
 
-**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is **non-negotiable** within this analysis scope. Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks—not dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/speckit-analyze`.
+**Thẩm quyền của hiến chương**: Hiến chương dự án (`.specify/memory/constitution.md`) là **không thể thương lượng** trong phạm vi phân tích này. Mâu thuẫn với hiến chương tự động được xếp mức NGHIÊM TRỌNG và cần điều chỉnh spec, plan hoặc tasks — không được làm suy yếu, diễn giải lại hay âm thầm bỏ qua nguyên tắc. Nếu cần thay đổi chính một nguyên tắc, việc đó phải được thực hiện riêng bằng một lần cập nhật hiến chương rõ ràng bên ngoài `/speckit-analyze`.
 
-## Execution Steps
+## Các bước thực thi
 
-### 1. Initialize Analysis Context
+### 1. Khởi tạo ngữ cảnh phân tích
 
-Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
+Chạy `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` một lần từ thư mục gốc repo và phân tích JSON để lấy FEATURE_DIR và AVAILABLE_DOCS. Tạo các đường dẫn tuyệt đối:
 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
 - DATA_MODEL = FEATURE_DIR/data-model.md (optional)
 
-Abort with an error message if any required file is missing (instruct the user to run missing prerequisite command).
-For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+Nếu thiếu bất kỳ tệp bắt buộc nào, hãy dừng và báo lỗi (hướng dẫn người dùng chạy lệnh tiên quyết còn thiếu).
+Với dấu nháy đơn trong đối số, chẳng hạn "I'm Groot", hãy dùng cú pháp escape: ví dụ 'I'\''m Groot' (hoặc dùng dấu nháy kép nếu có thể: "I'm Groot").
 
-### 2. Load Artifacts (Progressive Disclosure)
+### 2. Tải tài liệu (tiết lộ thông tin từng bước)
 
-Load only the minimal necessary context from each artifact:
+Chỉ tải ngữ cảnh tối thiểu cần thiết từ mỗi tài liệu:
 
-**From spec.md:**
+**Từ spec.md:**
 
-- Overview/Context
-- Functional Requirements
-- Success Criteria (measurable outcomes — e.g., performance, security, availability, user success, business impact)
-- User Stories
-- Edge Cases (if present)
+- Tổng quan/Ngữ cảnh.
+- Yêu cầu chức năng.
+- Tiêu chí thành công (kết quả có thể đo lường — ví dụ: hiệu năng, bảo mật, tính sẵn sàng, mức độ thành công của người dùng, tác động kinh doanh).
+- Câu chuyện người dùng.
+- Trường hợp biên (nếu có).
 
-**From plan.md:**
+**Từ plan.md:**
 
-- Architecture/stack choices
-- Data Model references
-- Phases
-- Technical constraints
+- Lựa chọn kiến trúc/ngăn xếp công nghệ.
+- Tham chiếu Mô hình dữ liệu.
+- Các giai đoạn.
+- Ràng buộc kỹ thuật.
 
-**From tasks.md:**
+**Từ tasks.md:**
 
-- Task IDs
-- Descriptions
-- Phase grouping
-- Parallel markers [P]
-- Referenced file paths
+- ID tác vụ.
+- Mô tả.
+- Nhóm giai đoạn.
+- Dấu đánh dấu chạy song song [P].
+- Đường dẫn tệp được tham chiếu.
 
-**From data-model.md (if present):**
+**Từ data-model.md (nếu có):**
 
-- Entity and exact field names, canonical source locations, and explicit constraints (max/min length, nullable/required, enum values, validation rules), including constraints encoded in field types
-- If absent or no constrained fields exist, constrained-field checks are not applicable; do not invent fields or constraints or fail analysis for the missing optional document
+- Thực thể và tên trường chính xác, vị trí nguồn chuẩn tắc và các ràng buộc được nêu rõ (độ dài tối đa/tối thiểu, nullable/bắt buộc, giá trị enum, quy tắc xác thực), bao gồm cả ràng buộc được mã hóa trong kiểu trường.
+- Nếu không có tệp hoặc không có trường bị ràng buộc, việc kiểm tra trường bị ràng buộc không áp dụng; không bịa ra trường hay ràng buộc, cũng không được xem việc thiếu tài liệu tùy chọn này là lý do khiến phân tích thất bại.
 
-**From constitution:**
+**Từ hiến chương:**
 
-- Load `.specify/memory/constitution.md` for principle validation
+- Tải `.specify/memory/constitution.md` để xác thực các nguyên tắc.
 
-### 3. Build Semantic Models
+### 3. Xây dựng mô hình ngữ nghĩa
 
-Create internal representations (do not include raw artifacts in output):
+Tạo biểu diễn nội bộ (không đưa nguyên văn tài liệu vào kết quả):
 
-- **Requirements inventory**: For each Functional Requirement (FR-###) and Success Criterion (SC-###), record a stable key. Use the explicit FR-/SC- identifier as the primary key when present, and optionally also derive an imperative-phrase slug for readability (e.g., "User can upload file" → `user-can-upload-file`). Include only Success Criteria items that require buildable work (e.g., load-testing infrastructure, security audit tooling), and exclude post-launch outcome metrics and business KPIs (e.g., "Reduce support tickets by 50%").
-- **User story/action inventory**: Discrete user actions with acceptance criteria
-- **Task coverage mapping**: Map each task to one or more requirements or stories (inference by keyword / explicit reference patterns like IDs or key phrases)
-- **Constrained-field inventory** (when applicable): Record each canonical `Entity.field`, its constraints, and its location in data-model.md; keep identically named fields on different entities distinct
-- **Field citation mapping** (when applicable): Map explicit data-model.md references with exact `Entity.field` identities to implementing task IDs and task locations; retain unresolved references and task-stated constraints for the detection passes
-- **Constitution rule set**: Extract principle names and MUST/SHOULD normative statements
+- **Danh mục yêu cầu**: Với mỗi Yêu cầu chức năng (FR-###) và Tiêu chí thành công (SC-###), ghi lại một khóa ổn định. Nếu có, dùng mã FR-/SC- được nêu rõ làm khóa chính; tùy chọn tạo thêm slug dạng cụm từ mệnh lệnh để dễ đọc (ví dụ: "Người dùng có thể tải tệp lên" → `user-can-upload-file`). Chỉ đưa vào các mục Tiêu chí thành công đòi hỏi công việc có thể xây dựng (ví dụ: hạ tầng kiểm thử tải, công cụ kiểm toán bảo mật), đồng thời loại trừ các chỉ số kết quả sau phát hành và KPI kinh doanh (ví dụ: "Giảm 50% số phiếu yêu cầu hỗ trợ").
+- **Danh mục hành động/câu chuyện người dùng**: Các hành động riêng biệt của người dùng cùng tiêu chí chấp nhận.
+- **Ánh xạ phạm vi bao phủ tác vụ**: Ánh xạ mỗi tác vụ vào một hoặc nhiều yêu cầu hoặc câu chuyện (suy luận dựa trên từ khóa/các mẫu tham chiếu rõ ràng như ID hoặc cụm từ khóa).
+- **Danh mục trường bị ràng buộc** (nếu áp dụng): Ghi lại từng `Entity.field` chuẩn tắc, các ràng buộc và vị trí của trường trong data-model.md; phân biệt các trường trùng tên thuộc những thực thể khác nhau.
+- **Ánh xạ trích dẫn trường** (nếu áp dụng): Ánh xạ các tham chiếu rõ ràng đến data-model.md với định danh `Entity.field` chính xác vào ID tác vụ triển khai và vị trí của tác vụ; giữ lại các tham chiếu chưa phân giải và các ràng buộc được nêu trong tác vụ để dùng trong các lượt phát hiện vấn đề.
+- **Tập hợp quy tắc hiến chương**: Trích xuất tên nguyên tắc và các phát biểu chuẩn tắc MUST/SHOULD.
 
-### 4. Detection Passes (Token-Efficient Analysis)
+### 4. Các lượt phát hiện vấn đề (phân tích tiết kiệm token)
 
-Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
+Tập trung vào các phát hiện có tín hiệu rõ ràng. Giới hạn tổng cộng 50 phát hiện; gộp phần còn lại vào bản tóm tắt các phát hiện vượt giới hạn.
 
-#### A. Duplication Detection
+#### A. Phát hiện trùng lặp
 
-- Identify near-duplicate requirements
-- Mark lower-quality phrasing for consolidation
+- Xác định các yêu cầu gần trùng lặp.
+- Đánh dấu cách diễn đạt kém rõ ràng hơn để hợp nhất.
 
-#### B. Ambiguity Detection
+#### B. Phát hiện điểm mơ hồ
 
-- Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria
-- Flag unresolved placeholders (TODO, TKTK, ???, `<placeholder>`, etc.)
+- Đánh dấu các tính từ mơ hồ (nhanh, có khả năng mở rộng, an toàn, trực quan, mạnh mẽ) không có tiêu chí đo lường.
+- Đánh dấu các chỗ giữ chỗ chưa được giải quyết (TODO, TKTK, ???, `<placeholder>`, v.v.).
 
-#### C. Underspecification
+#### C. Phát hiện đặc tả chưa đầy đủ
 
-- Requirements with verbs but missing object or measurable outcome
-- User stories missing acceptance criteria alignment
-- Tasks referencing files or components not defined in spec/plan
+- Yêu cầu có động từ nhưng thiếu đối tượng hoặc kết quả đo lường được.
+- Câu chuyện người dùng chưa được đối chiếu với tiêu chí chấp nhận.
+- Tác vụ tham chiếu tệp hoặc thành phần chưa được xác định trong spec/plan.
 
-#### D. Constitution Alignment
+#### D. Đối chiếu với hiến chương
 
-- Any requirement or plan element conflicting with a MUST principle
-- Missing mandated sections or quality gates from constitution
+- Bất kỳ yêu cầu hoặc nội dung nào trong plan mâu thuẫn với nguyên tắc MUST.
+- Thiếu các phần hoặc cổng chất lượng được hiến chương yêu cầu.
 
-#### E. Coverage Gaps
+#### E. Khoảng trống về phạm vi bao phủ
 
-- Requirements with zero associated tasks
-- Tasks with no mapped requirement/story
-- Success Criteria requiring buildable work (performance, security, availability) not reflected in tasks
-- Each constrained field without an explicit `data-model.md` + `Entity.field` citation in at least one implementing task. Generic document/entity references, bare field names, and test-only references do not count; a shared implementing task may cite multiple fields, including fields implemented before later stories
-- Require an explicit association between each cited field and its canonical definition. Mere co-occurrence of a document reference and a field mention is not a citation; for example, task prose setting `Request.SuspendReason` to 500 is not a citation just because the task cites data-model.md for `Request.Remark`
-- Report unresolved field citations with their task IDs and locations; they must not be guessed as aliases or counted as coverage for another field. Also report any canonical field left uncovered
+- Yêu cầu không có tác vụ nào liên quan.
+- Tác vụ không ánh xạ được vào yêu cầu/câu chuyện nào.
+- Tiêu chí thành công đòi hỏi công việc có thể xây dựng (hiệu năng, bảo mật, tính sẵn sàng) nhưng không được phản ánh trong tasks.
+- Mỗi trường bị ràng buộc chưa được trích dẫn rõ bằng `data-model.md` + `Entity.field` trong ít nhất một tác vụ triển khai. Tham chiếu chung đến tài liệu/thực thể, tên trường đứng riêng và tham chiếu chỉ dùng cho kiểm thử đều không được tính; một tác vụ triển khai dùng chung có thể trích dẫn nhiều trường, bao gồm cả những trường được triển khai trước các câu chuyện sau này.
+- Yêu cầu phải có liên kết rõ ràng giữa từng trường được trích dẫn và định nghĩa chuẩn tắc của trường đó. Chỉ việc một tham chiếu tài liệu và tên trường cùng xuất hiện không được xem là trích dẫn; ví dụ, nội dung tác vụ đặt `Request.SuspendReason` thành 500 không được coi là trích dẫn trường chỉ vì tác vụ viện dẫn data-model.md cho `Request.Remark`.
+- Báo cáo các trích dẫn trường chưa phân giải kèm ID tác vụ và vị trí của chúng; không được đoán chúng là bí danh hoặc tính chúng là phạm vi bao phủ của trường khác. Đồng thời báo cáo mọi trường chuẩn tắc chưa được bao phủ.
 
-#### F. Inconsistency
+#### F. Không nhất quán
 
-- Terminology drift (same concept named differently across files)
-- Data entities referenced in plan but absent in spec (or vice versa)
-- Task ordering contradictions (e.g., integration tasks before foundational setup tasks without dependency note)
-- Conflicting requirements (e.g., one requires Next.js while other specifies Vue)
-- Task-stated field constraints that contradict data-model.md, even when a valid citation is present. Compare any clearly identified field's task prose even when its citation is missing; check length, nullable/required status, enum values, and validation rules
-- For each field mismatch, identify the exact `Entity.field`, task ID, canonical and task-stated restrictions, and both source locations. Do not flag citation-only tasks or semantically matching paraphrases for omitting/rewording constraint values. Do not invent canonical values when the source restriction is unclear; use the existing ambiguity/underspecification passes for unclear definitions
+- Trôi lệch thuật ngữ (cùng một khái niệm được gọi bằng tên khác nhau giữa các tệp).
+- Thực thể dữ liệu được nhắc đến trong plan nhưng không có trong spec (hoặc ngược lại).
+- Mâu thuẫn về thứ tự tác vụ (ví dụ: tác vụ tích hợp xuất hiện trước các tác vụ thiết lập nền tảng mà không có ghi chú về phần phụ thuộc).
+- Yêu cầu xung đột (ví dụ: một tài liệu yêu cầu Next.js nhưng tài liệu khác chỉ định Vue).
+- Các ràng buộc trường được nêu trong tác vụ mâu thuẫn với data-model.md, kể cả khi có trích dẫn hợp lệ. Hãy đối chiếu nội dung tác vụ của mọi trường được xác định rõ, ngay cả khi thiếu trích dẫn; kiểm tra độ dài, trạng thái nullable/bắt buộc, giá trị enum và quy tắc xác thực.
+- Với mỗi điểm không khớp về trường, hãy nêu chính xác `Entity.field`, ID tác vụ, các ràng buộc chuẩn tắc và ràng buộc trong tác vụ, cùng vị trí của cả hai nguồn. Không đánh dấu các tác vụ chỉ có trích dẫn hoặc các cách diễn đạt lại tương đương về ngữ nghĩa là thiếu giá trị ràng buộc. Không tự đặt ra giá trị chuẩn tắc khi ràng buộc trong nguồn không rõ; hãy dùng các lượt phát hiện điểm mơ hồ/đặc tả chưa đầy đủ hiện có để báo định nghĩa chưa rõ.
 
-### 5. Severity Assignment
+### 5. Xếp mức độ nghiêm trọng
 
-Use this heuristic to prioritize findings:
+Dùng tiêu chí gợi ý sau để ưu tiên các phát hiện:
 
-- **CRITICAL**: Violates constitution MUST, missing core spec artifact, or requirement with zero coverage that blocks baseline functionality
-- **HIGH**: Duplicate or conflicting requirement, ambiguous security/performance attribute, untestable acceptance criterion, missing/unresolved constrained-field citations (Coverage), or contradictory task constraints (Inconsistency); retain CRITICAL escalation above
-- **MEDIUM**: Terminology drift, missing non-functional task coverage, underspecified edge case
-- **LOW**: Style/wording improvements, minor redundancy not affecting execution order
+- **NGHIÊM TRỌNG**: Vi phạm nguyên tắc MUST trong hiến chương, thiếu tài liệu đặc tả cốt lõi, hoặc yêu cầu không có phạm vi bao phủ nào khiến chức năng cơ bản bị cản trở.
+- **CAO**: Yêu cầu trùng lặp hoặc xung đột, thuộc tính bảo mật/hiệu năng mơ hồ, tiêu chí chấp nhận không thể kiểm thử, thiếu/chưa phân giải trích dẫn trường bị ràng buộc (Phạm vi bao phủ), hoặc ràng buộc tác vụ mâu thuẫn (Không nhất quán); vẫn giữ mức NGHIÊM TRỌNG nếu tiêu chí phía trên áp dụng.
+- **TRUNG BÌNH**: Trôi lệch thuật ngữ, thiếu phạm vi bao phủ tác vụ phi chức năng, trường hợp biên được đặc tả chưa đầy đủ.
+- **THẤP**: Cải thiện văn phong/cách diễn đạt, dư thừa nhỏ không ảnh hưởng đến thứ tự thực hiện.
 
-### 6. Produce Compact Analysis Report
+### 6. Tạo báo cáo phân tích ngắn gọn
 
-Output a Markdown report (no file writes) with the following structure:
+Xuất báo cáo Markdown (không ghi tệp) theo cấu trúc sau:
 
-## Specification Analysis Report
+## Báo cáo phân tích đặc tả
 
-| ID | Category | Severity | Location(s) | Summary | Recommendation |
+| ID | Danh mục | Mức độ nghiêm trọng | Vị trí | Tóm tắt | Khuyến nghị |
 |----|----------|----------|-------------|---------|----------------|
-| A1 | Duplication | HIGH | spec.md:L120-134 | Two similar requirements ... | Merge phrasing; keep clearer version |
+| A1 | Trùng lặp | CAO | spec.md:L120-134 | Hai yêu cầu tương tự nhau ... | Hợp nhất cách diễn đạt; giữ lại phiên bản rõ ràng hơn |
 
-(Add one row per finding; generate stable IDs prefixed by category initial.)
+(Thêm một hàng cho mỗi phát hiện; tạo ID ổn định có tiền tố là chữ cái đầu của danh mục.)
 
-**Coverage Summary Table:**
+**Bảng tóm tắt phạm vi bao phủ:**
 
-| Requirement Key | Has Task? | Task IDs | Notes |
+| Khóa yêu cầu | Có tác vụ? | ID tác vụ | Ghi chú |
 |-----------------|-----------|----------|-------|
 
-**Constrained-Field Coverage (when applicable):**
+**Phạm vi bao phủ trường bị ràng buộc (nếu áp dụng):**
 
-| Field (`Entity.field`) | Canonical Location | Implementing Task IDs | Coverage / Consistency Notes |
+| Trường (`Entity.field`) | Vị trí chuẩn tắc | ID tác vụ triển khai | Ghi chú về phạm vi bao phủ/tính nhất quán |
 |------------------------|--------------------|-----------------------|------------------------------|
 
-Use the existing finding table for field findings, including source locations and actionable recommendations. Field findings share the 50-finding limit and overflow summary; do not change the existing requirement coverage denominator or FR/SC coverage table semantics.
+Dùng bảng phát hiện hiện có cho các vấn đề về trường, bao gồm vị trí nguồn và khuyến nghị có thể thực hiện. Phát hiện về trường cũng tính vào giới hạn 50 phát hiện và phần tóm tắt vượt giới hạn; không thay đổi mẫu số phạm vi bao phủ yêu cầu hiện có hoặc ý nghĩa của bảng phạm vi bao phủ FR/SC.
 
-**Constitution Alignment Issues:** (if any)
+**Vấn đề đối chiếu với hiến chương:** (nếu có)
 
-**Unmapped Tasks:** (if any)
+**Tác vụ chưa ánh xạ:** (nếu có)
 
-**Metrics:**
+**Chỉ số:**
 
-- Total Requirements
-- Total Tasks
-- Coverage % (requirements with >=1 task)
-- Ambiguity Count
-- Duplication Count
-- Critical Issues Count
+- Tổng số yêu cầu.
+- Tổng số tác vụ.
+- Tỷ lệ bao phủ % (yêu cầu có ít nhất 1 tác vụ).
+- Số điểm mơ hồ.
+- Số nội dung trùng lặp.
+- Số vấn đề nghiêm trọng.
 
-### 7. Provide Next Actions
+### 7. Đưa ra bước tiếp theo
 
-At end of report, output a concise Next Actions block:
+Cuối báo cáo, xuất một khối Bước tiếp theo ngắn gọn:
 
-- If CRITICAL issues exist: Recommend resolving before `/speckit-implement`
-- If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
-- Provide explicit command suggestions: e.g., "Run /speckit-specify with refinement", "Run /speckit-plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
+- Nếu có vấn đề NGHIÊM TRỌNG: Khuyến nghị giải quyết trước khi chạy `/speckit-implement`.
+- Nếu chỉ có vấn đề THẤP/TRUNG BÌNH: Người dùng có thể tiếp tục, nhưng hãy đưa ra đề xuất cải thiện.
+- Đưa ra gợi ý lệnh cụ thể: ví dụ, "Chạy /speckit-specify để tinh chỉnh", "Chạy /speckit-plan để điều chỉnh kiến trúc", "Chỉnh sửa tasks.md thủ công để bổ sung phạm vi bao phủ cho 'performance-metrics'".
 
-### 8. Offer Remediation
+### 8. Đề xuất khắc phục
 
-Ask the user: "Would you like me to suggest concrete remediation edits for the top N issues?" (Do NOT apply them automatically.)
+Hỏi người dùng: "Bạn có muốn tôi đề xuất các chỉnh sửa khắc phục cụ thể cho N vấn đề hàng đầu không?" (KHÔNG tự động áp dụng các chỉnh sửa.)
 
-### 9. Check for extension hooks
+### 9. Kiểm tra hook mở rộng
 
-After reporting, check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_analyze` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing command invocations from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+Sau khi báo cáo, kiểm tra xem `.specify/extensions.yml` có tồn tại ở thư mục gốc của dự án hay không.
+- Nếu có, đọc tệp và tìm các mục trong khóa `hooks.after_analyze`.
+- Nếu không thể phân tích cú pháp YAML hoặc YAML không hợp lệ, không được âm thầm bỏ qua: hãy cho người dùng biết không thể đọc `.specify/extensions.yml` (bao gồm lỗi phân tích cú pháp) và chưa kiểm tra hook nào, kể cả các hook bắt buộc (`optional: false`) được đăng ký tại đó; sau đó tiếp tục như bình thường.
+- Loại bỏ các hook có `enabled` được đặt rõ ràng thành `false`. Mặc định xem hook không có trường `enabled` là được bật.
+- Với mỗi hook còn lại, **không** diễn giải hoặc đánh giá biểu thức `condition` của hook:
+  - Nếu hook không có trường `condition`, hoặc trường này là null/rỗng, xem hook là có thể thực thi.
+  - Nếu hook định nghĩa `condition` không rỗng, bỏ qua hook và để phần triển khai HookExecutor đánh giá điều kiện.
+- Khi tạo lệnh gọi từ tên lệnh của hook, thay dấu chấm (`.`) bằng dấu gạch nối (`-`). Ví dụ: `speckit.git.commit` → `/speckit-git-commit`.
+- Với mỗi hook có thể thực thi, xuất nội dung sau dựa trên cờ `optional`:
+  - **Hook tùy chọn** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Hook tùy chọn**: {extension}
+    Lệnh: `/{command}`
+    Mô tả: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Lời nhắc: {prompt}
+    Để thực thi: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Hook bắt buộc** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Hook mở rộng
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Hook tự động**: {extension}
+    Đang thực thi: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    Sau khi xuất khối trên, bạn PHẢI thực sự gọi hook và chờ hook hoàn tất rồi mới tiếp tục. Hãy chạy theo cách bạn sẽ tự chạy lệnh đó trong agent/phiên này (cách gọi có thể khác mã `{command}` nguyên văn ở trên, ví dụ agent ở chế độ skills chạy lệnh dưới dạng `/skill:speckit-...` hoặc `$speckit-...`). Chỉ xuất khối trên không có nghĩa là hook đã được chạy.
+- Nếu không có hook nào được đăng ký hoặc `.specify/extensions.yml` không tồn tại, hãy âm thầm bỏ qua.
 
-## Operating Principles
+## Nguyên tắc vận hành
 
-### Context Efficiency
+### Sử dụng ngữ cảnh hiệu quả
 
-- **Minimal high-signal tokens**: Focus on actionable findings, not exhaustive documentation
-- **Progressive disclosure**: Load artifacts incrementally; don't dump all content into analysis
-- **Token-efficient output**: Limit findings table to 50 rows; summarize overflow
-- **Deterministic results**: Rerunning without changes should produce consistent IDs and counts
+- **Tối thiểu hóa token, tập trung vào tín hiệu rõ ràng**: Tập trung vào các phát hiện có thể hành động, không lập tài liệu toàn diện.
+- **Tiết lộ thông tin từng bước**: Tải tài liệu theo từng phần; không đổ toàn bộ nội dung vào phân tích.
+- **Kết quả tiết kiệm token**: Giới hạn bảng phát hiện ở 50 hàng; tóm tắt phần vượt giới hạn.
+- **Kết quả xác định**: Chạy lại khi không có thay đổi phải tạo ra ID và số lượng nhất quán.
 
-### Analysis Guidelines
+### Hướng dẫn phân tích
 
-- **NEVER modify files** (this is read-only analysis)
-- **NEVER hallucinate missing sections** (if absent, report them accurately)
-- **Prioritize constitution violations** (these are always CRITICAL)
-- **Use examples over exhaustive rules** (cite specific instances, not generic patterns)
-- **Report zero issues gracefully** (emit success report with coverage statistics)
+- **KHÔNG BAO GIỜ sửa đổi tệp** (đây là phân tích chỉ đọc).
+- **KHÔNG BAO GIỜ bịa ra các phần bị thiếu** (nếu không có, hãy báo cáo chính xác).
+- **Ưu tiên các vi phạm hiến chương** (luôn xếp mức NGHIÊM TRỌNG).
+- **Ưu tiên ví dụ cụ thể hơn các quy tắc bao quát** (trích dẫn trường hợp cụ thể, không nêu mẫu chung chung).
+- **Báo cáo gọn gàng khi không có vấn đề** (xuất báo cáo thành công kèm thống kê phạm vi bao phủ).
 
-## Context
+## Ngữ cảnh
 
 $ARGUMENTS

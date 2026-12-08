@@ -79,17 +79,19 @@ rows = [json.loads(s) for s in (split / "manifest.jsonl").read_text(encoding="ut
 assert X.dtype == np.float32 and X.shape[1:] == (199, 68)
 assert np.isfinite(X).all() and len(X) == len(y) == len(rows)
 assert all(int(y[i]) == r["label_id"] for i, r in enumerate(rows))
-assert np.array_equal(X[0], np.load(dataset / rows[0]["normalized_feature"], allow_pickle=False))
+assert all(r["feature_index"] == i for i, r in enumerate(rows))
 X_train = X[..., None]  # Đã chuẩn hóa, không chuẩn hóa lần hai.
 print(X_train.shape, y.shape)
 ```
 
-Mỗi split gồm wav/<LABEL>/*.wav, features_normalized/<LABEL>/*.npy,
-X_normalized_float32.npy, y.npy, manifest.jsonl/csv. label_map.json là nguồn ID.
-Hàng thứ i của X/y/manifest cùng một mẫu. Manifest giữ hash nguồn/PCM/feature,
-nhãn, duration, frame, RMS, clipping, warnings, speaker/session và nguồn copy.
-channels=68 là Mel, không phải microphone. Các cảnh báo vẫn giữ để người train
-rà soát; không tự loại mẫu nhỏ tiếng hoặc đổi nhãn.
+Mỗi split gồm X/y ghép, manifest và WAV của các bản ghi nguồn đúng một lần.
+Các dòng `added_train_copy` dùng lại đường dẫn WAV của bản gốc; feature lặp chỉ
+nằm trong hàng tương ứng của X, không có file feature riêng cho từng mẫu.
+`label_map.json` là nguồn ID. Hàng thứ i của X/y/manifest cùng một mẫu.
+Manifest giữ hash nguồn/PCM, chỉ số feature, nhãn, duration, frame, RMS,
+clipping, warnings, speaker/session và nguồn copy. `checksums.json` bảo vệ tensor
+ghép và các file package. `channels=68` là Mel, không phải microphone.
+Các cảnh báo vẫn giữ để người train rà soát; không tự loại mẫu nhỏ tiếng hoặc đổi nhãn.
 
 ## Hợp đồng inference
 
@@ -120,15 +122,13 @@ Normalization không thay khử nhiễu/dữ liệu nhiều người nói, chưa
 | train/ và evaluation/ | Hai tập tách theo nhóm PCM trước khi thêm copy |
 | X_normalized_float32.npy | Feature float32 [N,199,68], đã chuẩn hóa từng mẫu |
 | y.npy | Nhãn int32 [N], cùng thứ tự X và manifest |
-| features_normalized/<LABEL>/*.npy | Feature [199,68] của từng mẫu |
-| wav/<LABEL>/*.wav | WAV tương ứng để nghe/truy vết |
-| manifest.jsonl / manifest.csv | Nguồn, nhãn, hash, copy, warnings và đường dẫn từng mẫu |
+| wav/<LABEL>/*.wav | WAV nguồn giữ một lần; các dòng copy dùng lại đường dẫn gốc |
+| manifest.jsonl / manifest.csv | Nguồn, nhãn, hash, chỉ số feature, copy, warnings và đường dẫn từng mẫu |
 | label_map.json / classes.yaml | Ánh xạ ID và danh sách nhãn |
 | frontend_config.json | Cấu hình DSP và normalization thực tế |
 | training_input_contract.json | Hợp đồng training/inference hiện hành |
 | split_report.json | Số lượng, seed và quy tắc chia/copy |
 | all_recordings_report.json | Kiểm kê WAV nguồn và cảnh báo |
-| normalization_validation.json | Báo cáo kiểm tra lúc tạo bộ dữ liệu |
 | checksums.json | Hash các file package, không tự chứa hash của chính nó |
 | sources.sha256 | Hash nguồn native/SDK dùng khi build |
 | prepare_training_dataset.py | Script tạo bộ train/evaluation từ feature nguồn |
@@ -137,8 +137,10 @@ Normalization không thay khử nhiễu/dữ liệu nhiều người nói, chưa
 | EXAMPLE_INPUT_AUDIT.md | Bằng chứng về example cũ, không phải quy ước training mới |
 
 Luồng đóng gói: WAV gốc → kiểm tra PCM → DSP SDK → mean/std từng spectrogram →
-551 feature nguồn → chia nhóm PCM → copy trong train → 596 train/15 evaluation →
-manifest, metadata và checksum. Không cần các bộ baseline cũ để đọc/kiểm tra bộ này.
+551 feature nguồn → chia nhóm PCM → 596 train/15 evaluation. X/y giữ nguyên các
+lần lặp train cần cho cân bằng lớp; WAV nguồn được lưu một lần và feature không
+bị nhân đôi thành file riêng. Manifest, metadata và checksum giữ nguyên khả năng
+truy vết. Không cần các bộ baseline cũ để đọc/kiểm tra bộ này.
 
 ### Chạy kiểm tra checksum
 

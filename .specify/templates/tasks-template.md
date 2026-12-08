@@ -5,72 +5,72 @@ description: "Task list template for feature implementation"
 
 # Tasks: [FEATURE NAME]
 
-**Input**: Design documents from `/specs/[###-feature-name]/`
+**Input**: Tài liệu thiết kế từ `/specs/[###-feature-name]/`
 
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+**Prerequisites**: plan.md (bắt buộc), spec.md (bắt buộc đối với câu chuyện người dùng), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: Các ví dụ bên dưới có bao gồm các tác vụ kiểm thử. Kiểm thử là TÙY CHỌN - chỉ đưa vào nếu đặc tả tính năng yêu cầu rõ ràng.
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+**Organization**: Các tác vụ được nhóm theo câu chuyện người dùng để có thể triển khai và kiểm thử độc lập từng câu chuyện.
 
 ## Format: `[ID] [P?] [Story] Description`
 
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
-- Include exact file paths in descriptions
+- **[P]**: Có thể thực hiện song song (các tệp khác nhau, không có phụ thuộc)
+- **[Story]**: Tác vụ này thuộc câu chuyện người dùng nào (ví dụ: US1, US2, US3)
+- Ghi rõ đường dẫn tệp chính xác trong phần mô tả
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
+- **Single project**: `src/`, `tests/` ở thư mục gốc repository
 - **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Mobile**: `api/src/`, `ios/src/` hoặc `android/src/`
+- Các đường dẫn bên dưới giả định đây là project đơn - điều chỉnh theo cấu trúc trong plan.md
 
 <!--
   ============================================================================
-  IMPORTANT: The tasks below are SAMPLE TASKS for illustration purposes only.
+  IMPORTANT: Các tác vụ bên dưới chỉ là TÁC VỤ MẪU nhằm mục đích minh họa.
 
-  The /speckit-tasks command MUST replace these with actual tasks based on:
-  - User stories from spec.md (with their priorities P1, P2, P3...)
-  - Feature requirements from plan.md
-  - Entities from data-model.md
-  - Endpoints from contracts/
+  Lệnh /speckit-tasks PHẢI thay thế chúng bằng các tác vụ thực tế dựa trên:
+  - Câu chuyện người dùng trong spec.md (cùng mức ưu tiên P1, P2, P3...)
+  - Yêu cầu tính năng trong plan.md
+  - Thực thể trong data-model.md
+  - Endpoint trong contracts/
 
-  Tasks MUST be organized by user story so each story can be:
-  - Implemented independently
-  - Tested independently
-  - Delivered as an MVP increment
+  Tác vụ PHẢI được sắp xếp theo từng câu chuyện người dùng để mỗi câu chuyện có thể:
+  - Được triển khai độc lập
+  - Được kiểm thử độc lập
+  - Được bàn giao như một phần tăng trưởng của MVP
 
-  DO NOT keep these sample tasks in the generated tasks.md file.
+  KHÔNG giữ lại các tác vụ mẫu này trong tệp tasks.md được tạo.
   ============================================================================
 -->
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: Khởi tạo project và cấu trúc cơ bản
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Tạo cấu trúc project theo kế hoạch triển khai
+- [ ] T002 Khởi tạo project [language] với các dependency của [framework]
+- [ ] T003 [P] Cấu hình công cụ lint và định dạng mã
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Purpose**: Hạ tầng cốt lõi PHẢI hoàn tất trước khi có thể triển khai BẤT KỲ câu chuyện người dùng nào
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**⚠️ CRITICAL**: Không thể bắt đầu công việc cho bất kỳ câu chuyện người dùng nào cho đến khi hoàn tất phase này
 
-Examples of foundational tasks (adjust based on your project):
+Ví dụ về các tác vụ nền tảng (điều chỉnh theo project của bạn):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 Thiết lập schema cơ sở dữ liệu và framework migration
+- [ ] T005 [P] Triển khai framework xác thực/ủy quyền
+- [ ] T006 [P] Thiết lập định tuyến API và cấu trúc middleware
+- [ ] T007 Tạo các model/entity cơ sở mà mọi câu chuyện đều phụ thuộc
+- [ ] T008 Cấu hình hạ tầng xử lý lỗi và ghi nhật ký
+- [ ] T009 Thiết lập quản lý cấu hình môi trường
 
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+**Checkpoint**: Nền tảng đã sẵn sàng - giờ đây có thể bắt đầu triển khai song song các câu chuyện người dùng
 
 ---
 
@@ -82,21 +82,21 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> **NOTE: Viết các bài kiểm thử này TRƯỚC TIÊN, đảm bảo chúng THẤT BẠI trước khi triển khai**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Kiểm thử hợp đồng cho [endpoint] trong tests/contract/test_[name].py
+- [ ] T011 [P] [US1] Kiểm thử tích hợp cho [user journey] trong tests/integration/test_[name].py
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T012 [P] [US1] Tạo model [Entity1] trong src/models/[entity1].py
+- [ ] T013 [P] [US1] Tạo model [Entity2] trong src/models/[entity2].py
+- [ ] T014 [US1] Triển khai [Service] trong src/services/[service].py (phụ thuộc vào T012, T013)
+- [ ] T015 [US1] Triển khai [endpoint/feature] trong src/[location]/[file].py
+- [ ] T016 [US1] Bổ sung xác thực dữ liệu và xử lý lỗi
+- [ ] T017 [US1] Bổ sung ghi nhật ký cho các thao tác của câu chuyện người dùng 1
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+**Checkpoint**: Đến thời điểm này, User Story 1 cần hoạt động đầy đủ và có thể kiểm thử độc lập
 
 ---
 
@@ -108,17 +108,17 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US2] Kiểm thử hợp đồng cho [endpoint] trong tests/contract/test_[name].py
+- [ ] T019 [P] [US2] Kiểm thử tích hợp cho [user journey] trong tests/integration/test_[name].py
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T020 [P] [US2] Tạo model [Entity] trong src/models/[entity].py
+- [ ] T021 [US2] Triển khai [Service] trong src/services/[service].py
+- [ ] T022 [US2] Triển khai [endpoint/feature] trong src/[location]/[file].py
+- [ ] T023 [US2] Tích hợp với các thành phần của User Story 1 (nếu cần)
 
-**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
+**Checkpoint**: Đến thời điểm này, cả User Story 1 VÀ User Story 2 cần hoạt động độc lập
 
 ---
 
@@ -130,16 +130,16 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T024 [P] [US3] Kiểm thử hợp đồng cho [endpoint] trong tests/contract/test_[name].py
+- [ ] T025 [P] [US3] Kiểm thử tích hợp cho [user journey] trong tests/integration/test_[name].py
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T026 [P] [US3] Tạo model [Entity] trong src/models/[entity].py
+- [ ] T027 [US3] Triển khai [Service] trong src/services/[service].py
+- [ ] T028 [US3] Triển khai [endpoint/feature] trong src/[location]/[file].py
 
-**Checkpoint**: All user stories should now be independently functional
+**Checkpoint**: Giờ đây, tất cả câu chuyện người dùng cần hoạt động độc lập
 
 ---
 
@@ -149,14 +149,14 @@ Examples of foundational tasks (adjust based on your project):
 
 ## Phase N: Polish & Cross-Cutting Concerns
 
-**Purpose**: Improvements that affect multiple user stories
+**Purpose**: Các cải tiến ảnh hưởng đến nhiều câu chuyện người dùng
 
-- [ ] TXXX [P] Documentation updates in firmware/tailieu/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX [P] Cập nhật tài liệu trong firmware/tailieu/
+- [ ] TXXX Dọn dẹp mã và tái cấu trúc
+- [ ] TXXX Tối ưu hiệu năng trên tất cả câu chuyện
+- [ ] TXXX [P] Bổ sung kiểm thử unit (nếu được yêu cầu) trong tests/unit/
+- [ ] TXXX Tăng cường bảo mật
+- [ ] TXXX Chạy xác minh quickstart.md
 
 ---
 
@@ -164,35 +164,35 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion
-  - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 → P2 → P3)
-- **Polish (Final Phase)**: Depends on all desired user stories being complete
+- **Setup (Phase 1)**: Không có phụ thuộc - có thể bắt đầu ngay
+- **Foundational (Phase 2)**: Phụ thuộc vào việc hoàn tất Setup - CHẶN tất cả câu chuyện người dùng
+- **User Stories (Phase 3+)**: Tất cả đều phụ thuộc vào việc hoàn tất phase Foundational
+  - Sau đó có thể thực hiện song song các câu chuyện người dùng (nếu có đủ nhân lực)
+  - Hoặc thực hiện tuần tự theo thứ tự ưu tiên (P1 → P2 → P3)
+- **Polish (Final Phase)**: Phụ thuộc vào việc hoàn tất tất cả câu chuyện người dùng mong muốn
 
 ### User Story Dependencies
 
-- **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
-- **User Story 2 (P2)**: Can start after Foundational (Phase 2) - May integrate with US1 but should be independently testable
-- **User Story 3 (P3)**: Can start after Foundational (Phase 2) - May integrate with US1/US2 but should be independently testable
+- **User Story 1 (P1)**: Có thể bắt đầu sau Foundational (Phase 2) - Không phụ thuộc vào câu chuyện nào khác
+- **User Story 2 (P2)**: Có thể bắt đầu sau Foundational (Phase 2) - Có thể tích hợp với US1 nhưng vẫn cần kiểm thử độc lập được
+- **User Story 3 (P3)**: Có thể bắt đầu sau Foundational (Phase 2) - Có thể tích hợp với US1/US2 nhưng vẫn cần kiểm thử độc lập được
 
 ### Within Each User Story
 
-- Tests (if included) MUST be written and FAIL before implementation
-- Models before services
-- Services before endpoints
-- Core implementation before integration
-- Story complete before moving to next priority
+- Kiểm thử (nếu có) PHẢI được viết và PHẢI THẤT BẠI trước khi triển khai
+- Model trước service
+- Service trước endpoint
+- Triển khai cốt lõi trước khi tích hợp
+- Hoàn tất câu chuyện trước khi chuyển sang mức ưu tiên tiếp theo
 
 ### Parallel Opportunities
 
-- All Setup tasks marked [P] can run in parallel
-- All Foundational tasks marked [P] can run in parallel (within Phase 2)
-- Once Foundational phase completes, all user stories can start in parallel (if team capacity allows)
-- All tests for a user story marked [P] can run in parallel
-- Models within a story marked [P] can run in parallel
-- Different user stories can be worked on in parallel by different team members
+- Tất cả tác vụ Setup được đánh dấu [P] có thể thực hiện song song
+- Tất cả tác vụ Foundational được đánh dấu [P] có thể thực hiện song song (trong Phase 2)
+- Khi phase Foundational hoàn tất, có thể bắt đầu song song tất cả câu chuyện người dùng (nếu nhóm đủ khả năng)
+- Tất cả kiểm thử của một câu chuyện người dùng được đánh dấu [P] có thể thực hiện song song
+- Các model trong một câu chuyện được đánh dấu [P] có thể tạo song song
+- Các thành viên khác nhau trong nhóm có thể cùng thực hiện song song những câu chuyện người dùng khác nhau
 
 ---
 
@@ -214,39 +214,39 @@ Task: "Create [Entity2] model in src/models/[entity2].py"
 
 ### MVP First (User Story 1 Only)
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL - blocks all stories)
-3. Complete Phase 3: User Story 1
-4. **STOP and VALIDATE**: Test User Story 1 independently
-5. Deploy/demo if ready
+1. Hoàn tất Phase 1: Setup
+2. Hoàn tất Phase 2: Foundational (QUAN TRỌNG - chặn mọi câu chuyện)
+3. Hoàn tất Phase 3: User Story 1
+4. **DỪNG LẠI và XÁC MINH**: Kiểm thử độc lập User Story 1
+5. Triển khai/trình diễn nếu đã sẵn sàng
 
 ### Incremental Delivery
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add User Story 1 → Test independently → Deploy/Demo (MVP!)
-3. Add User Story 2 → Test independently → Deploy/Demo
-4. Add User Story 3 → Test independently → Deploy/Demo
-5. Each story adds value without breaking previous stories
+1. Hoàn tất Setup + Foundational → Nền tảng đã sẵn sàng
+2. Thêm User Story 1 → Kiểm thử độc lập → Triển khai/Trình diễn (MVP!)
+3. Thêm User Story 2 → Kiểm thử độc lập → Triển khai/Trình diễn
+4. Thêm User Story 3 → Kiểm thử độc lập → Triển khai/Trình diễn
+5. Mỗi câu chuyện bổ sung giá trị mà không làm hỏng các câu chuyện trước đó
 
 ### Parallel Team Strategy
 
-With multiple developers:
+Khi có nhiều lập trình viên:
 
-1. Team completes Setup + Foundational together
-2. Once Foundational is done:
-   - Developer A: User Story 1
-   - Developer B: User Story 2
-   - Developer C: User Story 3
-3. Stories complete and integrate independently
+1. Nhóm cùng hoàn tất Setup + Foundational
+2. Sau khi hoàn tất Foundational:
+   - Lập trình viên A: User Story 1
+   - Lập trình viên B: User Story 2
+   - Lập trình viên C: User Story 3
+3. Hoàn tất và tích hợp độc lập các câu chuyện
 
 ---
 
 ## Notes
 
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
-- Verify tests fail before implementing
-- Commit after each task or logical group
-- Stop at any checkpoint to validate story independently
-- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- Tác vụ [P] = các tệp khác nhau, không có phụ thuộc
+- Nhãn [Story] liên kết tác vụ với một câu chuyện người dùng cụ thể để có thể truy vết
+- Mỗi câu chuyện người dùng cần có thể hoàn tất và kiểm thử độc lập
+- Xác minh kiểm thử thất bại trước khi triển khai
+- Commit sau mỗi tác vụ hoặc nhóm tác vụ hợp lý
+- Dừng tại bất kỳ checkpoint nào để xác minh độc lập câu chuyện
+- Tránh: tác vụ mơ hồ, xung đột khi sửa cùng tệp, phụ thuộc chéo giữa các câu chuyện làm mất tính độc lập

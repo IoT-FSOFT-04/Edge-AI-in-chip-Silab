@@ -1,9 +1,0 @@
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-models/checkpoints/*
-models/tflite/*
-!data/processed/.gitkeep
-!models/checkpoints/.gitkeep
-!models/tflite/.gitkeep

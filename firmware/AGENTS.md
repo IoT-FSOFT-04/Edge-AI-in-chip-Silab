@@ -3,18 +3,17 @@
 
 ## Quy tắc dự án cho firmware
 
-- Đọc root `AGENTS.md` trước để xác định project, Recorder/inference target và workflow; instruction theo file nằm trong `.github/instructions/firmware.instructions.md`.
-- Đọc `../rules/coding-convention.md` trước khi sửa code; nếu công việc khớp skill trong `../skills/`, đọc file `../skills/<skill-name>.md` phù hợp.
-- Kiểm tra `.slcp` và cấu hình build thực tế. CMake GCC mặc định chọn Recorder (`BUILD_RECORDER_ONLY=ON`); inference demo là project/target riêng.
+- Đọc root `AGENTS.md` trước; instruction theo file nằm trong `.github/instructions/firmware.instructions.md`.
+- Trước khi đọc hoặc sửa source code, dùng CodeGraph MCP để tìm symbol, call graph và source liên quan. Nếu symbol/file không có trong index hoặc kết quả bị lược, bổ sung bằng tìm kiếm và đọc file trực tiếp.
+- Nếu công việc khớp skill trong `../skills/`, đọc file `../skills/<skill-name>.md` phù hợp.
+- Kiểm tra `.slcp` và cấu hình build thực tế. CMake GCC mặc định build project inference gốc.
 - Không sửa `autogen/`. Sửa `.slcp`, cấu hình nguồn hoặc source do nhóm quản lý, sau đó regenerate theo workflow của Simplicity Studio/SLC.
-- Firmware hiện dùng MicriumOS. Với task, ISR, queue, semaphore, mutex, timer, delay hoặc stack, áp dụng `../rules/coding-convention.md` và tra `tailieu/micrium.pdf` khi cần xác minh API; không dùng API FreeRTOS.
-- Với C cấp thấp, ISR, buffer, đồng bộ hoặc memory, áp dụng checklist trong `../rules/coding-convention.md`. Nêu giả định và cách xác minh khi thay đổi ảnh hưởng thời gian thực hoặc RAM.
-- Đọc metadata/hợp đồng triển khai trước khi tích hợp model. Báo riêng kết quả build, kiểm thử PC và xác minh trên board; không đánh đồng các mức này.
+- Firmware hiện dùng MicriumOS. Với task, ISR, queue, semaphore, mutex, timer, delay hoặc stack, tra `tailieu/micrium.pdf` khi cần xác minh API; không dùng API FreeRTOS.
+- Khi tích hợp model được cung cấp, kiểm tra metadata gồm tensor, dtype, quantization, frontend, nhãn và ngân sách RAM. Báo riêng kết quả build và xác minh trên board.
 
 ## Nguồn rule kỹ thuật
 
-Rule C nhúng và MicriumOS đã được chắt lọc trong root `rules/coding-convention.md`; đọc file đó
-trước khi sửa code. Khi cần ví dụ nền về C nhúng, xem
+Tuân theo instruction firmware và xác minh theo compiler, MCU, SDK thực tế. Khi cần ví dụ nền về C nhúng, xem
 [tài liệu Embedded C](tailieu/Embedded%20C%20cho%20MCU%20IoT%20%E2%80%93%20Training%202%20tie%CC%82%CC%81ng.html);
 đây là tài liệu đa nền tảng, cần xác minh mọi API, địa chỉ thanh ghi và cấu hình theo EFR32/SDK.
 Manual Micrium trong `tailieu/micrium.pdf` là tài liệu tra cứu API; luôn xác minh theo cấu hình

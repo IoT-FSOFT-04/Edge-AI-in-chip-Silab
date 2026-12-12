@@ -1,8 +1,0 @@
-tensorflow>=2.16,<2.21
-numpy>=1.26
-scipy>=1.11
-soundfile>=0.12
-pyserial>=3.5
-PyYAML>=6.0
-scikit-learn>=1.4
-matplotlib>=3.8

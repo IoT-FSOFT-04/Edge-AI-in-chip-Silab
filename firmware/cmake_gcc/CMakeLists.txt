@@ -8,15 +8,9 @@ project(
 	LANGUAGES C CXX ASM
 )
 
-option(BUILD_RECORDER_ONLY "Build minimal KWS dataset recorder firmware instead of inference demo" ON)
-
-# Include the definition of the slc target. Default builds the isolated Recorder
-# without linking TFLite Micro, fe_audio, demo models, or PWM blink logic.
-if(BUILD_RECORDER_ONLY)
-    include(aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos_recorder.cmake)
-else()
-    include(aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.cmake)
-endif()
+# Include the definition of the slc_aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos target,
+# which contains the content of the SLC project
+include(aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.cmake)
 
 add_executable(aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos
     # Add additional sources here

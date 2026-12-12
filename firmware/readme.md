@@ -2,13 +2,15 @@
 
 Firmware trong thư mục này dành cho **EFR32MG26 / BRD2608A**, sử dụng Simplicity SDK và MicriumOS.
 
-## Các project
+## Project hiện tại
 
-- [Recorder](recorder/README.md): project SLC độc lập để thu PCM qua microphone và gửi dữ liệu về PC bằng VCOM. Cấu hình runtime, định dạng PCM và cách build được mô tả trong README của Recorder.
-- [Project suy luận](aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp): project gốc là của example nhận diện lệnh mẫu `on`/`off` và điều khiển LED.
+- [Project inference](aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp):
+  example nhận diện lệnh `on`/`off` và điều khiển LED bằng blink model.
+- CMake GCC trong [cmake_gcc/](cmake_gcc/) build project inference này theo cấu hình gốc.
 
-## Cấu hình firmware
+Pipeline thu âm Recorder và các công cụ training trên PC đã được gỡ khỏi repository.
+Model KWS được cung cấp sẵn sẽ được tích hợp vào firmware sau khi xác minh metadata triển khai:
+input/output tensor, dtype, quantization, frontend, nhãn và ngân sách RAM.
 
-- [config/](config/): cấu hình microphone, VCOM và giới hạn capture.
-- [autogen/](autogen/): mã do SLC/Simplicity Studio tạo; không chỉnh sửa trực tiếp.
-- [cmake_gcc/](cmake_gcc/): cấu hình build GCC/CMake; mặc định build Recorder với `BUILD_RECORDER_ONLY=ON`.
+Mã trong [autogen/](autogen/) do SLC/Simplicity Studio tạo; không chỉnh sửa trực tiếp.
+Build và kiểm thử trên PC không xác nhận inference hoạt động trên board.

@@ -1,0 +1,6 @@
+{
+  "sdkRoot" : "C:/Users/Phong/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/",
+  "apackRoot" : "C:\\Users\\Phong\\.silabs\\slt\\installs\\conan\\p\\simplf21f16a407b39\\p\\bluetooth_bgbuild",
+  "partOpn" : "efr32mg26b510f3200im68",
+  "boards" : "brd2608arevA04"
+}

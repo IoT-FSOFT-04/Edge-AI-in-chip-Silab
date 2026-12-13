@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="title desc">
+  <title id="title">Bố trí task firmware và phối hợp runtime</title>
+  <desc id="desc">Khởi động tạo voice control task duy nhất; microphone callback và PWM phần cứng chạy bất đồng bộ với task.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#476581"/></marker>
+    <style>
+      .bg{fill:#f4f7fb}.title{font:700 27px "Segoe UI",Arial,sans-serif;fill:#102a43}
+      .sub{font:15px "Segoe UI",Arial,sans-serif;fill:#486581}.label{font:700 17px "Segoe UI",Arial,sans-serif;fill:#102a43}
+      .body{font:15px "Segoe UI",Arial,sans-serif;fill:#243b53}.small{font:13px "Segoe UI",Arial,sans-serif;fill:#486581}
+      .box{fill:#fff;stroke:#9fb3c8;stroke-width:1.5;rx:12}.blue{fill:#e8f1fb;stroke:#4c83b6;stroke-width:2;rx:12}
+      .teal{fill:#e5f6f4;stroke:#319795;stroke-width:2;rx:12}.amber{fill:#fff4db;stroke:#d69e2e;stroke-width:2;rx:12}
+      .grey{fill:#edf2f7;stroke:#829ab1;stroke-width:1.5;rx:12}.line{fill:none;stroke:#476581;stroke-width:2;marker-end:url(#arrow)}
+      .async{fill:none;stroke:#319795;stroke-width:2.3;stroke-dasharray:8 5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="1280" height="820"/>
+  <text class="title" x="48" y="52">2. Task ở đâu và chúng phối hợp thế nào?</text>
+  <text class="sub" x="48" y="80">Sơ đồ phân biệt task ứng dụng, đường callback của microphone và phần cứng PWM; không gán ISR thành task.</text>
+
+  <rect class="blue" x="55" y="120" width="270" height="90"/>
+  <text class="label" x="190" y="151" text-anchor="middle">Startup / main</text>
+  <text class="body" x="190" y="177" text-anchor="middle">main.c → app_init()</text>
+  <text class="small" x="190" y="197" text-anchor="middle">Khởi tạo system, gọi app_init</text>
+
+  <path class="line" d="M325 165 H405"/>
+  <rect class="blue" x="410" y="120" width="300" height="90"/>
+  <text class="label" x="560" y="151" text-anchor="middle">voice_control_light_init()</text>
+  <text class="body" x="560" y="177" text-anchor="middle">OSTaskCreate()</text>
+  <text class="small" x="560" y="197" text-anchor="middle">tạo đúng task ứng dụng này</text>
+
+  <path class="line" d="M710 165 H790"/>
+  <rect class="teal" x="795" y="120" width="420" height="90"/>
+  <text class="label" x="1005" y="151" text-anchor="middle">voice_control_light_task()</text>
+  <text class="body" x="1005" y="177" text-anchor="middle">Priority 20 • stack 512 CPU_STK</text>
+  <text class="small" x="1005" y="197" text-anchor="middle">Nạp model, khởi tạo frontend, rồi chạy vòng lặp</text>
+
+  <rect class="grey" x="55" y="274" width="270" height="118"/>
+  <text class="label" x="190" y="305" text-anchor="middle">MicriumOS kernel</text>
+  <text class="body" x="190" y="331" text-anchor="middle">Scheduler + idle task</text>
+  <text class="small" x="190" y="355" text-anchor="middle">Thống kê task: tắt</text>
+  <text class="small" x="190" y="375" text-anchor="middle">CMSIS timer task: tắt</text>
+
+  <rect class="amber" x="410" y="274" width="300" height="118"/>
+  <text class="label" x="560" y="305" text-anchor="middle">Microphone + sl_mic</text>
+  <text class="body" x="560" y="331" text-anchor="middle">Streaming callback bất đồng bộ</text>
+  <text class="small" x="560" y="355" text-anchor="middle">Mỗi chunk 512 mẫu ≈ 32 ms</text>
+  <text class="small" x="560" y="375" text-anchor="middle">Callback ghi vào audio ring buffer</text>
+
+  <rect class="box" x="795" y="274" width="420" height="118"/>
+  <text class="label" x="1005" y="305" text-anchor="middle">PWM / timer hardware</text>
+  <text class="body" x="1005" y="331" text-anchor="middle">LED duty cycle được cập nhật bởi app</text>
+  <text class="small" x="1005" y="355" text-anchor="middle">PWM tạo waveform; không phải task RTOS</text>
+  <text class="small" x="1005" y="375" text-anchor="middle">Cấu hình instance: sl_pwm_led0</text>
+
+  <path class="async" d="M560 274 C560 240 815 240 870 210"/>
+  <text class="small" x="696" y="247">callback ghi PCM</text>
+  <path class="line" d="M1005 210 V274"/>
+  <text class="small" x="1020" y="247">set duty</text>
+  <path class="async" d="M325 333 H405"/>
+  <text class="small" x="330" y="320">schedule / sleep</text>
+
+  <rect class="blue" x="55" y="445" width="1170" height="140"/>
+  <text class="label" x="78" y="478">Vòng runtime — tất cả công việc ứng dụng chạy nối tiếp trong cùng một task</text>
+  <rect class="box" x="80" y="500" width="210" height="58"/>
+  <text class="body" x="185" y="524" text-anchor="middle">Delay định kỳ</text><text class="small" x="185" y="545" text-anchor="middle">latency metadata = 200 ms</text>
+  <path class="line" d="M290 529 H325"/>
+  <rect class="box" x="330" y="500" width="205" height="58"/>
+  <text class="body" x="432" y="524" text-anchor="middle">Cập nhật feature</text><text class="small" x="432" y="545" text-anchor="middle">đọc chunk từ ring</text>
+  <path class="line" d="M535 529 H570"/>
+  <rect class="box" x="575" y="500" width="205" height="58"/>
+  <text class="body" x="677" y="524" text-anchor="middle">KWS inference</text><text class="small" x="677" y="545" text-anchor="middle">fill tensor + model run</text>
+  <path class="line" d="M780 529 H815"/>
+  <rect class="box" x="820" y="500" width="175" height="58"/>
+  <text class="body" x="907" y="524" text-anchor="middle">Lọc lệnh</text><text class="small" x="907" y="545" text-anchor="middle">threshold / suppression</text>
+  <path class="line" d="M995 529 H1030"/>
+  <rect class="amber" x="1035" y="500" width="165" height="58"/>
+  <text class="body" x="1117" y="524" text-anchor="middle">LED output</text><text class="small" x="1117" y="545" text-anchor="middle">on có blink đồng bộ</text>
+
+  <rect class="grey" x="55" y="620" width="1170" height="128"/>
+  <text class="label" x="78" y="653">Điểm phối hợp quan trọng</text>
+  <text class="body" x="78" y="682">• Không có task inference riêng, task blink riêng, queue hoặc semaphore ứng dụng trong flow này.</text>
+  <text class="body" x="78" y="708">• Callback microphone tiếp tục đưa chunk vào ring trong khi task chạy; update_features() chỉ xử lý ring khi task gọi.</text>
+  <text class="small" x="78" y="733">Callback context (ISR hay driver context) cần xác minh ở driver; sơ đồ không khẳng định callback chạy trong ISR.</text>
+</svg>

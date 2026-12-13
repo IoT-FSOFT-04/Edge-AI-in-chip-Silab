@@ -15,6 +15,8 @@
  *
  ******************************************************************************/
 #include "app.h"
+#include "ble_led_service.h"
+#include "led_control.h"
 #include "voice_control_light.h"
 
 /***************************************************************************//**
@@ -22,5 +24,7 @@
  ******************************************************************************/
 void app_init(void)
 {
+  led_init();
+  ble_led_service_init();
   voice_control_light_init();
 }

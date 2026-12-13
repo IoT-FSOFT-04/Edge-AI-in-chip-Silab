@@ -13,7 +13,7 @@ DocumentNamespace: https://silabs.com
 
 ## Creation Information
 Creator: Organization: Silicon Laboratories, Inc.
-Created: 2026-11-25T10:55:10Z
+Created: 2026-12-12T14:16:56Z
 ## Relationships
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-silabs.aiml-3.0.2
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-silabs.simplicity_sdk-2026.6.2
@@ -395,6 +395,62 @@ Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.sim
 Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-slist
 Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-udelay
 Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-udelay_cortexm
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common_libraries_release
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-memory_profiler_api
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_stack
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_rtos_adaptation
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver_common
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_release_libraries
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_trng
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_host
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_config
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_configuration
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa_tables
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_threading_alt_cmsis_rtos2
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto_s2
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_protocol_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_gattdb_definition
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_compatible_pa
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_rtos_adaptation
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_device_compatibility
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_release_libraries
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-trustzone_unaware
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_se_driver
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_sequencer
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_osal
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_config
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_libraries_release
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto_driver
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_built_in_phys
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_util_features
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_rtos_adaptation
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_internal_chips_dummy
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_adaptation
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_alpha_chips
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_version
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_controller
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_common
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_power_manager_init
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox_default
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_common
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_config
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto_lib_psa
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2 CONTAINS SPDXRef-silabs.simplicity_sdk-2026.6.2-gatt_configuration
 
 ## Package Information
 PackageName: EFR32MG26B510F3200IM68
@@ -1871,3 +1927,619 @@ PackageSupplier: Organization: Silicon Laboratories, Inc.
 PackageLicenseConcluded: Zlib
 ## Relationships
 Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-udelay_cortexm CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Low Energy Common Component
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: bluetooth_common_libraries_release
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common_libraries_release
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_common_libraries_release CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Memory Profiler API
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-memory_profiler_api
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-memory_profiler_api CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Core
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_stack
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib AND MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_stack CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: BGAPI Protocol RTOS adaptation
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_rtos_adaptation
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib AND MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_rtos_adaptation CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: PSA Driver Common Source Code
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver_common
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver_common CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Low Energy Controller Library
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_release_libraries
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_release_libraries CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: TRNG
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_trng
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_trng CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth host agents.md contributions
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_host
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_host CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Configuration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_config
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_config CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Instantiation of Bluetooth configuration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_configuration
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_configuration CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Crypto
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, PA Tables
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa_tables
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa_tables CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Silicon Labs Threading support Mbed TLS
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_threading_alt_cmsis_rtos2
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_threading_alt_cmsis_rtos2 CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Accelerated Crypto Primitives for Series-2 devices
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto_s2
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto_s2 CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Accelerated Crypto Primitives (CRYPTO and RADIOAES)
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_protocol_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_protocol_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth GATT database structure definition
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_gattdb_definition
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_gattdb_definition CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Library, Single Protocol
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, PA compatibility
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_compatible_pa
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_compatible_pa CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, PA (RAIL 3)
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_pa CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth RTOS Adaptation
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_rtos_adaptation
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib AND MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_rtos_adaptation CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Device compatibility defines for Bluetooth features
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_device_compatibility
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_device_compatibility CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Low Energy Host Library
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_release_libraries
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_release_libraries CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: TrustZone Unaware
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-trustzone_unaware
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-trustzone_unaware CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: PSA SE Driver Source Code
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_se_driver
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_se_driver CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, Radio Sequencer Image Selection (RAIL 3)
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_sequencer
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_sequencer CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: BGAPI Protocol
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib AND MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: PSA Crypto
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Drivers for Crypto Acceleration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_driver CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: OS Abstraction Layer
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_osal
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_osal CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: SE mailbox utilities
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Config
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_config
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_config CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: BGAPI Protocol release libraries
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_libraries_release
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bgapi_protocol_libraries_release CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Drivers for Silicon Labs Crypto Acceleration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto_driver
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto_driver CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Library, Core
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: SE Manager
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Low Energy Controller
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Accelerated Crypto Primitives
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, Built-in PHYs Across HFXO Frequencies (RAIL 3)
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_built_in_phys
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_built_in_phys CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Library Features, Core
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_util_features
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_util_features CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Core
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_rtos_adaptation
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_rtos_adaptation CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Library, Single Protocol Internal Chips Dummy
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_internal_chips_dummy
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_internal_chips_dummy CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: System adaptation layer used by the Bluetooth host stack
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_adaptation
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib AND MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_host_adaptation CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Library, Single Protocol for Alpha Chips
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_alpha_chips
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-rail_lib_singleprotocol_alpha_chips CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Version
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_version
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_version CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth controller agents.md contributions
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_controller
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_agents_controller CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Silicon Labs Mbed TLS support
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_slcrypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Core Crypto Configuration for Controller
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_controller_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: PSEC Common Primitives
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_common
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sli_psec_common CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: RAIL Utility, Power manager init (RAIL 3)
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_power_manager_init
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-sl_rail_util_power_manager_init CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: SE mailbox utilities source
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox_default
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-se_manager_mailbox_default CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: PSA Crypto Common
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_common
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-psa_crypto_common CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Configuration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_config
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-mbedtls_config CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Core Crypto
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Bluetooth Crypto PSA Backend
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto_lib_psa
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: MSLA
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-bluetooth_crypto_lib_psa CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2
+
+## Package Information
+PackageName: Static GATT Database and Configuration
+SPDXID: SPDXRef-silabs.simplicity_sdk-2026.6.2-gatt_configuration
+PackageVersion: 2026.6.2
+PrimaryPackagePurpose: LIBRARY
+PackageDownloadLocation: NOASSERTION
+PackageSupplier: Organization: Silicon Laboratories, Inc.
+PackageLicenseConcluded: Zlib
+## Relationships
+Relationship: SPDXRef-silabs.simplicity_sdk-2026.6.2-gatt_configuration CONTAINED_BY SPDXRef-silabs.simplicity_sdk-2026.6.2

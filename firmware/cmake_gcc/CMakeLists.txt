@@ -51,7 +51,7 @@ add_custom_command(TARGET aiml_soc_voice_control_light_blink_concurrent_efr32_mi
     POST_BUILD
     COMMAND ${CMAKE_OBJCOPY} ${OBJCOPY_SREC_CMD} "$<TARGET_FILE:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>" "$<TARGET_FILE_DIR:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>/$<TARGET_FILE_BASE_NAME:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>.s37"
     COMMAND ${CMAKE_OBJCOPY} ${OBJCOPY_IHEX_CMD} "$<TARGET_FILE:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>" "$<TARGET_FILE_DIR:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>/$<TARGET_FILE_BASE_NAME:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>.hex"
-    COMMAND ${CMAKE_OBJCOPY} ${OBJCOPY_BIN_CMD}  "$<TARGET_FILE:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>" "$<TARGET_FILE_DIR:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>/$<TARGET_FILE_BASE_NAME:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>.bin" 
+    COMMAND ${CMAKE_OBJCOPY} ${OBJCOPY_BIN_CMD}  "$<TARGET_FILE:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>" "$<TARGET_FILE_DIR:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>/$<TARGET_FILE_BASE_NAME:aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos>.bin"
 )
 
 # Run post-build pipeline to perform additional post-processing

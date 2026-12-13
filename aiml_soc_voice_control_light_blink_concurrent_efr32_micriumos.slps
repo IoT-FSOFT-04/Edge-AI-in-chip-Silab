@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ASCII"?>
+<model:MDescriptors xmlns:model="http://www.silabs.com/ss/Studio.ecore">
+  <descriptors name="">
+    <properties key="projectCommon.sdkId" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._-12314492172374425998"/>
+    <properties key="universalConfig.relativeWorkspacePath" value="..\aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcw"/>
+    <properties key="universalConfig.generationDirectory" value="aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.slcp"/>
+    <properties key="universalConfig.toolchainCompatibility" value="iar llvm gcc"/>
+    <properties key="universalConfig.compSelProjInstanceId" value="1797065837442"/>
+  </descriptors>
+</model:MDescriptors>

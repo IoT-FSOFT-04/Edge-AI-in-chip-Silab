@@ -23,6 +23,8 @@ readme:
 - path: readme.md
 source:
 - path: app.c
+- path: ble_led_service.c
+- path: led_control.c
 - path: voice_control_light.cc
 - path: recognize_commands.cc
 - path: config/voice_control_light_config.cc
@@ -35,6 +37,8 @@ include:
 - path: .
   file_list:
   - path: app.h
+  - path: ble_led_service.h
+  - path: led_control.h
   - path: voice_control_light.h
   - path: recognize_commands.h
 sdk:
@@ -69,6 +73,30 @@ component:
   id: EFR32MG26B510F3200IM68
 - package: simplicity_sdk
   vendor: silabs
+  id: bluetooth_common
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_crypto_lib_psa
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_feature_connection_role_peripheral
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_feature_gatt_server
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_feature_legacy_advertiser
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_feature_system
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_stack
+- package: simplicity_sdk
+  vendor: silabs
   id: brd2608a
 - package: simplicity_sdk
   vendor: silabs
@@ -85,6 +113,9 @@ component:
 - package: simplicity_sdk
   vendor: silabs
   id: dma_manager
+- package: simplicity_sdk
+  vendor: silabs
+  id: gatt_configuration
 - package: simplicity_sdk
   vendor: silabs
   id: iostream_recommended_stream
@@ -162,7 +193,58 @@ autoselected_components:
   id: atomic
 - package: simplicity_sdk
   vendor: silabs
+  id: bgapi_protocol
+- package: simplicity_sdk
+  vendor: silabs
+  id: bgapi_protocol_libraries_release
+- package: simplicity_sdk
+  vendor: silabs
+  id: bgapi_protocol_rtos_adaptation
+- package: simplicity_sdk
+  vendor: silabs
   id: bit
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_agents_controller
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_agents_host
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_common_libraries_release
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_configuration
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_controller
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_controller_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_controller_release_libraries
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_controller_rtos_adaptation
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_device_compatibility
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_gattdb_definition
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_host_adaptation
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_host_release_libraries
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_rtos_adaptation
+- package: simplicity_sdk
+  vendor: silabs
+  id: bluetooth_version
 - package: simplicity_sdk
   vendor: silabs
   id: board_control
@@ -371,6 +453,36 @@ autoselected_components:
   id: iostream_uart_common
 - package: simplicity_sdk
   vendor: silabs
+  id: mbedtls_adjust_config
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_config
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_core
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_crypto_platform_api
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_platform_dynamic_memory_allocation_config_default
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_slcrypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_slcrypto_driver
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_source
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_source_builtin
+- package: simplicity_sdk
+  vendor: silabs
+  id: mbedtls_threading_alt_cmsis_rtos2
+- package: simplicity_sdk
+  vendor: silabs
   id: memory_manager_cpp
 - package: simplicity_sdk
   vendor: silabs
@@ -387,6 +499,9 @@ autoselected_components:
 - package: simplicity_sdk
   vendor: silabs
   id: memory_manager_retention_control_hal
+- package: simplicity_sdk
+  vendor: silabs
+  id: memory_profiler_api
 - package: simplicity_sdk
   vendor: silabs
   id: mic_driver
@@ -446,7 +561,88 @@ autoselected_components:
   id: power_manager_handler_implementation
 - package: simplicity_sdk
   vendor: silabs
+  id: psa_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_adjust_config
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_aes
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_api
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_cipher_ecb
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_cmac
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_common
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_common_source
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_config
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_ecc
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_ecc_secp256r1
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_ecdh
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_source
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_crypto_trng
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_driver
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_driver_common
+- package: simplicity_sdk
+  vendor: silabs
+  id: psa_se_driver
+- package: simplicity_sdk
+  vendor: silabs
   id: pwm_core
+- package: simplicity_sdk
+  vendor: silabs
+  id: rail_lib
+- package: simplicity_sdk
+  vendor: silabs
+  id: rail_lib_singleprotocol
+- package: simplicity_sdk
+  vendor: silabs
+  id: rail_lib_singleprotocol_alpha_chips
+- package: simplicity_sdk
+  vendor: silabs
+  id: rail_lib_singleprotocol_internal_chips_dummy
+- package: simplicity_sdk
+  vendor: silabs
+  id: rail_util_features
+- package: simplicity_sdk
+  vendor: silabs
+  id: se_manager
+- package: simplicity_sdk
+  vendor: silabs
+  id: se_manager_config
+- package: simplicity_sdk
+  vendor: silabs
+  id: se_manager_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: se_manager_mailbox
+- package: simplicity_sdk
+  vendor: silabs
+  id: se_manager_mailbox_default
 - package: simplicity_sdk
   vendor: silabs
   id: sl_assert
@@ -470,13 +666,49 @@ autoselected_components:
   id: sl_main_process_action
 - package: simplicity_sdk
   vendor: silabs
+  id: sl_rail_util_built_in_phys
+- package: simplicity_sdk
+  vendor: silabs
+  id: sl_rail_util_compatible_pa
+- package: simplicity_sdk
+  vendor: silabs
+  id: sl_rail_util_pa
+- package: simplicity_sdk
+  vendor: silabs
+  id: sl_rail_util_pa_tables
+- package: simplicity_sdk
+  vendor: silabs
+  id: sl_rail_util_power_manager_init
+- package: simplicity_sdk
+  vendor: silabs
+  id: sl_rail_util_sequencer
+- package: simplicity_sdk
+  vendor: silabs
   id: sl_string
 - package: simplicity_sdk
   vendor: silabs
   id: sleeptimer_cortexm
 - package: simplicity_sdk
   vendor: silabs
+  id: sli_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: sli_crypto_s2
+- package: simplicity_sdk
+  vendor: silabs
+  id: sli_protocol_crypto
+- package: simplicity_sdk
+  vendor: silabs
+  id: sli_psec_common
+- package: simplicity_sdk
+  vendor: silabs
+  id: sli_psec_osal
+- package: simplicity_sdk
+  vendor: silabs
   id: slist
+- package: simplicity_sdk
+  vendor: silabs
+  id: trustzone_unaware
 - package: simplicity_sdk
   vendor: silabs
   id: udelay

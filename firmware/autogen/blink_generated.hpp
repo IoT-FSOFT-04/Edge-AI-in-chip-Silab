@@ -130,7 +130,7 @@ weights_compressor:
 
 
 TF-Lite Model:
-Path: C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler7912619355755985853\data\tflite\blink.tflite
+Path: C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler2032625446101471391\data\tflite\blink.tflite
 +-------+-----------------+--------------+-----------+-----------------+
 | Index | OpCode          | Input(s)     | Output(s) | Config          |
 +-------+-----------------+--------------+-----------+-----------------+

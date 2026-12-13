@@ -1,6 +1,6 @@
 #pragma once
 /* Generated from:
-C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler7912619355755985853\data\tflite\keyword_spotting_on_off_v2.tflite
+C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler2032625446101471391\data\tflite\keyword_spotting_on_off_v2.tflite
 
 Model parameters:
 average_window_duration_ms: 440

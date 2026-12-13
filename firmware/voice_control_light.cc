@@ -17,13 +17,11 @@
 #include "os.h"
 #include "sl_power_manager.h"
 #include "sl_status.h"
-#include "sl_pwm.h"
-#include "sl_pwm_instances.h"
+#include "led_control.h"
 #include "voice_control_light.h"
 #include "recognize_commands.h"
 #include "config/voice_control_light_config.h"
 #include "sl_ml_model_keyword_spotting_on_off_v2.h"
-#include "sl_ml_model_blink.h"
 #include "sl_ml_tflite_micro_model.h"
 #include "sl_fe_audio.h"
 #include "sl_fe_audio_instances.h"
@@ -43,21 +41,6 @@
 #define TASK_PRIORITY         20
 #endif
 
-// Use a visible PWM update interval for the sine-driven LED animation.
-#ifndef SINE_STEP_DELAY_MS
-#define SINE_STEP_DELAY_MS 50
-#endif
-
-// Number of samples used to cover one complete sine-wave phase.
-#ifndef SINE_SAMPLES_PER_CYCLE
-#define SINE_SAMPLES_PER_CYCLE 20
-#endif
-#define SINE_X_RANGE (2.f * 3.14159265359f)
-
-#ifndef SINE_WAVE_LOOPS
-#define SINE_WAVE_LOOPS 3
-#endif
-
 /*******************************************************************************
  ***************************  LOCAL VARIABLES   ********************************
  ******************************************************************************/
@@ -72,59 +55,12 @@ static OS_TCB tcb;
 // Micrium task stack
 static CPU_STK stack[TASK_STACK_SIZE];
 
-// Last command handled: 0 = "on", 1 = "off", 0xFF = none.
-// Repeated detections after suppression are ignored so the sine animation only
-// runs when the command state changes from off to on.
-static uint8_t last_light_voice_cmd = 0xFFu;
-
 /*******************************************************************************
  **************************   LOCAL FUNCTIONS    *******************************
  ******************************************************************************/
 
 // MicriumOS task entry point.
 static void voice_control_light_task(void *arg);
-
-/***************************************************************************//**
- * Run one sine blink animation using the preloaded blink model.
- ******************************************************************************/
-static bool sinwave_step(void)
-{
-  if (!sl_ml_blink_model_handle.model.is_loaded()) {
-    printf("sinwave: blink model load failed\r\n");
-    return false;
-  }
-
-  for (uint32_t loop = 0; loop < (uint32_t)SINE_WAVE_LOOPS; ++loop) {
-    for (uint32_t s = 0; s < (uint32_t)SINE_SAMPLES_PER_CYCLE; ++s) {
-      const float position = (float)s / (float)SINE_SAMPLES_PER_CYCLE;
-      const float x = position * SINE_X_RANGE;
-
-      TfLiteTensor *input_tensor = sl_ml_blink_model_handle.input_tensor(0);
-      int8_t x_quantized = x / input_tensor->params.scale + input_tensor->params.zero_point;
-      input_tensor->data.int8[0] = x_quantized;
-
-      if (sl_ml_model_run(&sl_ml_blink_model_handle) != SL_STATUS_OK) {
-        sl_pwm_set_duty_cycle(&sl_pwm_led0, 0);
-        return false;
-      }
-
-      TfLiteTensor *output_tensor = sl_ml_blink_model_handle.output_tensor(0);
-      int8_t y_quantized = output_tensor->data.int8[0];
-      float y = (y_quantized - output_tensor->params.zero_point) * output_tensor->params.scale;
-
-      uint8_t pwm_percent = (uint8_t)(((y + 1.f)) * 50.f);
-      if (pwm_percent > 100U) {
-        pwm_percent = 100U;
-      }
-      sl_pwm_set_duty_cycle(&sl_pwm_led0, pwm_percent);
-      sl_sleeptimer_delay_millisecond(SINE_STEP_DELAY_MS);
-    }
-  }
-
-  sl_pwm_set_duty_cycle(&sl_pwm_led0, 100);
-
-  return true;
-}
 
 /***************************************************************************//**
  * Run keyword spotting inference.
@@ -136,7 +72,7 @@ static sl_status_t run_inference()
 {
   // Fill the keyword model input tensor from the latest audio features.
   sl_status_t status =
-      sl_ml_audio_feature_generation_fill_tensor(sl_ml_keyword_spotting_on_off_v2_model_handle.input_tensor(0));
+    sl_ml_audio_feature_generation_fill_tensor(sl_ml_keyword_spotting_on_off_v2_model_handle.input_tensor(0));
   if (status != SL_STATUS_OK) {
     return SL_STATUS_FAIL;
   }
@@ -149,11 +85,11 @@ static sl_status_t run_inference()
   return SL_STATUS_OK;
 }
 
-
 /***************************************************************************//**
  * Process keyword spotting output.
  ******************************************************************************/
-static sl_status_t process_output(){
+static sl_status_t process_output()
+{
   // Determine whether a spoken command was recognized.
   uint8_t found_command_index = 0;
   uint8_t score = 0;
@@ -165,7 +101,7 @@ static sl_status_t process_output(){
 
   // Convert model output scores into a filtered command decision.
   TfLiteStatus process_status = command_recognizer->ProcessLatestResults(
-      sl_ml_keyword_spotting_on_off_v2_model_handle.output_tensor(0), current_time_stamp, &found_command_index, &score, &is_new_command);
+    sl_ml_keyword_spotting_on_off_v2_model_handle.output_tensor(0), current_time_stamp, &found_command_index, &score, &is_new_command);
 
   if (process_status != kTfLiteOk) {
     return SL_STATUS_FAIL;
@@ -173,26 +109,22 @@ static sl_status_t process_output(){
 
   if (is_new_command) {
     if (found_command_index == 0) {
-      if (last_light_voice_cmd != 0u) {
+      if (!led_get_state()) {
         printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
                score, current_time_stamp);
-        if (sinwave_step()) {
-          last_light_voice_cmd = 0u;
-        }
+        led_set_state(true);
       }
     } else if (found_command_index == 1) {
-      if (last_light_voice_cmd != 1u) {
-        sl_pwm_set_duty_cycle(&sl_pwm_led0, 0);
+      if (led_get_state()) {
         printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
                score, current_time_stamp);
-        last_light_voice_cmd = 1u;
+        led_set_state(false);
       }
     }
   }
 
   return SL_STATUS_OK;
 }
-
 
 /*******************************************************************************
  **************************   GLOBAL FUNCTIONS   *******************************
@@ -203,7 +135,6 @@ static sl_status_t process_output(){
  ******************************************************************************/
 void voice_control_light_init(void)
 {
-
   RTOS_ERR err;
 
   // Create the MicriumOS application task.
@@ -233,17 +164,18 @@ void voice_control_light_task(void *arg)
   RTOS_ERR err;
   (void)arg;
 
-  printf("Voice Control Light + Sine Blink\r\n");
-  printf("Model load mode: concurrent\r\n");
+  printf("Voice Control Light + BLE\r\n");
 
   if (sl_ml_model_init(&sl_ml_keyword_spotting_on_off_v2_model_handle) != SL_STATUS_OK) {
     printf("Failed to load model\n");
-    while (1) {}
+    while (1) {
+    }
   }
 
   if (!voice_control_light_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
     printf("Failed to load app parameters from .tflite model\n");
-    while (1) {}
+    while (1) {
+    }
   }
 
   printf("  threshold=%d\r\n", DETECTION_THRESHOLD);
@@ -256,13 +188,8 @@ void voice_control_light_task(void *arg)
                                              SUPPRESSION_TIME_MS);
   command_recognizer = &static_recognizer;
 
-  if (sl_ml_model_init(&sl_ml_blink_model_handle) != SL_STATUS_OK) {
-    printf("Failed to load blink (sine) model\n");
-    while (1) {}
-  }
-
-  sl_pwm_start(&sl_pwm_led0);
-  sl_pwm_set_duty_cycle(&sl_pwm_led0, 0);
+  // Ensure LED PWM starts initialized even if voice task starts standalone.
+  led_init();
 
   // Add EM1 requirement to allow microphone sampling
   sl_power_manager_add_em_requirement(SL_POWER_MANAGER_EM1);

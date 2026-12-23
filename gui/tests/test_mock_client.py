@@ -7,19 +7,21 @@ import time
 
 from gui.client_base import ClientCallbacks
 from gui.mock_client import MockLedClient
-from gui.protocol import AiResult, TimerAction
+from gui.protocol import AiResult, PacketRecord, TimerAction
 
 
 def test_mock_client_full_lifecycle() -> None:
     state_events: list[bool] = []
     brightness_events: list[int] = []
     ai_events: list[AiResult] = []
+    packet_events: list[PacketRecord] = []
     disconnected_event = threading.Event()
 
     callbacks = ClientCallbacks(
         on_state_notify=state_events.append,
         on_brightness_notify=brightness_events.append,
         on_ai_result_notify=ai_events.append,
+        on_packet=packet_events.append,
         on_disconnected=lambda _reason: disconnected_event.set(),
     )
     client = MockLedClient(callbacks)
@@ -37,6 +39,13 @@ def test_mock_client_full_lifecycle() -> None:
         # Brightness write + Notify
         client.run_sync(client.set_brightness(30))
         assert brightness_events == [30]
+        assert any(
+            p.direction == "TX" and p.hex_str == "1E" for p in packet_events
+        )
+        assert any(
+            p.direction == "RX" and p.operation == "Notify" and p.hex_str == "1E"
+            for p in packet_events
+        )
 
         # AI voice YES turns LED ON and emits both AI & State Notify
         client.run_sync(client.simulate_voice_keyword(AiResult.YES))

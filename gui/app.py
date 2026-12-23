@@ -33,6 +33,7 @@ from gui.protocol import (
     DEFAULT_BRIGHTNESS,
     DeviceInfo,
     LedSnapshot,
+    PacketRecord,
     TimerAction,
     TimerStatus,
     compute_total_seconds,
@@ -448,7 +449,7 @@ class VoiceLedApp(ctk.CTk):
         card = ctk.CTkFrame(parent, corner_radius=12)
         card.grid(row=1, column=0, sticky="nsew")
         card.grid_columnconfigure(0, weight=1)
-        card.grid_rowconfigure(1, weight=1)
+        card.grid_rowconfigure(2, weight=1)
 
         top = ctk.CTkFrame(card, fg_color="transparent")
         top.grid(row=0, column=0, sticky="ew", padx=16, pady=(12, 6))
@@ -456,7 +457,7 @@ class VoiceLedApp(ctk.CTk):
 
         ctk.CTkLabel(
             top,
-            text="Nhật ký đồng bộ BLE & AI",
+            text="Dữ liệu truyền BLE (HEX) & Nhật ký",
             font=ctk.CTkFont(size=15, weight="bold"),
         ).grid(row=0, column=0, sticky="w")
 
@@ -470,13 +471,49 @@ class VoiceLedApp(ctk.CTk):
             command=self._clear_log,
         ).grid(row=0, column=1, sticky="e")
 
+        # Live latest TX / RX raw packet monitor
+        pkt_box = ctk.CTkFrame(card, corner_radius=8, fg_color="#1E293B")
+        pkt_box.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 8))
+        pkt_box.grid_columnconfigure(1, weight=1)
+
+        mono_font = ctk.CTkFont(family="Consolas", size=12)
+        mono_bold = ctk.CTkFont(family="Consolas", size=12, weight="bold")
+
+        ctk.CTkLabel(
+            pkt_box, text="TX (Gửi):", font=mono_bold, text_color="#38BDF8"
+        ).grid(row=0, column=0, sticky="w", padx=(10, 6), pady=(6, 2))
+        self._last_tx_lbl = ctk.CTkLabel(
+            pkt_box,
+            text="Chưa gửi gói nào",
+            font=mono_font,
+            text_color="#E2E8F0",
+            anchor="w",
+        )
+        self._last_tx_lbl.grid(row=0, column=1, sticky="ew", padx=(0, 10), pady=(6, 2))
+
+        ctk.CTkLabel(
+            pkt_box, text="RX (Nhận):", font=mono_bold, text_color="#4ADE80"
+        ).grid(row=1, column=0, sticky="w", padx=(10, 6), pady=(2, 6))
+        self._last_rx_lbl = ctk.CTkLabel(
+            pkt_box,
+            text="Chưa nhận gói nào",
+            font=mono_font,
+            text_color="#E2E8F0",
+            anchor="w",
+        )
+        self._last_rx_lbl.grid(row=1, column=1, sticky="ew", padx=(0, 10), pady=(2, 6))
+
         self._log_box = ctk.CTkTextbox(
             card,
             font=ctk.CTkFont(family="Consolas", size=12),
             wrap="word",
             state="disabled",
         )
-        self._log_box.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 14))
+        self._log_box.grid(row=2, column=0, sticky="nsew", padx=16, pady=(0, 14))
+        self._log_box.tag_config("tx", foreground="#38BDF8")
+        self._log_box.tag_config("rx", foreground="#4ADE80")
+        self._log_box.tag_config("err", foreground="#F87171")
+        self._log_box.tag_config("info", foreground="#E2E8F0")
 
     # ------------------------------------------------------------- Client Wiring
     def _make_callbacks(self) -> ClientCallbacks:
@@ -486,6 +523,7 @@ class VoiceLedApp(ctk.CTk):
             on_ai_result_notify=lambda r: self._events.put(("ai_notify", r)),
             on_disconnected=lambda msg: self._events.put(("disconnected", msg)),
             on_log=lambda msg: self._events.put(("log", msg)),
+            on_packet=lambda pkt: self._events.put(("packet", pkt)),
         )
 
     def _switch_client_mode(self, mode: str, log_change: bool = True) -> None:
@@ -543,6 +581,8 @@ class VoiceLedApp(ctk.CTk):
                 kind, payload = self._events.get_nowait()
                 if kind == "log":
                     self._append_log(str(payload))
+                elif kind == "packet":
+                    self._handle_packet(payload)
                 elif kind == "state_notify":
                     self._handle_state_notify(bool(payload))
                 elif kind == "brightness_notify":
@@ -789,18 +829,9 @@ class VoiceLedApp(ctk.CTk):
         if not self._connected or self._client is None:
             return
 
-        def _ok(status: TimerStatus) -> None:
-            self._apply_timer_status(status)
-            if status.is_active:
-                self._append_log(
-                    f"BLE Read Timer: {status.action.label_vi} còn {status.remaining_seconds}s"
-                )
-            else:
-                self._append_log("BLE Read Timer: Không có hẹn giờ đang chạy.")
-
         self._run_async(
             self._client.read_timer(),
-            on_success=_ok,
+            on_success=self._apply_timer_status,
             on_error=lambda exc: self._append_log(f"LỖI đọc timer: {exc}"),
         )
 
@@ -956,10 +987,22 @@ class VoiceLedApp(ctk.CTk):
             self._ai_badge.configure(text="Chờ lệnh", fg_color="#334155")
         self._ai_note_lbl.configure(text=self._ai_source_note)
 
-    def _append_log(self, message: str) -> None:
+    def _handle_packet(self, packet: PacketRecord) -> None:
+        brief = packet.format_brief()
+        if packet.direction == "TX":
+            self._last_tx_lbl.configure(text=brief)
+            tag = "tx"
+        else:
+            self._last_rx_lbl.configure(text=brief)
+            tag = "rx"
+        self._append_log(packet.format_log(), tag=tag)
+
+    def _append_log(self, message: str, tag: str | None = None) -> None:
         ts = datetime.now().strftime("%H:%M:%S")
+        if tag is None:
+            tag = "err" if message.startswith("LỖI") else "info"
         self._log_box.configure(state="normal")
-        self._log_box.insert("end", f"[{ts}] {message}\n")
+        self._log_box.insert("end", f"[{ts}] {message}\n", tag)
         self._log_box.see("end")
         self._log_box.configure(state="disabled")
 
@@ -967,6 +1010,8 @@ class VoiceLedApp(ctk.CTk):
         self._log_box.configure(state="normal")
         self._log_box.delete("1.0", "end")
         self._log_box.configure(state="disabled")
+        self._last_tx_lbl.configure(text="Chưa gửi gói nào")
+        self._last_rx_lbl.configure(text="Chưa nhận gói nào")
 
     def _on_close(self) -> None:
         if self._client is not None:

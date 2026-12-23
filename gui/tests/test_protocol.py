@@ -8,8 +8,10 @@ import pytest
 from gui.protocol import (
     AiResult,
     MAX_TIMER_SECONDS,
+    PacketRecord,
     TimerAction,
     TimerStatus,
+    UUID_LED_TIMER,
     compute_total_seconds,
     decode_ai_result,
     decode_brightness,
@@ -19,6 +21,7 @@ from gui.protocol import (
     encode_state,
     encode_timer,
     format_duration,
+    format_hex,
 )
 
 
@@ -134,3 +137,19 @@ class TestAiAndTimeHelpers:
             compute_total_seconds(0, 0, 0)
         with pytest.raises(ValueError):
             compute_total_seconds(25, 0, 0)
+
+    def test_packet_record_formatting(self) -> None:
+        payload = encode_timer(TimerAction.OFF, 10)
+        assert format_hex(payload) == "02 0A 00 00 00"
+        pkt = PacketRecord(
+            direction="TX",
+            operation="Write",
+            characteristic="LED Timer",
+            uuid=UUID_LED_TIMER,
+            payload=payload,
+            summary="Hẹn TẮT sau 10s",
+        )
+        assert pkt.short_uuid == "...abc03"
+        assert "02 0A 00 00 00" in pkt.format_log()
+        assert "5B" in pkt.format_log()
+        assert "Write [...abc03] 02 0A 00 00 00 (Hẹn TẮT sau 10s)" == pkt.format_brief()

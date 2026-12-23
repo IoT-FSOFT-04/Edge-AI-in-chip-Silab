@@ -11,6 +11,7 @@ from gui.protocol import (
     DEVICE_NAME,
     DeviceInfo,
     LedSnapshot,
+    PacketRecord,
     TimerAction,
     TimerStatus,
     UUID_AI_RESULT,
@@ -63,26 +64,58 @@ class BleLedClient(BaseLedClient):
             self._emit_disconnected("Mất kết nối BLE")
 
     def _on_state_char_notify(self, _sender: Any, data: bytearray) -> None:
+        raw = bytes(data)
         try:
-            state = decode_state(data)
+            state = decode_state(raw)
         except ValueError as exc:
-            self._emit_log(f"BLE Notify State lỗi payload: {exc}")
+            self._emit_log(f"BLE Notify State lỗi payload ({raw.hex(' ').upper()}): {exc}")
             return
-        self._emit_log(f"BLE Notify: LED State -> {'ON' if state else 'OFF'}")
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Notify",
+                characteristic="LED State",
+                uuid=UUID_LED_STATE,
+                payload=raw,
+                summary="ON" if state else "OFF",
+            )
+        )
         self._emit_state(state)
 
     def _on_brightness_char_notify(self, _sender: Any, data: bytearray) -> None:
+        raw = bytes(data)
         try:
-            brightness = decode_brightness(data)
+            brightness = decode_brightness(raw)
         except ValueError as exc:
-            self._emit_log(f"BLE Notify Brightness lỗi payload: {exc}")
+            self._emit_log(
+                f"BLE Notify Brightness lỗi payload ({raw.hex(' ').upper()}): {exc}"
+            )
             return
-        self._emit_log(f"BLE Notify: LED Brightness -> {brightness}%")
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Notify",
+                characteristic="LED Brightness",
+                uuid=UUID_LED_BRIGHTNESS,
+                payload=raw,
+                summary=f"{brightness}%",
+            )
+        )
         self._emit_brightness(brightness)
 
     def _on_ai_char_notify(self, _sender: Any, data: bytearray) -> None:
-        result = decode_ai_result(data)
-        self._emit_log(f"BLE Notify: AI Result -> {result.value}")
+        raw = bytes(data)
+        result = decode_ai_result(raw)
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Notify",
+                characteristic="AI Result",
+                uuid=UUID_AI_RESULT,
+                payload=raw,
+                summary=result.value,
+            )
+        )
         self._emit_ai_result(result)
 
     async def scan(
@@ -203,33 +236,78 @@ class BleLedClient(BaseLedClient):
 
     async def read_snapshot(self) -> LedSnapshot:
         client = self._require_client()
-        raw_state = await client.read_gatt_char(UUID_LED_STATE)
-        raw_brightness = await client.read_gatt_char(UUID_LED_BRIGHTNESS)
-        raw_timer = await client.read_gatt_char(UUID_LED_TIMER)
-        return LedSnapshot(
-            is_on=decode_state(raw_state),
-            brightness=decode_brightness(raw_brightness),
-            timer=decode_timer(raw_timer),
+        raw_state = bytes(await client.read_gatt_char(UUID_LED_STATE))
+        state = decode_state(raw_state)
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Read",
+                characteristic="LED State",
+                uuid=UUID_LED_STATE,
+                payload=raw_state,
+                summary="ON" if state else "OFF",
+            )
         )
+
+        raw_brightness = bytes(await client.read_gatt_char(UUID_LED_BRIGHTNESS))
+        brightness = decode_brightness(raw_brightness)
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Read",
+                characteristic="LED Brightness",
+                uuid=UUID_LED_BRIGHTNESS,
+                payload=raw_brightness,
+                summary=f"{brightness}%",
+            )
+        )
+
+        timer = await self.read_timer()
+        return LedSnapshot(is_on=state, brightness=brightness, timer=timer)
 
     async def set_state(self, is_on: bool) -> None:
         client = self._require_client()
         payload = encode_state(is_on)
         await client.write_gatt_char(UUID_LED_STATE, payload, response=True)
-        self._emit_log(f"BLE Write: LED State -> {'ON' if is_on else 'OFF'}")
+        self._emit_packet(
+            PacketRecord(
+                direction="TX",
+                operation="Write",
+                characteristic="LED State",
+                uuid=UUID_LED_STATE,
+                payload=payload,
+                summary="ON" if is_on else "OFF",
+            )
+        )
 
     async def set_brightness(self, percent: int) -> None:
         client = self._require_client()
         payload = encode_brightness(percent)
         await client.write_gatt_char(UUID_LED_BRIGHTNESS, payload, response=True)
-        self._emit_log(f"BLE Write: LED Brightness -> {percent}%")
+        self._emit_packet(
+            PacketRecord(
+                direction="TX",
+                operation="Write",
+                characteristic="LED Brightness",
+                uuid=UUID_LED_BRIGHTNESS,
+                payload=payload,
+                summary=f"{percent}%",
+            )
+        )
 
     async def set_timer(self, action: TimerAction, seconds: int) -> TimerStatus:
         client = self._require_client()
         payload = encode_timer(action, seconds)
         await client.write_gatt_char(UUID_LED_TIMER, payload, response=True)
-        self._emit_log(
-            f"BLE Write: LED Timer -> {action.label_vi} sau {seconds}s"
+        self._emit_packet(
+            PacketRecord(
+                direction="TX",
+                operation="Write",
+                characteristic="LED Timer",
+                uuid=UUID_LED_TIMER,
+                payload=payload,
+                summary=f"{action.label_vi} sau {seconds}s",
+            )
         )
         return await self.read_timer()
 
@@ -237,10 +315,35 @@ class BleLedClient(BaseLedClient):
         client = self._require_client()
         payload = encode_timer(TimerAction.NONE, 0)
         await client.write_gatt_char(UUID_LED_TIMER, payload, response=True)
-        self._emit_log("BLE Write: Hủy hẹn giờ LED")
+        self._emit_packet(
+            PacketRecord(
+                direction="TX",
+                operation="Write",
+                characteristic="LED Timer",
+                uuid=UUID_LED_TIMER,
+                payload=payload,
+                summary="Hủy hẹn giờ",
+            )
+        )
         return await self.read_timer()
 
     async def read_timer(self) -> TimerStatus:
         client = self._require_client()
-        raw = await client.read_gatt_char(UUID_LED_TIMER)
-        return decode_timer(raw)
+        raw = bytes(await client.read_gatt_char(UUID_LED_TIMER))
+        status = decode_timer(raw)
+        summary = (
+            f"{status.action.label_vi} còn {status.remaining_seconds}s"
+            if status.is_active
+            else "Không có hẹn giờ"
+        )
+        self._emit_packet(
+            PacketRecord(
+                direction="RX",
+                operation="Read",
+                characteristic="LED Timer",
+                uuid=UUID_LED_TIMER,
+                payload=raw,
+                summary=summary,
+            )
+        )
+        return status

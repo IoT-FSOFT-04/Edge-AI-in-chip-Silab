@@ -9,7 +9,14 @@ from dataclasses import dataclass
 import threading
 from typing import Any, Callable, Coroutine, TypeVar
 
-from gui.protocol import AiResult, DeviceInfo, LedSnapshot, TimerAction, TimerStatus
+from gui.protocol import (
+    AiResult,
+    DeviceInfo,
+    LedSnapshot,
+    PacketRecord,
+    TimerAction,
+    TimerStatus,
+)
 
 T = TypeVar("T")
 
@@ -23,6 +30,7 @@ class ClientCallbacks:
     on_ai_result_notify: Callable[[AiResult], None] | None = None
     on_disconnected: Callable[[str], None] | None = None
     on_log: Callable[[str], None] | None = None
+    on_packet: Callable[[PacketRecord], None] | None = None
 
 
 class BaseLedClient(ABC):
@@ -82,6 +90,10 @@ class BaseLedClient(ABC):
     def _emit_disconnected(self, reason: str) -> None:
         if self.callbacks.on_disconnected:
             self.callbacks.on_disconnected(reason)
+
+    def _emit_packet(self, packet: PacketRecord) -> None:
+        if self.callbacks.on_packet:
+            self.callbacks.on_packet(packet)
 
     @property
     @abstractmethod

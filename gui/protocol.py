@@ -93,6 +93,43 @@ class LedSnapshot:
     timer: TimerStatus
 
 
+@dataclass(frozen=True)
+class PacketRecord:
+    """Single transmitted (TX) or received (RX) BLE GATT payload."""
+
+    direction: str
+    operation: str
+    characteristic: str
+    uuid: str
+    payload: bytes
+    summary: str = ""
+
+    @property
+    def short_uuid(self) -> str:
+        return f"...{self.uuid[-5:]}" if len(self.uuid) >= 5 else self.uuid
+
+    @property
+    def hex_str(self) -> str:
+        return format_hex(self.payload)
+
+    def format_brief(self) -> str:
+        suffix = f" ({self.summary})" if self.summary else ""
+        return f"{self.operation} [{self.short_uuid}] {self.hex_str}{suffix}"
+
+    def format_log(self) -> str:
+        suffix = f" -> {self.summary}" if self.summary else ""
+        return (
+            f"{self.direction} {self.operation:<6} [{self.short_uuid}] "
+            f"{self.characteristic} ({len(self.payload)}B): {self.hex_str}{suffix}"
+        )
+
+
+def format_hex(data: PayloadBytes) -> str:
+    """Format raw bytes as uppercase space-separated hex string."""
+    raw = bytes(data)
+    return " ".join(f"{b:02X}" for b in raw) if raw else "(trống)"
+
+
 def encode_state(is_on: bool) -> bytes:
     """Encode LED ON/OFF state into 1-byte GATT payload."""
     if not isinstance(is_on, bool):

@@ -1,6 +1,7 @@
 .codex/
 .codegraph/
 .slc-explorer/
+/*.slps
 firmware/.projectlinkstore
 firmware/.silabsExtContext
 firmware/.slc-explorer/

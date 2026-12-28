@@ -6,7 +6,5 @@ version = "0"
 # SDKs
 # This is everything, but projects will be created from examples with more refined package setups. This is only needed
 # for initial example listing
-aiml="~"
-sidewalk="~"
-wiseconnect="~"
-simplicity-sdk="~"
+aiml="3.0.2"
+simplicity-sdk="2026.6.2"

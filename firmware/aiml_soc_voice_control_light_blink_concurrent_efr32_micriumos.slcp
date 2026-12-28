@@ -723,6 +723,11 @@ config_file:
   directory: tflite
 - path: config/tflite/blink.tflite
   directory: tflite
+- override:
+    component: gatt_configuration
+    file_id: gatt_configuration_file_id
+  path: config/btconf/gatt_configuration.btconf
+  directory: btconf
 configuration:
 - name: SL_BOARD_ENABLE_VCOM
   value: '1'

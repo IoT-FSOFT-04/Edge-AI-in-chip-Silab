@@ -1,7 +1,6 @@
 #include "os.h"
 #include "sl_mic.h"
-#include "sl_pwm.h"
-#include "sl_pwm_instances.h"
+#include "voice_led.h"
 #include "sl_power_manager.h"
 #include "sl_sleeptimer.h"
 #include "voice_control_light.h"
@@ -101,12 +100,10 @@ void listen(void*) {
   auto* y = network.output(0);
   if (!x || !y || x->type!=kTfLiteInt8 || y->type!=kTfLiteInt8 ||
       x->bytes!=rows*bands || y->bytes!=4) { puts("Tensor mismatch"); return; }
-  printf("YES/NO CPU CMSIS-NN arena used %u timer_hz=%lu\r\n",
+  printf("YES/NO BLE CPU CMSIS-NN arena used %u timer_hz=%lu\r\n",
          unsigned(network.arena_used_bytes()),(unsigned long)sl_sleeptimer_get_timer_frequency());
   sl_power_manager_add_em_requirement(SL_POWER_MANAGER_EM1);
   if (!init_frontend()) { puts("Frontend init failed"); return; }
-  sl_pwm_start(&sl_pwm_led0);
-  sl_pwm_set_duty_cycle(&sl_pwm_led0,0);
   static int8_t history[rows*bands];
 #ifdef YES_NO_SELF_TEST
   static const int16_t clips[2][16000] = {
@@ -215,7 +212,7 @@ void listen(void*) {
     if (best<2 || score<threshold) { previous=-1; continue; }
     uint32_t now=sl_sleeptimer_tick_to_ms(end);
     if (previous==best && now-last_ms>=800) {
-      sl_pwm_set_duty_cycle(&sl_pwm_led0,best==2 ? 100 : 0);
+      apply_voice_command(best);
       printf("Heard %s (%d) @%lums\r\n",best==2?"yes":"no",score,(unsigned long)now);
       last_ms=now;
     }

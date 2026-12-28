@@ -1,5 +1,7 @@
 # Edge AI Voice + BLE LED Control Firmware
 
+[Demo YES/NO xG26 - firmware, model, Windows GUI](yes-no/README.md)
+
 Repository này phát triển firmware Silicon Labs cho **EFR32MG26 / BRD2608A**, sử dụng Simplicity SDK `2026.6.2` và MicriumOS, kết hợp nhận diện từ khóa AI (`on`/`off`) và điều khiển đèn LED qua Bluetooth Low Energy (BLE) cho Python GUI.
 
 ```text

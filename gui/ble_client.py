@@ -37,6 +37,7 @@ class BleLedClient(BaseLedClient):
         self._client: BleakClient | None = None
         self._intentional_disconnect = False
         self._has_ai_char = False
+        self._discovered_devices: dict[str, Any] = {}
 
     @property
     def is_connected(self) -> bool:
@@ -129,6 +130,7 @@ class BleLedClient(BaseLedClient):
         target_uuid = UUID_LED_SERVICE.lower()
 
         for device, adv_data in discovered.values():
+            self._discovered_devices[device.address.upper()] = device
             name = (adv_data.local_name or device.name or "").strip()
             service_uuids = {u.lower() for u in (adv_data.service_uuids or [])}
             is_target = (target_name in name.lower()) or (target_uuid in service_uuids)
@@ -161,10 +163,13 @@ class BleLedClient(BaseLedClient):
         self._has_ai_char = False
         self._emit_log(f"BLE: Đang kết nối tới {address}...")
 
+        target = self._discovered_devices.get(address.upper(), address)
         client = BleakClient(
-            address,
+            target,
             disconnected_callback=self._handle_disconnect,
+            services=[UUID_LED_SERVICE],
             timeout=12.0,
+            winrt={"use_cached_services": False},
         )
         await client.connect()
         self._client = client

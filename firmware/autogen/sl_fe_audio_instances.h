@@ -32,7 +32,7 @@ extern "C" {
 
 
 
-extern const sl_fe_audio_config_t sl_fe_audio_keyword_spotting_on_off_v2_cfg;
+extern const sl_fe_audio_config_t sl_fe_audio_micro_speech_quantized_cfg;
 
 
 
@@ -48,7 +48,7 @@ extern const sl_fe_audio_config_t sl_fe_audio_keyword_spotting_on_off_v2_cfg;
  ******************************************************************************/
 static inline const sl_fe_audio_config_t *sl_fe_audio_get_default_config(void)
 {
-  return &sl_fe_audio_keyword_spotting_on_off_v2_cfg;
+  return &sl_fe_audio_micro_speech_quantized_cfg;
 }
 
 

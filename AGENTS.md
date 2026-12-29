@@ -32,7 +32,7 @@ For `silabs-knowledge-base` tools, pass only parameters listed in each tool's MC
 
 ## Kiến trúc tổng thể
 
-Project nhắm EFR32MG26B510F3200IM68 trên BRD2608A, dùng Simplicity SDK 2026.6.2 và MicriumOS. Firmware hiện giữ project inference demo `on/off` + blink; model KWS được cung cấp sẵn để tích hợp, không tự huấn luyện trong repository này. Chưa xác nhận model được cung cấp đã tích hợp hoặc chạy trên MCU. CMake GCC mặc định build project firmware gốc.
+Project nhắm EFR32MG26B510F3200IM68 trên BRD2608A, dùng Simplicity SDK 2026.6.2, AI/ML 3.0.2 và MicriumOS. Firmware chính trong `firmware/` đã loại bỏ hoàn toàn các model demo `on/off` + `blink` cũ và tích hợp mô hình Google Micro Speech INT8 (`yes`/`no`, `micro_speech_quantized.tflite`) biên dịch trên phần cứng MVPv1, đồng bộ hai chiều với dịch vụ BLE GATT (`EFR32 VoiceLED`) và giao diện Python GUI (`gui/`). CMake GCC và Simplicity Studio mặc định build trực tiếp firmware `YES/NO + BLE` này.
 
 README.md và các mục điều phối bên dưới mô tả trạng thái project và giới hạn tích hợp. Rule firmware nằm trong `.github/instructions/`; skill project nằm trong `skills/`. Sơ đồ hệ thống: [PDF](firmware/tailieu/S%C6%A1%20%C4%91%E1%BB%93%20h%E1%BB%87%20th%E1%BB%91ng.pdf).
 

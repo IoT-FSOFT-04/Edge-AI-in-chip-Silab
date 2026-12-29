@@ -1,207 +1,300 @@
 /***************************************************************************//**
  * @file
- * @brief Voice control light with concurrent sine blink model loading.
- *******************************************************************************
- * # License
- * <b>Copyright 2021 Silicon Laboratories Inc. www.silabs.com</b>
- *******************************************************************************
- *
- * The licensor of this software is Silicon Laboratories Inc. Your use of this
- * software is governed by the terms of Silicon Labs Master Software License
- * Agreement (MSLA) available at
- * www.silabs.com/about-us/legal/master-software-license-agreement. This
- * software is distributed to you in Source Code format and is governed by the
- * sections of the MSLA applicable to Source Code.
- *
+ * @brief Google Micro Speech YES/NO keyword spotting integrated with BLE LED.
  ******************************************************************************/
 #include "os.h"
+#include "sl_assert.h"
+#include "sl_mic.h"
 #include "sl_power_manager.h"
-#include "sl_status.h"
-#include "led_control.h"
-#include "voice_control_light.h"
-#include "recognize_commands.h"
-#include "config/voice_control_light_config.h"
-#include "sl_ml_model_keyword_spotting_on_off_v2.h"
-#include "sl_ml_tflite_micro_model.h"
-#include "sl_fe_audio.h"
-#include "sl_fe_audio_instances.h"
-
 #include "sl_sleeptimer.h"
-#include <cinttypes>
-#include "tflite_micro_model.hpp"
+#include "sl_status.h"
+#include "voice_control_light.h"
+#include "voice_led.h"
+#include "microfrontend/lib/frontend_util.h"
+#include "sl_ml_model_micro_speech_quantized.h"
+#include "sl_ml_tflite_micro_model.h"
 
-/*******************************************************************************
- *******************************   DEFINES   ***********************************
- ******************************************************************************/
-#ifndef TASK_STACK_SIZE
-#define TASK_STACK_SIZE       512
-#endif
+#include <algorithm>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
 
-#ifndef TASK_PRIORITY
-#define TASK_PRIORITY         20
-#endif
+namespace {
 
-/*******************************************************************************
- ***************************  LOCAL VARIABLES   ********************************
- ******************************************************************************/
-using namespace npu_toolkit;
+constexpr unsigned hop = 320, bands = 40, rows = 49, slots = 16;
 
-// Handles keyword recognition smoothing and suppression.
-static RecognizeCommands *command_recognizer = nullptr;
+FrontendState frontend{};
+int16_t dma[2 * hop], queue[slots][hop];
+std::atomic<unsigned> head{0}, tail{0}, drops{0};
+static_assert(std::atomic<unsigned>::is_always_lock_free);
 
-// Micrium task control block
-static OS_TCB tcb;
+OS_TCB task;
+CPU_STK stack[2048];
 
-// Micrium task stack
-static CPU_STK stack[TASK_STACK_SIZE];
-
-/*******************************************************************************
- **************************   LOCAL FUNCTIONS    *******************************
- ******************************************************************************/
-
-// MicriumOS task entry point.
-static void voice_control_light_task(void *arg);
-
-/***************************************************************************//**
- * Run keyword spotting inference.
- *
- * Copies the latest audio features into the keyword spotting input tensor and
- * runs inference, updating the model output tensor.
- ******************************************************************************/
-static sl_status_t run_inference()
+// Single producer in the mic DMA callback, single consumer in the MicriumOS task.
+void receive(const void *pcm, uint32_t count)
 {
-  // Fill the keyword model input tensor from the latest audio features.
-  sl_status_t status =
-    sl_ml_audio_feature_generation_fill_tensor(sl_ml_keyword_spotting_on_off_v2_model_handle.input_tensor(0));
-  if (status != SL_STATUS_OK) {
-    return SL_STATUS_FAIL;
+  unsigned h = head.load();
+  if (count != hop || h - tail.load() >= slots) {
+    ++drops;
+    return;
   }
-  // Run keyword spotting on the spectrogram input.
-  if (sl_ml_model_run(&sl_ml_keyword_spotting_on_off_v2_model_handle) != SL_STATUS_OK) {
-    return SL_STATUS_FAIL;
-  }
-
-  (void)sl_ml_keyword_spotting_on_off_v2_model_handle.output_tensor(0);
-  return SL_STATUS_OK;
+  std::memcpy(queue[h % slots], pcm, sizeof(queue[0]));
+  head.store(h + 1);
 }
 
-/***************************************************************************//**
- * Process keyword spotting output.
- ******************************************************************************/
-static sl_status_t process_output()
+bool init_frontend()
 {
-  // Determine whether a spoken command was recognized.
-  uint8_t found_command_index = 0;
-  uint8_t score = 0;
-  bool is_new_command = false;
-  uint32_t current_time_stamp;
+  FrontendConfig cfg{};
+  FrontendFillConfigWithDefaults(&cfg);
+  cfg.window.size_ms = 30;
+  cfg.window.step_size_ms = 20;
+  cfg.filterbank.num_channels = bands;
+  cfg.filterbank.lower_band_limit = 125;
+  cfg.filterbank.upper_band_limit = 7500;
+  cfg.dc_notch_filter.enable_dc_notch_filter = false;
+  cfg.activity_detection.enable_activation_detection = false;
 
-  // Provide the recognizer with a timestamp for suppression filtering.
-  current_time_stamp = sl_sleeptimer_tick_to_ms(sl_sleeptimer_get_tick_count());
+  auto &noise = cfg.noise_reduction;
+  noise.enable_noise_reduction = true;
+  noise.smoothing_bits = 10;
+  noise.even_smoothing = 0.025f;
+  noise.odd_smoothing = 0.06f;
+  noise.min_signal_remaining = 0.05f;
 
-  // Convert model output scores into a filtered command decision.
-  TfLiteStatus process_status = command_recognizer->ProcessLatestResults(
-    sl_ml_keyword_spotting_on_off_v2_model_handle.output_tensor(0), current_time_stamp, &found_command_index, &score, &is_new_command);
+  cfg.pcan_gain_control.enable_pcan = true;
+  cfg.pcan_gain_control.strength = 0.95f;
+  cfg.pcan_gain_control.offset = 80.f;
+  cfg.pcan_gain_control.gain_bits = 21;
 
-  if (process_status != kTfLiteOk) {
-    return SL_STATUS_FAIL;
-  }
+  cfg.log_scale.enable_log = true;
+  cfg.log_scale.scale_shift = 6;
 
-  if (is_new_command) {
-    if (found_command_index == 0) {
-      if (!led_get_state()) {
-        printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
-               score, current_time_stamp);
-        led_set_state(true);
-      }
-    } else if (found_command_index == 1) {
-      if (led_get_state()) {
-        printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
-               score, current_time_stamp);
-        led_set_state(false);
-      }
+  return FrontendPopulateState(&cfg, &frontend, 16000) != 0;
+}
+
+// Keep consuming PCM even when the sound gate suppresses inference.
+bool append_audio(const int16_t *pcm, int8_t *history)
+{
+  size_t left = hop;
+  bool produced = false;
+  while (left) {
+    size_t used = 0;
+    auto row = FrontendProcessSamples(&frontend, pcm, left, &used);
+    if (!used || used > left) {
+      return false;
     }
+    pcm += used;
+    left -= used;
+    if (!row.values) {
+      continue;
+    }
+    if (row.size != bands) {
+      return false;
+    }
+    std::memmove(history, history + bands, (rows - 1) * bands);
+    for (unsigned f = 0; f < bands; ++f) {
+      int q = (int(row.values[f]) * 256 + 333) / 666 - 128;
+      history[(rows - 1) * bands + f] = static_cast<int8_t>(std::clamp(q, -128, 127));
+    }
+    produced = true;
   }
-
-  return SL_STATUS_OK;
+  return produced;
 }
 
-/*******************************************************************************
- **************************   GLOBAL FUNCTIONS   *******************************
- ******************************************************************************/
-
-/***************************************************************************//**
- * Initialize application.
- ******************************************************************************/
-void voice_control_light_init(void)
+// Provisional thresholds in PCM counts (RMS squared) and score units.
+int score_threshold(uint32_t power)
 {
-  RTOS_ERR err;
-
-  // Create the MicriumOS application task.
-  char task_name[] = "voice control light task";
-  OSTaskCreate(&tcb,
-               task_name,
-               voice_control_light_task,
-               DEF_NULL,
-               TASK_PRIORITY,
-               &stack[0],
-               (TASK_STACK_SIZE / 10u),
-               TASK_STACK_SIZE,
-               0u,
-               0u,
-               DEF_NULL,
-               (OS_OPT_TASK_STK_CLR),
-               &err);
-
-  EFM_ASSERT((RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE));
+  if (power < 32 * 32) {
+    return 256;
+  }
+  if (power < 500 * 500) {
+    return 195;
+  }
+  return power < 3000 * 3000 ? 200 : 220;
 }
 
-/***************************************************************************//**
- * Voice control light task
- ******************************************************************************/
-void voice_control_light_task(void *arg)
+void listen(void *arg)
 {
-  RTOS_ERR err;
   (void)arg;
 
-  printf("Voice Control Light + BLE\r\n");
+  printf("Voice Control Light (YES/NO) + BLE\r\n");
 
-  if (sl_ml_model_init(&sl_ml_keyword_spotting_on_off_v2_model_handle) != SL_STATUS_OK) {
-    printf("Failed to load model\n");
-    while (1) {
-    }
+  if (sl_ml_model_init(&sl_ml_micro_speech_quantized_model_handle) != SL_STATUS_OK) {
+    puts("Failed to load YES/NO model");
+    return;
   }
 
-  if (!voice_control_light_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
-    printf("Failed to load app parameters from .tflite model\n");
-    while (1) {
-    }
+  TfLiteTensor *x = sl_ml_micro_speech_quantized_model_handle.input_tensor(0);
+  TfLiteTensor *y = sl_ml_micro_speech_quantized_model_handle.output_tensor(0);
+  if (!x || !y || x->type != kTfLiteInt8 || y->type != kTfLiteInt8
+      || x->bytes != rows * bands || y->bytes != 4) {
+    puts("Tensor mismatch");
+    return;
   }
 
-  printf("  threshold=%d\r\n", DETECTION_THRESHOLD);
-  printf("  suppression time=%d ms\r\n", SUPPRESSION_TIME_MS);
-  printf("Listening for keywords...\r\n");
+  printf("YES/NO BLE MVPv1 ready (timer_hz=%lu)\r\n",
+         (unsigned long)sl_sleeptimer_get_timer_frequency());
 
-  sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v2_cfg);
-
-  static RecognizeCommands static_recognizer(DETECTION_THRESHOLD,
-                                             SUPPRESSION_TIME_MS);
-  command_recognizer = &static_recognizer;
-
-  // Ensure LED PWM starts initialized even if voice task starts standalone.
+  // Ensure LED PWM starts initialized even if voice task runs standalone.
   led_init();
 
-  // Add EM1 requirement to allow microphone sampling
+  // Add EM1 requirement to allow continuous I2S microphone DMA sampling.
   sl_power_manager_add_em_requirement(SL_POWER_MANAGER_EM1);
 
-  while (1) {
-    // Wait until the next inference interval.
-    OSTimeDlyHMSM(0, 0, 0, INFERENCE_INTERVAL_MS, OS_OPT_TIME_PERIODIC, &err);
-    EFM_ASSERT((RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE));
-
-    // Update audio features and process the latest keyword result.
-    sl_ml_audio_feature_generation_update_features();
-    run_inference();
-    process_output();
+  if (!init_frontend()) {
+    puts("Frontend init failed");
+    return;
   }
+
+  static int8_t history[rows * bands];
+
+  if (sl_mic_init(16000, 1) != SL_STATUS_OK
+      || sl_mic_start_streaming(dma, hop, receive) != SL_STATUS_OK) {
+    puts("Mic init failed");
+    return;
+  }
+
+  printf("YES/NO mic 16kHz - warming up 3s\r\n");
+  unsigned max_power = 0;
+  unsigned warmup = 150;
+  // Keep classifying while the word moves into the middle of the 990 ms input.
+  unsigned hold = 0;
+  int threshold = 256;
+  unsigned valid = 0, lost = 0;
+  uint32_t last_ms = 0;
+  int previous = -1;
+  uint32_t peak_power = 0;
+
+  while (true) {
+    unsigned t = tail.load();
+    if (lost != drops.load()) {
+      lost = drops.load();
+      tail.store(head.load());
+      FrontendReset(&frontend);
+      valid = 0;
+      peak_power = 0;
+      warmup = 150;
+      hold = 0;
+      previous = -1;
+      printf("PCM drops %u\r\n", lost);
+      continue;
+    }
+
+    if (t == head.load()) {
+      RTOS_ERR err;
+      OSTimeDly(1, OS_OPT_TIME_DLY, &err);
+      continue;
+    }
+
+    auto &pcm = queue[t % slots];
+    int32_t sum = 0;
+    uint64_t squares = 0;
+    for (int32_t s : pcm) {
+      sum += s;
+      squares += uint64_t(s * s);
+    }
+    uint32_t power = static_cast<uint32_t>(
+      (squares * hop - uint64_t(int64_t(sum) * sum)) / (hop * hop));
+    peak_power = std::max(peak_power, power);
+    max_power = std::max(max_power, unsigned(power));
+
+    if ((t + 1) % 100 == 0) {
+      printf("mic blocks=%u max_power=%u drops=%u\r\n",
+             t + 1, max_power, drops.load());
+      max_power = 0;
+    }
+
+    bool ready = append_audio(pcm, history);
+    tail.store(t + 1);
+
+    if (warmup && --warmup == 0) {
+      printf("Listening YES/NO...\r\n");
+    }
+    if (!ready || ++valid < rows) {
+      continue;
+    }
+
+    valid = rows - 5; // Run inference every 5 fresh rows (100 ms)
+    const int level_threshold = score_threshold(peak_power);
+    const unsigned window_power = peak_power;
+    peak_power = 0;
+
+    if (warmup) {
+      continue;
+    }
+
+    if (level_threshold <= 255) {
+      threshold = level_threshold;
+      hold = 6;
+    } else if (hold) {
+      --hold;
+    } else {
+      previous = -1;
+      continue;
+    }
+
+    std::memcpy(x->data.int8, history, sizeof(history));
+    uint32_t start = sl_sleeptimer_get_tick_count();
+    if (sl_ml_model_run(&sl_ml_micro_speech_quantized_model_handle) != SL_STATUS_OK) {
+      previous = -1;
+      puts("Invoke failed");
+      continue;
+    }
+    uint32_t end = sl_sleeptimer_get_tick_count();
+
+    auto *scores = y->data.int8;
+    int best = static_cast<int>(std::max_element(scores, scores + 4) - scores);
+    int score = scores[best] + 128;
+
+    printf("block=%u power=%u scores=%d,%d,%d,%d class=%d score=%d threshold=%d ticks=%lu\r\n",
+           t + 1,
+           window_power,
+           scores[0] + 128,
+           scores[1] + 128,
+           scores[2] + 128,
+           scores[3] + 128,
+           best,
+           score,
+           threshold,
+           (unsigned long)(end - start));
+
+    if (best < 2 || score < threshold) {
+      previous = -1;
+      continue;
+    }
+
+    uint32_t now = sl_sleeptimer_tick_to_ms(end);
+    if (previous == best && now - last_ms >= 800) {
+      apply_voice_command(best);
+      printf("Heard %s (%d) @%lums\r\n",
+             best == 2 ? "yes" : "no",
+             score,
+             (unsigned long)now);
+      last_ms = now;
+    }
+    previous = best;
+  }
+}
+
+} // namespace
+
+extern "C" void voice_control_light_init(void)
+{
+  RTOS_ERR err;
+  static char name[] = "YES NO BLE";
+  OSTaskCreate(&task,
+               name,
+               listen,
+               nullptr,
+               20,
+               stack,
+               204,
+               2048,
+               0,
+               0,
+               nullptr,
+               OS_OPT_TASK_STK_CLR,
+               &err);
+  EFM_ASSERT(RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE);
 }

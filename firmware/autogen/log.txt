@@ -1,19 +1,18 @@
 ****************************************************************************************************
 Processing step 8 of 8
 codegen: codegen: Generate "C++" source code from the compiled model
-Adding buffer: PrimaryTensorArena: size=89.0k section=.bss
+Adding buffer: PrimaryTensorArena: size=7.7k section=.bss
 Adding buffer: PagingBuffer: size=32.0k section=.bss
 Adding "const" keyword to model data variable since it's in the .rodata data section
-Destination directory=C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler8700632731150688195/data/tflite/temp_a4ff42379b624898982cd8a862d1c07c/codegen
-Cleaning destination directory=C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler8700632731150688195/data/tflite/temp_a4ff42379b624898982cd8a862d1c07c/codegen
+Destination directory=C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler9614527016567917364/data/tflite/temp_2b8efcc995cd4101817f33981b8ae77d/codegen
+Cleaning destination directory=C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler9614527016567917364/data/tflite/temp_2b8efcc995cd4101817f33981b8ae77d/codegen
 Using the following "no-fallback" map:
-CONV_2D - True
-MAX_POOL_2D - True
 RESHAPE - False
-FULLY_CONNECTED - True
+DEPTHWISE_CONV_2D - True
+FULLY_CONNECTED - False
 SOFTMAX - False
-Stripped 4.4k of strings from the .tflite model
-Generated C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler8700632731150688195/data/tflite/temp_a4ff42379b624898982cd8a862d1c07c/codegen/keyword_spotting_on_off_v2_generated.hpp
-from C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler8700632731150688195\data\tflite\keyword_spotting_on_off_v2.tflite
-Generated C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler8700632731150688195/data/tflite/temp_a4ff42379b624898982cd8a862d1c07c/codegen/keyword_spotting_on_off_v2_generated_parameters.h
-Finished processing step 8 of 8 in 0.11 seconds
+Stripped 248.0 of strings from the .tflite model
+Generated C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler9614527016567917364/data/tflite/temp_2b8efcc995cd4101817f33981b8ae77d/codegen/micro_speech_quantized_generated.hpp
+from C:\Users\Phong\AppData\Local\Temp\apack_aiml.mvp-compiler9614527016567917364\data\tflite\micro_speech_quantized.tflite
+Generated C:/Users/Phong/AppData/Local/Temp/apack_aiml.mvp-compiler9614527016567917364/data/tflite/temp_2b8efcc995cd4101817f33981b8ae77d/codegen/micro_speech_quantized_generated_parameters.h
+Finished processing step 8 of 8 in 0.27 seconds

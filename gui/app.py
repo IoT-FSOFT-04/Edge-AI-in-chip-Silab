@@ -27,7 +27,6 @@ import customtkinter as ctk
 
 from gui.ble_client import BleLedClient
 from gui.client_base import BaseLedClient, ClientCallbacks
-from gui.mock_client import MockLedClient
 from gui.protocol import (
     AiResult,
     DEFAULT_BRIGHTNESS,
@@ -90,7 +89,6 @@ class VoiceLedApp(ctk.CTk):
         self._pending_gui_state: tuple[bool, float] | None = None
         self._timer_expiring_until: float = 0.0
 
-        self._mode_var = ctk.StringVar(value="BLE thật")
         self._include_all_var = ctk.BooleanVar(value=False)
         self._device_var = ctk.StringVar(value="Chưa quét thiết bị")
         self._timer_action_var = ctk.StringVar(value="Hẹn TẮT")
@@ -98,8 +96,9 @@ class VoiceLedApp(ctk.CTk):
         self._seconds_var = ctk.StringVar(value="10")
 
         self._build_layout()
-        self._switch_client_mode("BLE thật", log_change=False)
+        self._client = BleLedClient(self._make_callbacks())
         self._set_controls_enabled(False)
+        self._update_connection_badge(False)
         self._update_led_visuals()
         self._update_timer_display()
         self._update_ai_display()
@@ -139,21 +138,12 @@ class VoiceLedApp(ctk.CTk):
     def _build_connection_bar(self) -> None:
         bar = ctk.CTkFrame(self, corner_radius=12)
         bar.grid(row=0, column=0, sticky="ew", padx=16, pady=14)
-        bar.grid_columnconfigure(2, weight=1)
-
-        mode_seg = ctk.CTkSegmentedButton(
-            bar,
-            values=["BLE thật", "Mock Mode"],
-            variable=self._mode_var,
-            command=self._on_mode_selected,
-            width=180,
-        )
-        mode_seg.grid(row=0, column=0, padx=(12, 8), pady=12)
+        bar.grid_columnconfigure(1, weight=1)
 
         self._scan_btn = ctk.CTkButton(
-            bar, text="Quét BLE", width=96, command=self._on_scan_clicked
+            bar, text="Quét BLE", width=108, command=self._on_scan_clicked
         )
-        self._scan_btn.grid(row=0, column=1, padx=4, pady=12)
+        self._scan_btn.grid(row=0, column=0, padx=(12, 6), pady=12)
 
         self._device_menu = ctk.CTkOptionMenu(
             bar,
@@ -161,17 +151,17 @@ class VoiceLedApp(ctk.CTk):
             values=["Chưa quét thiết bị"],
             dynamic_resizing=False,
         )
-        self._device_menu.grid(row=0, column=2, sticky="ew", padx=6, pady=12)
+        self._device_menu.grid(row=0, column=1, sticky="ew", padx=6, pady=12)
 
         self._connect_btn = ctk.CTkButton(
             bar,
             text="Kết nối",
-            width=110,
+            width=116,
             fg_color="#1F7A4C",
             hover_color="#19633D",
             command=self._on_connect_toggle,
         )
-        self._connect_btn.grid(row=0, column=3, padx=6, pady=12)
+        self._connect_btn.grid(row=0, column=2, padx=6, pady=12)
 
         self._conn_badge = ctk.CTkLabel(
             bar,
@@ -180,55 +170,18 @@ class VoiceLedApp(ctk.CTk):
             font=ctk.CTkFont(size=13, weight="bold"),
             width=128,
         )
-        self._conn_badge.grid(row=0, column=4, padx=(6, 12), pady=12)
+        self._conn_badge.grid(row=0, column=3, padx=(6, 12), pady=12)
 
-        # Secondary options row: show all BLE devices & Mock simulator triggers
-        sub = ctk.CTkFrame(bar, fg_color="transparent")
-        sub.grid(row=1, column=0, columnspan=5, sticky="ew", padx=12, pady=(0, 8))
-        sub.grid_columnconfigure(1, weight=1)
-
+        # Secondary option row: show all BLE devices when debugging
         self._all_devices_chk = ctk.CTkCheckBox(
-            sub,
+            bar,
             text="Hiện tất cả thiết bị BLE (khi debug)",
             variable=self._include_all_var,
             font=ctk.CTkFont(size=12),
         )
-        self._all_devices_chk.grid(row=0, column=0, sticky="w")
-
-        self._mock_bar = ctk.CTkFrame(sub, fg_color="transparent")
-        self._mock_bar.grid(row=0, column=1, sticky="e")
-
-        self._mock_yes_btn = ctk.CTkButton(
-            self._mock_bar,
-            text="Giả lập AI: YES",
-            width=118,
-            height=26,
-            fg_color="#2563EB",
-            command=lambda: self._on_mock_voice(AiResult.YES),
+        self._all_devices_chk.grid(
+            row=1, column=0, columnspan=4, sticky="w", padx=12, pady=(0, 10)
         )
-        self._mock_yes_btn.pack(side="left", padx=4)
-
-        self._mock_no_btn = ctk.CTkButton(
-            self._mock_bar,
-            text="Giả lập AI: NO",
-            width=112,
-            height=26,
-            fg_color="#64748B",
-            command=lambda: self._on_mock_voice(AiResult.NO),
-        )
-        self._mock_no_btn.pack(side="left", padx=4)
-
-        self._mock_drop_btn = ctk.CTkButton(
-            self._mock_bar,
-            text="Giả lập rớt BLE",
-            width=118,
-            height=26,
-            fg_color="#B91C1C",
-            hover_color="#991B1B",
-            command=self._on_mock_disconnect,
-        )
-        self._mock_drop_btn.pack(side="left", padx=(4, 0))
-        self._mock_bar.grid_remove()
 
     def _build_led_card(self, parent: ctk.CTkFrame) -> None:
         card = ctk.CTkFrame(parent, corner_radius=12)
@@ -526,34 +479,6 @@ class VoiceLedApp(ctk.CTk):
             on_packet=lambda pkt: self._events.put(("packet", pkt)),
         )
 
-    def _switch_client_mode(self, mode: str, log_change: bool = True) -> None:
-        if self._client is not None:
-            self._client.close()
-            self._client = None
-
-        self._connected = False
-        self._devices = []
-        self._device_map = {}
-        self._device_menu.configure(values=["Chưa quét thiết bị"])
-        self._device_var.set("Chưa quét thiết bị")
-        self._set_controls_enabled(False)
-        self._update_connection_badge(False)
-
-        callbacks = self._make_callbacks()
-        if mode == "Mock Mode":
-            self._client = MockLedClient(callbacks)
-            self._mock_bar.grid()
-            self._all_devices_chk.grid_remove()
-            if log_change:
-                self._append_log("Chuyển sang Mock Mode (giả lập chip EFR32 VoiceLED).")
-            self._on_scan_clicked()
-        else:
-            self._client = BleLedClient(callbacks)
-            self._mock_bar.grid_remove()
-            self._all_devices_chk.grid()
-            if log_change:
-                self._append_log("Chuyển sang chế độ BLE thật (Bleak).")
-
     def _run_async(
         self,
         coro: Any,
@@ -663,9 +588,6 @@ class VoiceLedApp(ctk.CTk):
         self._update_timer_display()
 
     # --------------------------------------------------------------- UI Actions
-    def _on_mode_selected(self, mode: str) -> None:
-        self._switch_client_mode(mode, log_change=True)
-
     def _on_scan_clicked(self) -> None:
         if self._client is None:
             return
@@ -835,20 +757,6 @@ class VoiceLedApp(ctk.CTk):
             on_error=lambda exc: self._append_log(f"LỖI đọc timer: {exc}"),
         )
 
-    def _on_mock_voice(self, result: AiResult) -> None:
-        if not isinstance(self._client, MockLedClient) or not self._connected:
-            self._append_log("Hãy kết nối Mock device trước khi giả lập giọng nói AI.")
-            return
-        self._run_async(
-            self._client.simulate_voice_keyword(result),
-            on_error=lambda exc: self._append_log(f"LỖI giả lập AI: {exc}"),
-        )
-
-    def _on_mock_disconnect(self) -> None:
-        if not isinstance(self._client, MockLedClient) or not self._connected:
-            return
-        self._run_async(self._client.simulate_disconnect())
-
     # ------------------------------------------------------------ State Rendering
     def _apply_snapshot(self, snapshot: LedSnapshot) -> None:
         self._is_on = snapshot.is_on
@@ -932,9 +840,6 @@ class VoiceLedApp(ctk.CTk):
         self._set_timer_btn.configure(state=state)
         self._cancel_timer_btn.configure(state=state)
         self._sync_timer_btn.configure(state=state)
-        self._mock_yes_btn.configure(state=state)
-        self._mock_no_btn.configure(state=state)
-        self._mock_drop_btn.configure(state=state)
 
     def _update_led_visuals(self) -> None:
         fill_hex, ring_hex = _blend_amber_color(self._is_on, self._brightness)

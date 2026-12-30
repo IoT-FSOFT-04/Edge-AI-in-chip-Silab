@@ -33,7 +33,7 @@ BRD2608A Microphone (I2S/DMA 16 kHz)
    .\.venv\Scripts\python.exe -m pip install -r gui\requirements.txt
    .\.venv\Scripts\python.exe -m gui.app
    ```
-   Chọn **BLE thật** $\rightarrow$ **Quét** $\rightarrow$ kết nối **`EFR32 VoiceLED`** (`EFR32 Vo`).
+   Bấm **Quét BLE** $\rightarrow$ chọn **`EFR32 VoiceLED`** (`EFR32 Vo`) $\rightarrow$ bấm **Kết nối**.
 
 ## Hồ sơ tài liệu dự án
 

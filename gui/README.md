@@ -17,8 +17,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m gui.app
 ```
 
-- **BLE thật:** Bật Bluetooth trên Windows, cấp nguồn/flash firmware lên kit BRD2608A, bấm **Quét BLE** → chọn `EFR32 VoiceLED` → bấm **Kết nối**.
-- **Mock Mode:** Chọn tab **Mock Mode** trên thanh đầu để test toàn bộ giao diện (bật/tắt, độ sáng, hẹn giờ đếm ngược, giả lập AI `YES`/`NO`, rớt kết nối) mà không cần phần cứng.
+Bật Bluetooth trên Windows, cấp nguồn/nạp firmware lên kit **BRD2608A**, bấm **Quét BLE** → chọn `EFR32 VoiceLED` → bấm **Kết nối**.
 
 ## Hợp đồng GATT BLE áp dụng
 
